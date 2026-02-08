@@ -27,12 +27,53 @@ struct MainTabView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             .ignoresSafeArea()
 
+            // Edge swipe zones for navigation
+            HStack(spacing: 0) {
+                // Left edge swipe zone
+                Color.clear
+                    .frame(width: 60)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 30)
+                            .onEnded { value in
+                                if value.translation.width > 50 && selectedScreen > 0 {
+                                    withAnimation {
+                                        selectedScreen -= 1
+                                    }
+                                }
+                            }
+                    )
+
+                Spacer()
+
+                // Right edge swipe zone
+                Color.clear
+                    .frame(width: 60)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 30)
+                            .onEnded { value in
+                                if value.translation.width < -50 && selectedScreen < 4 {
+                                    withAnimation {
+                                        selectedScreen += 1
+                                    }
+                                }
+                            }
+                    )
+            }
+            .allowsHitTesting(true)
+
             // Custom glove-visible page indicator at top
             VStack {
                 PageIndicatorView(
                     totalPages: 5,
                     currentPage: selectedScreen,
-                    labels: screenLabels
+                    labels: screenLabels,
+                    onPageSelected: { index in
+                        withAnimation {
+                            selectedScreen = index
+                        }
+                    }
                 )
                 .padding(.top, 8)
                 Spacer()

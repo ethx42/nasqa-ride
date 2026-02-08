@@ -14,13 +14,6 @@ struct MapScreenView: View {
             controlsLayer
             navigationOverlays
         }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 30, coordinateSpace: .local)
-                .onChanged { value in
-                    // Allow TabView swipes: if drag is mostly horizontal, don't consume it
-                    // Map will still handle vertical pans and zooms
-                }
-        )
         .sheet(isPresented: $viewModel.showingSearch) {
             searchSheet
         }

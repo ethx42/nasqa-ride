@@ -4,6 +4,7 @@ struct PageIndicatorView: View {
     let totalPages: Int
     let currentPage: Int
     let labels: [String]
+    var onPageSelected: ((Int) -> Void)?
 
     var body: some View {
         HStack(spacing: NasqaTheme.pageDotSpacing) {
@@ -21,6 +22,11 @@ struct PageIndicatorView: View {
                             .font(.caption2)
                             .fontWeight(.bold)
                     }
+                }
+                .frame(minWidth: NasqaTheme.minimumTouchTarget, minHeight: NasqaTheme.minimumTouchTarget)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    onPageSelected?(index)
                 }
             }
         }
