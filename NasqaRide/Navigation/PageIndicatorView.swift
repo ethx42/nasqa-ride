@@ -58,15 +58,9 @@ struct PageIndicatorView: View {
         .background(pillBackground)
     }
 
-    @ViewBuilder
     private var pillBackground: some View {
-        if #available(iOS 26.0, *) {
-            Capsule()
-                .glassEffect()
-        } else {
-            Capsule()
-                .fill(.ultraThinMaterial)
-        }
+        Capsule()
+            .fill(.ultraThinMaterial)
     }
 
     // MARK: - Position Calculation
