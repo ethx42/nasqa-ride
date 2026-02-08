@@ -7,28 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10001 /* NasqaRideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10001; };
-		A10002 /* NasqaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10002; };
-		A10003 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10003; };
-		A10004 /* GloveButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10004; };
-		A10005 /* GloveFriendlyModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10005; };
-		A10006 /* ScreenHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10006; };
-		A10007 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10007; };
-		A10008 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10008; };
-		A10009 /* PageIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10009; };
-		A10010 /* MusicPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10010; };
-		A10011 /* CallsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10011; };
-		A10012 /* StatsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012; };
-		A10013 /* MapScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10013; };
-		A10014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10014; };
-		A10015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016; };
-		A10016 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017; };
-		A10017 /* MapScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10018; };
-		A10018 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019; };
+		A10001 /* NasqaRideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10001 /* NasqaRideApp.swift */; };
+		A10002 /* NasqaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10002 /* NasqaTheme.swift */; };
+		A10003 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10003 /* Typography.swift */; };
+		A10004 /* GloveButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10004 /* GloveButton.swift */; };
+		A10005 /* GloveFriendlyModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10005 /* GloveFriendlyModifier.swift */; };
+		A10006 /* ScreenHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10006 /* ScreenHeaderView.swift */; };
+		A10007 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10007 /* LocationService.swift */; };
+		A10008 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10008 /* MainTabView.swift */; };
+		A10009 /* PageIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10009 /* PageIndicatorView.swift */; };
+		A10010 /* MusicPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10010 /* MusicPlaceholderView.swift */; };
+		A10011 /* CallsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10011 /* CallsPlaceholderView.swift */; };
+		A10012 /* StatsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012 /* StatsPlaceholderView.swift */; };
+		A10013 /* MapScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10013 /* MapScreenView.swift */; };
+		A10014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10014 /* SettingsView.swift */; };
+		A10015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016 /* OnboardingView.swift */; };
+		A10016 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017 /* OnboardingViewModel.swift */; };
+		A10017 /* MapScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10018 /* MapScreenViewModel.swift */; };
+		A10018 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019 /* SettingsViewModel.swift */; };
+		A10019 /* NavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10020 /* NavigationState.swift */; };
+		A10020 /* CachedRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10021 /* CachedRoute.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10001 /* NasqaRideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaRideApp.swift; sourceTree = "<group>"; };
 		B10002 /* NasqaTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaTheme.swift; sourceTree = "<group>"; };
 		B10003 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
@@ -48,6 +49,9 @@
 		B10017 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		B10018 /* MapScreenViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreenViewModel.swift; sourceTree = "<group>"; };
 		B10019 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		B10020 /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
+		B10021 /* CachedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedRoute.swift; sourceTree = "<group>"; };
+		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +78,7 @@
 			children = (
 				E10004 /* App */,
 				E10005 /* Features */,
+				E10015 /* Models */,
 				E10010 /* Services */,
 				E10011 /* Navigation */,
 				E10012 /* UI */,
@@ -191,12 +196,21 @@
 			path = Theme;
 			sourceTree = "<group>";
 		};
+		E10015 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10020 /* NavigationState.swift */,
+				B10021 /* CachedRoute.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
 		F10001 /* NasqaRide */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = G10003;
+			buildConfigurationList = G10003 /* Build configuration list for PBXNativeTarget "NasqaRide" */;
 			buildPhases = (
 				D10002 /* Sources */,
 				D10001 /* Frameworks */,
@@ -226,7 +240,7 @@
 					};
 				};
 			};
-			buildConfigurationList = G10001;
+			buildConfigurationList = G10001 /* Build configuration list for PBXProject "NasqaRide" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -277,6 +291,8 @@
 				A10016 /* OnboardingViewModel.swift in Sources */,
 				A10017 /* MapScreenViewModel.swift in Sources */,
 				A10018 /* SettingsViewModel.swift in Sources */,
+				A10019 /* NavigationState.swift in Sources */,
+				A10020 /* CachedRoute.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -407,7 +423,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = T48GHX386J;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NasqaRide/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Nasqa Ride";
@@ -438,7 +454,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = T48GHX386J;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NasqaRide/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Nasqa Ride";
@@ -484,7 +500,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = H10001 /* Project object */;
 }
