@@ -23,6 +23,8 @@
 		A10014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10014; };
 		A10015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016; };
 		A10016 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017; };
+		A10017 /* MapScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10018; };
+		A10018 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +46,8 @@
 		B10015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10016 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		B10017 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
+		B10018 /* MapScreenViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreenViewModel.swift; sourceTree = "<group>"; };
+		B10019 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				B10013 /* MapScreenView.swift */,
+				B10018 /* MapScreenViewModel.swift */,
 			);
 			path = Map;
 			sourceTree = "<group>";
@@ -127,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				B10014 /* SettingsView.swift */,
+				B10019 /* SettingsViewModel.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -269,6 +275,8 @@
 				A10014 /* SettingsView.swift in Sources */,
 				A10015 /* OnboardingView.swift in Sources */,
 				A10016 /* OnboardingViewModel.swift in Sources */,
+				A10017 /* MapScreenViewModel.swift in Sources */,
+				A10018 /* SettingsViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
