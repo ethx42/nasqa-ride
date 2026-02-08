@@ -5,33 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 2 - Core Navigation COMPLETE (all 5 plans delivered)
+**Current focus:** Phase 2 - Core Navigation gap closure (6/7 plans delivered)
 
 ## Current Position
 
 Phase: 2 of 5 (Core Navigation)
-Plan: 5 of 5 in current phase
-Status: Phase complete
-Last activity: 2026-02-08 -- Completed 02-05-PLAN.md (Offline maps: tile caching, UIViewRepresentable, route persistence)
+Plan: 6 of 7 in current phase
+Status: In progress (gap closure)
+Last activity: 2026-02-08 -- Completed 02-06-PLAN.md (Wire offline maps UI into MapScreenView)
 
-Progress: [████████████░░░░] 8/16 (50%)
+Progress: [█████████████░░░░░] 9/18 (50%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: 4min
-- Total execution time: 0.55 hours
+- Total execution time: 0.60 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
-| 2. Core Navigation | 5/5 | 16min | 3min |
+| 2. Core Navigation | 6/7 | 20min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 02-01 (3min), 02-02 (3min), 02-03 (2min), 02-04 (3min), 02-05 (5min)
+- Last 5 plans: 02-02 (3min), 02-03 (2min), 02-04 (3min), 02-05 (5min), 02-06 (4min)
 - Trend: Stable (~3min/plan)
 
 *Updated after each plan completion*
@@ -71,6 +71,9 @@ Recent decisions affecting current work:
 - [02-05]: 500m buffer around route corridor for tile download coverage
 - [02-05]: Zoom levels 10-15 default for route corridor tile download (balance of detail vs storage)
 - [02-05]: CachedRoute persisted to documents directory as JSON for offline navigation fallback
+- [02-06]: Download button in RoutePreviewView (not NavigationHUD) -- user downloads before starting navigation
+- [02-06]: Download button hidden during active download to prevent double-trigger
+- [02-06]: Offline toggle in bottom-right VStack with recenter button for thumb-reachable placement
 
 ### Pending Todos
 
@@ -86,6 +89,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-08 22:15 UTC
-Stopped at: Completed 02-05-PLAN.md (Phase 2 fully complete, all 5 plans delivered)
+Last session: 2026-02-08 22:45 UTC
+Stopped at: Completed 02-06-PLAN.md (Offline map UI wiring -- download button, mode toggle, offline badge)
 Resume file: None
