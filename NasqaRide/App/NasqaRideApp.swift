@@ -3,11 +3,19 @@ import SwiftUI
 @main
 struct NasqaRideApp: App {
     @State private var locationService = LocationService()
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            if hasCompletedOnboarding {
+                MainTabView()
+                    .environment(locationService)
+            } else {
+                OnboardingView(
+                    onComplete: { hasCompletedOnboarding = true }
+                )
                 .environment(locationService)
+            }
         }
     }
 }
