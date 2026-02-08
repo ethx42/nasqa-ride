@@ -33,6 +33,9 @@
 		A10024 /* VoiceNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10025 /* VoiceNavigationService.swift */; };
 		A10025 /* NavigationHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10026 /* NavigationHUDView.swift */; };
 		A10026 /* RoutePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10027 /* RoutePreviewView.swift */; };
+		A10027 /* CachedTileOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10028 /* CachedTileOverlay.swift */; };
+		A10028 /* TileCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10029 /* TileCacheService.swift */; };
+		A10029 /* OfflineMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10030 /* OfflineMapView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +66,9 @@
 		B10025 /* VoiceNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNavigationService.swift; sourceTree = "<group>"; };
 		B10026 /* NavigationHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationHUDView.swift; sourceTree = "<group>"; };
 		B10027 /* RoutePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePreviewView.swift; sourceTree = "<group>"; };
+		B10028 /* CachedTileOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedTileOverlay.swift; sourceTree = "<group>"; };
+		B10029 /* TileCacheService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileCacheService.swift; sourceTree = "<group>"; };
+		B10030 /* OfflineMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineMapView.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -120,6 +126,7 @@
 			children = (
 				E10006 /* Map */,
 				E10016 /* Navigation */,
+				E10017 /* OfflineMaps */,
 				E10007 /* Placeholder */,
 				E10008 /* Settings */,
 				E10009 /* Onboarding */,
@@ -170,6 +177,7 @@
 				B10007 /* LocationService.swift */,
 				B10022 /* RouteService.swift */,
 				B10023 /* SearchService.swift */,
+				B10029 /* TileCacheService.swift */,
 				B10025 /* VoiceNavigationService.swift */,
 			);
 			path = Services;
@@ -229,6 +237,15 @@
 				B10027 /* RoutePreviewView.swift */,
 			);
 			path = Navigation;
+			sourceTree = "<group>";
+		};
+		E10017 /* OfflineMaps */ = {
+			isa = PBXGroup;
+			children = (
+				B10028 /* CachedTileOverlay.swift */,
+				B10030 /* OfflineMapView.swift */,
+			);
+			path = OfflineMaps;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -325,6 +342,9 @@
 				A10024 /* VoiceNavigationService.swift in Sources */,
 				A10025 /* NavigationHUDView.swift in Sources */,
 				A10026 /* RoutePreviewView.swift in Sources */,
+				A10027 /* CachedTileOverlay.swift in Sources */,
+				A10028 /* TileCacheService.swift in Sources */,
+				A10029 /* OfflineMapView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
