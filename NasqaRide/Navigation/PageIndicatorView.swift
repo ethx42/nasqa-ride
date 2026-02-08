@@ -271,10 +271,8 @@ me
             }
         }
 
-        // Reset pill drag
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-            pillDragOffset = .zero
-        }
+        // Reset pill drag (no animation to avoid SwiftUI animation conflicts)
+        pillDragOffset = .zero
         isDraggingPill = false
     }
 }
