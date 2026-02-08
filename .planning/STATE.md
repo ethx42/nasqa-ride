@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-07)
 ## Current Position
 
 Phase: 2 of 5 (Core Navigation)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-08 -- Completed 02-02-PLAN.md (Search and voice services: autocomplete, TTS, audio ducking)
+Last activity: 2026-02-08 -- Completed 02-03-PLAN.md (Map integration: route polyline, HUD, search wiring, environment injection)
 
-Progress: [█████░░░░░░░░░] 5/14 (~36%)
+Progress: [██████░░░░░░░░] 6/14 (~43%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 5min
-- Total execution time: 0.38 hours
+- Total plans completed: 6
+- Average duration: 4min
+- Total execution time: 0.42 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
-| 2. Core Navigation | 2/4 | 6min | 3min |
+| 2. Core Navigation | 3/4 | 8min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (5min), 01-03 (6min), 02-01 (3min), 02-02 (3min)
-- Trend: Improving (~4min/plan)
+- Last 5 plans: 01-03 (6min), 02-01 (3min), 02-02 (3min), 02-03 (2min)
+- Trend: Improving (~3min/plan)
 
 *Updated after each plan completion*
 
@@ -59,6 +59,9 @@ Recent decisions affecting current work:
 - [02-01]: CodableCoordinate as top-level struct for reusability across models
 - [02-02]: usesApplicationAudioSession=false for system-managed audio ducking instead of manual AVAudioSession management
 - [02-02]: Speed-based prompt timing: preparatory at 15s travel distance, final at 5s travel distance with clamped ranges
+- [02-03]: NavigationState checked via if-case pattern matching (computed Bool properties) since MKRoute prevents Equatable conformance
+- [02-03]: Search presented as .sheet(isPresented:) for standard iOS modal dismissal behavior
+- [02-03]: Start Navigation button uses green background for visual prominence
 
 ### Pending Todos
 
@@ -73,6 +76,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-08 21:37 UTC
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-02-08 21:41 UTC
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None
