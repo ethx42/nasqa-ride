@@ -187,13 +187,111 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (To be populated by roadmapper) | | |
+| LOC-01 | Phase 1: Foundation & Location | Pending |
+| LOC-02 | Phase 1: Foundation & Location | Pending |
+| LOC-03 | Phase 1: Foundation & Location | Pending |
+| LOC-04 | Phase 1: Foundation & Location | Pending |
+| LOC-05 | Phase 1: Foundation & Location | Pending |
+| LOC-06 | Phase 1: Foundation & Location | Pending |
+| MAP-01 | Phase 1: Foundation & Location | Pending |
+| MAP-02 | Phase 1: Foundation & Location | Pending |
+| MAP-03 | Phase 1: Foundation & Location | Pending |
+| MAP-04 | Phase 1: Foundation & Location | Pending |
+| MAP-05 | Phase 1: Foundation & Location | Pending |
+| MAP-06 | Phase 1: Foundation & Location | Pending |
+| MAP-07 | Phase 1: Foundation & Location | Pending |
+| UI-01 | Phase 1: Foundation & Location | Pending |
+| UI-02 | Phase 1: Foundation & Location | Pending |
+| UI-03 | Phase 1: Foundation & Location | Pending |
+| UI-04 | Phase 1: Foundation & Location | Pending |
+| UI-05 | Phase 1: Foundation & Location | Pending |
+| UI-06 | Phase 1: Foundation & Location | Pending |
+| UI-07 | Phase 1: Foundation & Location | Pending |
+| UI-08 | Phase 1: Foundation & Location | Pending |
+| UI-09 | Phase 1: Foundation & Location | Pending |
+| UI-10 | Phase 1: Foundation & Location | Pending |
+| NAV-01 | Phase 2: Core Navigation | Pending |
+| NAV-02 | Phase 2: Core Navigation | Pending |
+| NAV-03 | Phase 2: Core Navigation | Pending |
+| NAV-04 | Phase 2: Core Navigation | Pending |
+| NAV-05 | Phase 2: Core Navigation | Pending |
+| NAV-06 | Phase 2: Core Navigation | Pending |
+| NAV-07 | Phase 2: Core Navigation | Pending |
+| NAV-08 | Phase 2: Core Navigation | Pending |
+| NAV-09 | Phase 2: Core Navigation | Pending |
+| VOX-01 | Phase 2: Core Navigation | Pending |
+| VOX-02 | Phase 2: Core Navigation | Pending |
+| VOX-03 | Phase 2: Core Navigation | Pending |
+| VOX-04 | Phase 2: Core Navigation | Pending |
+| VOX-05 | Phase 2: Core Navigation | Pending |
+| VOX-06 | Phase 2: Core Navigation | Pending |
+| VOX-07 | Phase 2: Core Navigation | Pending |
+| VOX-08 | Phase 2: Core Navigation | Pending |
+| OFF-01 | Phase 2: Core Navigation | Pending |
+| OFF-02 | Phase 2: Core Navigation | Pending |
+| OFF-03 | Phase 2: Core Navigation | Pending |
+| OFF-04 | Phase 2: Core Navigation | Pending |
+| OFF-05 | Phase 2: Core Navigation | Pending |
+| OFF-06 | Phase 2: Core Navigation | Pending |
+| OFF-07 | Phase 2: Core Navigation | Pending |
+| REC-01 | Phase 3: Ride Recording | Pending |
+| REC-02 | Phase 3: Ride Recording | Pending |
+| REC-03 | Phase 3: Ride Recording | Pending |
+| REC-04 | Phase 3: Ride Recording | Pending |
+| REC-05 | Phase 3: Ride Recording | Pending |
+| REC-06 | Phase 3: Ride Recording | Pending |
+| REC-07 | Phase 3: Ride Recording | Pending |
+| REC-08 | Phase 3: Ride Recording | Pending |
+| REC-09 | Phase 3: Ride Recording | Pending |
+| REC-10 | Phase 3: Ride Recording | Pending |
+| GPX-01 | Phase 3: Ride Recording | Pending |
+| GPX-02 | Phase 3: Ride Recording | Pending |
+| GPX-03 | Phase 3: Ride Recording | Pending |
+| GPX-04 | Phase 3: Ride Recording | Pending |
+| GPX-05 | Phase 3: Ride Recording | Pending |
+| GPX-06 | Phase 3: Ride Recording | Pending |
+| GPX-07 | Phase 3: Ride Recording | Pending |
+| MUS-01 | Phase 4: Media & Call Integration | Pending |
+| MUS-02 | Phase 4: Media & Call Integration | Pending |
+| MUS-03 | Phase 4: Media & Call Integration | Pending |
+| MUS-04 | Phase 4: Media & Call Integration | Pending |
+| MUS-05 | Phase 4: Media & Call Integration | Pending |
+| MUS-06 | Phase 4: Media & Call Integration | Pending |
+| MUS-07 | Phase 4: Media & Call Integration | Pending |
+| MUS-08 | Phase 4: Media & Call Integration | Pending |
+| MUS-09 | Phase 4: Media & Call Integration | Pending |
+| MUS-10 | Phase 4: Media & Call Integration | Pending |
+| CALL-01 | Phase 4: Media & Call Integration | Pending |
+| CALL-02 | Phase 4: Media & Call Integration | Pending |
+| CALL-03 | Phase 4: Media & Call Integration | Pending |
+| CALL-04 | Phase 4: Media & Call Integration | Pending |
+| CALL-05 | Phase 4: Media & Call Integration | Pending |
+| CALL-06 | Phase 4: Media & Call Integration | Pending |
+| CALL-07 | Phase 4: Media & Call Integration | Pending |
+| CALL-08 | Phase 4: Media & Call Integration | Pending |
+| CALL-09 | Phase 4: Media & Call Integration | Pending |
+| CALL-10 | Phase 4: Media & Call Integration | Pending |
+| LOCK-01 | Phase 5: Polish & Hardening | Pending |
+| LOCK-02 | Phase 5: Polish & Hardening | Pending |
+| LOCK-03 | Phase 5: Polish & Hardening | Pending |
+| LOCK-04 | Phase 5: Polish & Hardening | Pending |
+| LOCK-05 | Phase 5: Polish & Hardening | Pending |
+| LOCK-06 | Phase 5: Polish & Hardening | Pending |
+| LOCK-07 | Phase 5: Polish & Hardening | Pending |
+| SET-01 | Phase 5: Polish & Hardening | Pending |
+| SET-02 | Phase 5: Polish & Hardening | Pending |
+| SET-03 | Phase 5: Polish & Hardening | Pending |
+| SET-04 | Phase 5: Polish & Hardening | Pending |
+| SET-05 | Phase 5: Polish & Hardening | Pending |
+| SET-06 | Phase 5: Polish & Hardening | Pending |
+| SET-07 | Phase 5: Polish & Hardening | Pending |
+| SET-08 | Phase 5: Polish & Hardening | Pending |
 
 **Coverage:**
-- v1 requirements: 0 total
-- Mapped to phases: 0
-- Unmapped: 0 ⚠️
+- v1 requirements: 99 total
+- Mapped to phases: 99
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-07*
-*Last updated: 2026-02-07 after research synthesis*
+*Last updated: 2026-02-08 after roadmap creation*
