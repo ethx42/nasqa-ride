@@ -18,6 +18,17 @@ class RouteService {
     var destination: MKMapItem?
     var destinationName: String = ""
 
+    // MARK: - Off-Route Tracking
+
+    /// Number of consecutive GPS updates where rider is off-route.
+    private var offRouteCount: Int = 0
+
+    /// Require 5 consecutive off-route readings before rerouting (~10 seconds at distanceFilter=5).
+    static let offRouteConsecutiveThreshold: Int = 5
+
+    /// Prevents multiple simultaneous reroute requests.
+    var isRerouting: Bool = false
+
     // MARK: - Thresholds
 
     /// Distance in meters from the route polyline before the rider is considered off-route.
@@ -81,11 +92,70 @@ class RouteService {
         routeError = nil
         destination = nil
         destinationName = ""
+        offRouteCount = 0
+        isRerouting = false
     }
 
     /// Marks the navigation as arrived at destination.
     func handleArrival() {
         navigationState = .arrived
+    }
+
+    // MARK: - Navigation Loop
+
+    /// Main navigation loop method called on every GPS update.
+    /// Advances steps, checks off-route status, and triggers rerouting when needed.
+    func handleLocationUpdate(currentLocation: CLLocation) async {
+        guard case .navigating = navigationState, currentRoute != nil else { return }
+
+        // Advance steps based on current location
+        updateNavigationProgress(currentLocation: currentLocation)
+
+        // Check off-route status
+        let offRoute = checkOffRoute(currentLocation: currentLocation)
+        if offRoute {
+            offRouteCount += 1
+            if offRouteCount >= Self.offRouteConsecutiveThreshold, !isRerouting {
+                await reroute(from: currentLocation)
+            }
+        } else {
+            offRouteCount = 0
+        }
+    }
+
+    /// Calculates a new route from the current location to the stored destination.
+    /// Sets state to rerouting during calculation, then back to navigating on success.
+    func reroute(from location: CLLocation) async {
+        guard let destination = destination else { return }
+
+        isRerouting = true
+        navigationState = .rerouting
+
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: location.coordinate))
+        request.destination = destination
+        request.transportType = .automobile
+        request.requestsAlternateRoutes = false
+
+        let directions = MKDirections(request: request)
+
+        do {
+            let response = try await directions.calculate()
+            if let route = response.routes.first {
+                currentRoute = route
+                routeSteps = route.steps
+                currentStepIndex = 0
+                offRouteCount = 0
+                navigationState = .navigating(route: route)
+            }
+        } catch let error as MKError where error.code == .loadingThrottled {
+            // Throttled by Apple -- will retry on next location update cycle after threshold
+            print("[RouteService] Reroute throttled by MKDirections, will retry")
+        } catch {
+            routeError = error
+        }
+
+        isRerouting = false
     }
 
     // MARK: - Step Tracking
