@@ -22,11 +22,14 @@ struct PageIndicatorView: View {
             let isLandscape = geometry.size.width > geometry.size.height
 
             pillContent(isLandscape: isLandscape)
+                .offset(pillDragOffset)
+                .animation(.spring(response: 0.35, dampingFraction: 0.68), value: pillDragOffset)
                 .position(
                     x: xPosition(in: geometry, isLandscape: isLandscape),
                     y: yPosition(in: geometry, isLandscape: isLandscape)
                 )
-                .gesture(pillDragGesture(in: geometry, isLandscape: isLandscape))
+                .animation(.bouncy(duration: 0.5), value: isPortraitBottom)
+                .animation(.bouncy(duration: 0.5), value: isLandscapeRight)
         }
     }
 
@@ -36,65 +39,122 @@ struct PageIndicatorView: View {
     private func pillContent(isLandscape: Bool) -> some View {
         Group {
             if isLandscape {
-                // Landscape: Vertical pill (VStack of dots)
-                VStack(spacing: 10) {
-                    ForEach(0..<totalPages, id: \.self) { index in
-                        HStack(spacing: 4) {
-                            Circle()
-                                .fill(index == currentPage
-                                      ? Color.accentColor
-                                      : Color.gray.opacity(0.5))
-                                .frame(width: 8, height: 8)
-
-                            Text(labels[index])
-                                .font(.system(size: 9, weight: index == currentPage ? .bold : .regular))
-                                .foregroundStyle(index == currentPage ? .primary : .secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .frame(width: 55)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            onPageSelected?(index)
-                        }
+                // Landscape: Vertical pill with handle on interior side
+                VStack(spacing: 0) {
+                    if isLandscapeRight {
+                        // Right side: handle on left (toward interior)
+                        dragHandle(isVertical: true)
+                        dotsContent(isLandscape: true)
+                    } else {
+                        // Left side: handle on right (toward interior)
+                        dotsContent(isLandscape: true)
+                        dragHandle(isVertical: true)
                     }
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 10)
+                .padding(12)
             } else {
-                // Portrait: Horizontal pill (HStack of dots)
-                HStack(spacing: 10) {
-                    ForEach(0..<totalPages, id: \.self) { index in
-                        VStack(spacing: 3) {
-                            Circle()
-                                .fill(index == currentPage
-                                      ? Color.accentColor
-                                      : Color.gray.opacity(0.5))
-                                .frame(width: 8, height: 8)
-
-                            Text(labels[index])
-                                .font(.system(size: 9, weight: index == currentPage ? .bold : .regular))
-                                .foregroundStyle(index == currentPage ? .primary : .secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        .frame(width: 40)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            onPageSelected?(index)
-                        }
+                // Portrait: Horizontal pill with handle on interior side
+                VStack(spacing: 0) {
+                    if isPortraitBottom {
+                        // Bottom: handle on top (toward interior)
+                        dragHandle(isVertical: false)
+                        dotsContent(isLandscape: false)
+                    } else {
+                        // Top: handle on bottom (toward interior)
+                        dotsContent(isLandscape: false)
+                        dragHandle(isVertical: false)
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
+                .padding(12)
             }
         }
         .background(pillBackground)
     }
 
+    // MARK: - Drag Handle (Grabber)
+
+    private func dragHandle(isVertical: Bool) -> some View {
+        RoundedRectangle(cornerRadius: 2.5)
+            .fill(.white.opacity(0.5))
+            .frame(
+                width: isVertical ? 4 : 36,
+                height: isVertical ? 36 : 4
+            )
+            .padding(isVertical ? .vertical : .horizontal, 8)
+            .contentShape(Rectangle())
+            .gesture(handleDragGesture(isLandscape: isVertical))
+    }
+
+    // MARK: - Dots Content (Non-draggable, tap only)
+
+    @ViewBuilder
+    private func dotsContent(isLandscape: Bool) -> some View {
+        if isLandscape {
+            // Landscape: Vertical stack of dots
+            VStack(spacing: 16) {
+                ForEach(0..<totalPages, id: \.self) { index in
+                    dotItem(index: index, isLandscape: true)
+                }
+            }
+        } else {
+            // Portrait: Horizontal stack of dots
+            HStack(spacing: 16) {
+                ForEach(0..<totalPages, id: \.self) { index in
+                    dotItem(index: index, isLandscape: false)
+                }
+            }
+        }
+    }
+
+    private func dotItem(index: Int, isLandscape: Bool) -> some View {
+        Group {
+            if isLandscape {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
+                        .frame(width: 12, height: 12)
+
+                    Text(labels[index])
+                        .font(.system(size: 11, weight: index == currentPage ? .bold : .semibold))
+                        .foregroundStyle(index == currentPage ? .primary : .secondary)
+                        .lineLimit(1)
+                }
+                .frame(minWidth: 60)
+            } else {
+                VStack(spacing: 4) {
+                    Circle()
+                        .fill(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
+                        .frame(width: 12, height: 12)
+
+                    Text(labels[index])
+                        .font(.system(size: 11, weight: index == currentPage ? .bold : .semibold))
+                        .foregroundStyle(index == currentPage ? .primary : .secondary)
+                        .lineLimit(1)
+                }
+                .frame(minWidth: 60)
+            }
+        }
+        .frame(minWidth: NasqaTheme.minimumTouchTarget, minHeight: NasqaTheme.minimumTouchTarget)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            let impact = UIImpactFeedbackGenerator(style: .light)
+            impact.impactOccurred()
+            onPageSelected?(index)
+        }
+    }
+
+    // MARK: - Liquid Glass Background
+
     private var pillBackground: some View {
-        Capsule()
-            .fill(.ultraThinMaterial)
+        Group {
+            if #available(iOS 26.0, *) {
+                Capsule()
+                    .glassEffect(.regular.interactive())
+            } else {
+                Capsule()
+                    .fill(.ultraThinMaterial)
+            }
+        }
     }
 
     // MARK: - Position Calculation
@@ -102,177 +162,90 @@ struct PageIndicatorView: View {
     private func xPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
         if isLandscape {
             // Landscape: left or right edge
-            let pillWidth: CGFloat = 70
-            let edgeMargin: CGFloat = 16
+            let pillWidth: CGFloat = 100
+            let edgeMargin: CGFloat = 20
 
-            let baseX: CGFloat
             if isLandscapeRight {
-                baseX = geometry.size.width - edgeMargin - (pillWidth / 2)
+                return geometry.size.width - edgeMargin - (pillWidth / 2)
             } else {
-                baseX = edgeMargin + (pillWidth / 2)
+                return edgeMargin + (pillWidth / 2)
             }
-
-            return baseX + pillDragOffset.width
         } else {
             // Portrait: centered horizontally
-            return geometry.size.width / 2 + pillDragOffset.width
+            return geometry.size.width / 2
         }
     }
 
     private func yPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
         if isLandscape {
             // Landscape: centered vertically
-            return geometry.size.height / 2 + pillDragOffset.height
+            return geometry.size.height / 2
         } else {
             // Portrait: top or bottom
-            let pillHeight: CGFloat = 45
-            let edgeMargin: CGFloat = 16
+            let pillHeight: CGFloat = 140
+            let edgeMargin: CGFloat = 20
 
-            let baseY: CGFloat
             if isPortraitBottom {
-                baseY = geometry.size.height - edgeMargin - (pillHeight / 2)
+                return geometry.size.height - edgeMargin - (pillHeight / 2)
             } else {
-                baseY = edgeMargin + (pillHeight / 2)
+                return edgeMargin + (pillHeight / 2)
             }
-
-            return baseY + pillDragOffset.height
         }
     }
 
-    // MARK: - Gestures
+    // MARK: - Handle Drag Gesture (only on handle, not dots)
 
-    private func pillDragGesture(in geometry: GeometryProxy, isLandscape: Bool) -> some Gesture {
-        DragGesture(minimumDistance: 0)
+    private func handleDragGesture(isLandscape: Bool) -> some Gesture {
+        DragGesture(minimumDistance: 5)
             .onChanged { value in
-                if isLandscape {
-                    handleLandscapeDrag(value: value)
-                } else {
-                    handlePortraitDrag(value: value)
+                if !isDraggingPill {
+                    isDraggingPill = true
+                    // Medium haptic to signal drag start
+                    let haptic = UIImpactFeedbackGenerator(style: .medium)
+                    haptic.impactOccurred()
                 }
+
+                // Update offset during drag
+                pillDragOffset = value.translation
             }
             .onEnded { value in
-                if isDraggingPill {
-                    handlePillDragEnd(value: value, isLandscape: isLandscape)
+                isDraggingPill = false
+
+                // Determine snap based on drag distance and direction
+                let threshold: CGFloat = 100
+
+                if isLandscape {
+                    // Landscape: horizontal snap (left/right)
+                    if abs(value.translation.width) > threshold {
+                        let newPosition = value.translation.width > 0
+
+                        if newPosition != isLandscapeRight {
+                            isLandscapeRight = newPosition
+
+                            // Strong snap haptic
+                            let haptic = UIImpactFeedbackGenerator(style: .rigid)
+                            haptic.impactOccurred(intensity: 1.0)
+                        }
+                    }
                 } else {
-                    // Reset page swipe state
-                    dragStartPage = nil
-                    lastHapticPage = nil
-                    pageSwipeHaptic = nil
+                    // Portrait: vertical snap (top/bottom)
+                    if abs(value.translation.height) > threshold {
+                        let newPosition = value.translation.height > 0
+
+                        if newPosition != isPortraitBottom {
+                            isPortraitBottom = newPosition
+
+                            // Strong snap haptic
+                            let haptic = UIImpactFeedbackGenerator(style: .rigid)
+                            haptic.impactOccurred(intensity: 1.0)
+                        }
+                    }
+                }
+
+                // Animate back to resting position
+                withAnimation(.bouncy(duration: 0.5)) {
+                    pillDragOffset = .zero
                 }
             }
-    }
-
-    // MARK: - Landscape Drag (horizontal pill drag, vertical page swipe)
-
-    private func handleLandscapeDrag(value: DragGesture.Value) {
-        let pillDragDistance = value.translation.width
-        let pageSwipeDistance = value.translation.height
-
-        // Mode detection: long horizontal drag = pill repositioning, vertical drag = page swipe
-        if abs(pillDragDistance) > 80 && !isDraggingPill {
-            // Enter pill dragging mode
-            isDraggingPill = true
-            pillDragOffset = value.translation
-
-            // Medium haptic to signal mode switch
-            let haptic = UIImpactFeedbackGenerator(style: .medium)
-            haptic.impactOccurred()
-        } else if isDraggingPill {
-            // Continue pill dragging
-            pillDragOffset = value.translation
-        } else {
-            // Page swipe mode (vertical swipe through vertical pill in landscape)
-            handlePageSwipe(dragDistance: pageSwipeDistance)
-        }
-    }
-
-    // MARK: - Portrait Drag (horizontal page swipe, vertical pill drag)
-
-    private func handlePortraitDrag(value: DragGesture.Value) {
-        let pillDragDistance = value.translation.height
-        let pageSwipeDistance = value.translation.width
-
-        // Mode detection: long vertical drag = pill repositioning, horizontal drag = page swipe
-        if abs(pillDragDistance) > 80 && !isDraggingPill {
-            // Enter pill dragging mode
-            isDraggingPill = true
-            pillDragOffset = value.translation
-
-            // Medium haptic to signal mode switch
-            let haptic = UIImpactFeedbackGenerator(style: .medium)
-            haptic.impactOccurred()
-        } else if isDraggingPill {
-            // Continue pill dragging
-            pillDragOffset = value.translation
-        } else {
-            // Page swipe mode (horizontal swipe in portrait)
-            handlePageSwipe(dragDistance: pageSwipeDistance)
-        }
-    }
-
-    // MARK: - Page Swipe Logic
-
-    private func handlePageSwipe(dragDistance: CGFloat) {
-        if dragStartPage == nil {
-            dragStartPage = currentPage
-            lastHapticPage = currentPage
-            pageSwipeHaptic = UIImpactFeedbackGenerator(style: .light)
-            pageSwipeHaptic?.prepare()
-        }
-
-        let pageWidth: CGFloat = 35
-        let pageOffset = Int(round(dragDistance / pageWidth))
-
-        let targetPage = (dragStartPage ?? currentPage) + pageOffset
-        let clampedPage = max(0, min(totalPages - 1, targetPage))
-
-        if clampedPage != currentPage {
-            onPageSelected?(clampedPage)
-
-            if clampedPage != lastHapticPage {
-                pageSwipeHaptic?.impactOccurred(intensity: 0.5)
-                lastHapticPage = clampedPage
-            }
-        }
-    }
-
-    // MARK: - Pill Drag End
-
-    private func handlePillDragEnd(value: DragGesture.Value, isLandscape: Bool) {
-        let threshold: CGFloat = 100
-
-        if isLandscape {
-            // Landscape: snap left or right
-            if abs(value.translation.width) > threshold {
-                let dragRight = value.translation.width > 0
-                let newPosition = dragRight
-
-                if newPosition != isLandscapeRight {
-                    isLandscapeRight = newPosition
-
-                    // Strong snap haptic
-                    let haptic = UIImpactFeedbackGenerator(style: .rigid)
-                    haptic.impactOccurred(intensity: 1.0)
-                }
-            }
-        } else {
-            // Portrait: snap top or bottom
-            if abs(value.translation.height) > threshold {
-                let dragDown = value.translation.height > 0
-                let newPosition = dragDown
-
-                if newPosition != isPortraitBottom {
-                    isPortraitBottom = newPosition
-
-                    // Strong snap haptic
-                    let haptic = UIImpactFeedbackGenerator(style: .rigid)
-                    haptic.impactOccurred(intensity: 1.0)
-                }
-            }
-        }
-
-        // Reset pill drag (no animation to avoid SwiftUI animation conflicts)
-        pillDragOffset = .zero
-        isDraggingPill = false
     }
 }
