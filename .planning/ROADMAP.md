@@ -30,12 +30,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. All buttons and interactive elements are operable with thick motorcycle gloves (minimum 20mm touch targets throughout)
   4. Map displays in standard, satellite, and hybrid views with heading-following rotation, and remains visible during all overlays
   5. App continues tracking location in the background without excessive battery drain, and handles permission denial gracefully
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md -- Xcode project scaffold, design system, LocationService, and 5-screen TabView navigation shell
+- [ ] 01-02-PLAN.md -- Onboarding flow with permission UX (Welcome, Vibration Warning, Location Permission)
+- [ ] 01-03-PLAN.md -- Full map screen with heading/styles/controls and settings screen
 
 ### Phase 2: Core Navigation
 **Goal**: User can search for a destination, follow a calculated route with voice turn-by-turn directions, and navigate offline in areas without cellular connectivity
@@ -111,7 +111,7 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
-| 1. Foundation & Location | 0/TBD | Not started | - |
+| 1. Foundation & Location | 0/3 | Planned | - |
 | 2. Core Navigation | 0/TBD | Not started | - |
 | 3. Ride Recording | 0/TBD | Not started | - |
 | 4. Media & Call Integration | 0/TBD | Not started | - |
