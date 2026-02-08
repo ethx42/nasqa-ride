@@ -96,7 +96,7 @@ struct PageIndicatorView: View {
         Capsule()
             .fill(.ultraThinMaterial)
     }
-me 
+
     // MARK: - Position Calculation
 
     private func xPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
