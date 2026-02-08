@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 1 complete, ready for Phase 2
+**Current focus:** Phase 2 - Core Navigation in progress
 
 ## Current Position
 
-Phase: 1 of 5 (Foundation & Location)
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-02-08 -- Completed 01-03-PLAN.md (Full map screen with heading/styles/controls and settings screen)
+Phase: 2 of 5 (Core Navigation)
+Plan: 1 of 4 in current phase
+Status: In progress
+Last activity: 2026-02-08 -- Completed 02-01-PLAN.md (Navigation data foundation: state machine, route model, route service)
 
-Progress: [███░░░░░░░░░░░] 3/14 (~21%)
+Progress: [████░░░░░░░░░░] 4/14 (~29%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 6min
-- Total execution time: 0.3 hours
+- Total plans completed: 4
+- Average duration: 5min
+- Total execution time: 0.35 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
+| 2. Core Navigation | 1/4 | 3min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (7min), 01-02 (5min), 01-03 (6min)
-- Trend: Stable (~6min/plan)
+- Last 5 plans: 01-01 (7min), 01-02 (5min), 01-03 (6min), 02-01 (3min)
+- Trend: Improving (~5min/plan)
 
 *Updated after each plan completion*
 
@@ -52,6 +53,10 @@ Recent decisions affecting current work:
 - [01-03]: Used onMapCameraChange instead of onChange(of: cameraPosition) for camera change detection
 - [01-03]: MapScreenView body decomposed into computed properties to help Swift compiler type inference
 - [01-03]: loadDefaultMapStyle() bridges @AppStorage string to ViewModel MapStyleOption enum
+- [02-01]: NavigationState is NOT Equatable because MKRoute is not Equatable
+- [02-01]: Off-route threshold 50m, step advance threshold 30m, arrival threshold 50m (industry standard starting values)
+- [02-01]: Lat/lng dot-product projection for perpendicular distance (sufficient for 50m threshold at non-polar latitudes)
+- [02-01]: CodableCoordinate as top-level struct for reusability across models
 
 ### Pending Todos
 
@@ -59,13 +64,13 @@ None.
 
 ### Blockers/Concerns
 
-- [Research]: Offline routing limitation -- MapKit requires network for MKDirections. Must decide in Phase 2 planning: pre-cache routes (simpler) vs. OSRM integration (full offline). Prototype during Phase 2.
+- [Research]: Offline routing limitation -- MapKit requires network for MKDirections. Strategy decided: pre-cache routes while online. Offline rerouting deferred.
 - [Research]: Spotify SDK vs MusicKit priority -- both supported, build order for Phase 4 TBD. Validate with user during Phase 4 planning.
 - [01-01]: iOS Simulator runtime not installed -- user needs to download iOS runtime in Xcode (Settings > Platforms) before running in Simulator.
 - [Environment]: External linter interferes with pbxproj and Swift source files during builds -- reverts files to git state. Requires immediate staging/committing after writes.
 
 ## Session Continuity
 
-Last session: 2026-02-08 20:17 UTC
-Stopped at: Completed 01-03-PLAN.md (Phase 1 complete)
+Last session: 2026-02-08 21:35 UTC
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
