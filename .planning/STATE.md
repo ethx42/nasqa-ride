@@ -5,34 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 2 - Core Navigation gap closure (6/7 plans delivered)
+**Current focus:** Phase 2 - Core Navigation complete, ready for verification
 
 ## Current Position
 
 Phase: 2 of 5 (Core Navigation)
-Plan: 6 of 7 in current phase
-Status: In progress (gap closure)
-Last activity: 2026-02-08 -- Completed 02-06-PLAN.md (Wire offline maps UI into MapScreenView)
+Plan: 7 of 7 in current phase
+Status: Phase complete (ready for verification)
+Last activity: 2026-02-08 -- Completed 02-07-PLAN.md (Edge swipe gestures + Liquid Glass page indicator with dedicated handle)
 
-Progress: [█████████████░░░░░] 9/18 (50%)
+Progress: [██████████████░░░░] 10/18 (56%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: 4min
-- Total execution time: 0.60 hours
+- Total plans completed: 10
+- Average duration: 5min
+- Total execution time: 1.35 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
-| 2. Core Navigation | 6/7 | 20min | 3min |
+| 2. Core Navigation | 7/7 | 63min | 9min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (3min), 02-03 (2min), 02-04 (3min), 02-05 (5min), 02-06 (4min)
-- Trend: Stable (~3min/plan)
+- Last 5 plans: 02-03 (2min), 02-04 (3min), 02-05 (5min), 02-06 (4min), 02-07 (45min iterative)
+- Trend: 02-07 was iterative design with user feedback loop (6 iterations)
 
 *Updated after each plan completion*
 
@@ -74,6 +74,15 @@ Recent decisions affecting current work:
 - [02-06]: Download button in RoutePreviewView (not NavigationHUD) -- user downloads before starting navigation
 - [02-06]: Download button hidden during active download to prevent double-trigger
 - [02-06]: Offline toggle in bottom-right VStack with recenter button for thumb-reachable placement
+- [02-07]: Color.white.opacity(0.001) instead of Color.clear for edge zones -- guarantees hit testing over map gestures
+- [02-07]: TabView.scrollDisabled(true) to eliminate three-way gesture conflict (TabView swipe, map gestures, edge zones)
+- [02-07]: Dedicated drag handle (grabber) separate from page dots to prevent gesture interference
+- [02-07]: Handle always toward screen interior following iOS design patterns (Control Center, sheets)
+- [02-07]: 60pt minimum touch targets for all interactive elements (glove-friendly design)
+- [02-07]: iOS 26 Liquid Glass API .glassEffect(.regular.interactive()) with .ultraThinMaterial fallback
+- [02-07]: Separated gestures: handle DragGesture for repositioning, dots onTapGesture for selection
+- [02-07]: 100pt drag threshold to trigger snap prevents accidental repositioning
+- [02-07]: Spring animations (.spring response:0.35, .bouncy duration:0.5) for natural motion
 
 ### Pending Todos
 
@@ -89,6 +98,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-08 22:45 UTC
-Stopped at: Completed 02-06-PLAN.md (Offline map UI wiring -- download button, mode toggle, offline badge)
+Last session: 2026-02-08 23:30 UTC
+Stopped at: Completed Phase 2 (Core Navigation) -- 7/7 plans delivered, ready for verification
+Next step: Run Phase 2 verification with /gsd:execute-phase 2 (verifier will check must_haves)
 Resume file: None
