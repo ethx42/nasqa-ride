@@ -30,6 +30,7 @@
 		A10021 /* RouteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10022 /* RouteService.swift */; };
 		A10022 /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10023 /* SearchService.swift */; };
 		A10023 /* DestinationSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10024 /* DestinationSearchView.swift */; };
+		A10024 /* VoiceNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10025 /* VoiceNavigationService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +58,7 @@
 		B10022 /* RouteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteService.swift; sourceTree = "<group>"; };
 		B10023 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
 		B10024 /* DestinationSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationSearchView.swift; sourceTree = "<group>"; };
+		B10025 /* VoiceNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNavigationService.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -164,6 +166,7 @@
 				B10007 /* LocationService.swift */,
 				B10022 /* RouteService.swift */,
 				B10023 /* SearchService.swift */,
+				B10025 /* VoiceNavigationService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -313,6 +316,7 @@
 				A10021 /* RouteService.swift in Sources */,
 				A10022 /* SearchService.swift in Sources */,
 				A10023 /* DestinationSearchView.swift in Sources */,
+				A10024 /* VoiceNavigationService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
