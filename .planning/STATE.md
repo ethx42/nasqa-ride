@@ -5,33 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 2 - Core Navigation COMPLETE
+**Current focus:** Phase 2 - Core Navigation COMPLETE (all 5 plans delivered)
 
 ## Current Position
 
 Phase: 2 of 5 (Core Navigation)
-Plan: 4 of 4 in current phase
+Plan: 5 of 5 in current phase
 Status: Phase complete
-Last activity: 2026-02-08 -- Completed 02-04-PLAN.md (Voice navigation loop + rerouting)
+Last activity: 2026-02-08 -- Completed 02-05-PLAN.md (Offline maps: tile caching, UIViewRepresentable, route persistence)
 
-Progress: [█████████░░░░░] 7/14 (~50%)
+Progress: [████████████░░░░] 8/16 (50%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4min
-- Total execution time: 0.47 hours
+- Total execution time: 0.55 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
-| 2. Core Navigation | 4/4 | 11min | 3min |
+| 2. Core Navigation | 5/5 | 16min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 02-01 (3min), 02-02 (3min), 02-03 (2min), 02-04 (3min)
+- Last 5 plans: 02-01 (3min), 02-02 (3min), 02-03 (2min), 02-04 (3min), 02-05 (5min)
 - Trend: Stable (~3min/plan)
 
 *Updated after each plan completion*
@@ -66,6 +66,11 @@ Recent decisions affecting current work:
 - [02-04]: MKError.loadingThrottled handled by logging + natural retry on next update cycle (no aggressive retry)
 - [02-04]: Navigation mode methods separate from Phase 3 background updates (more aggressive: never pauses, higher accuracy)
 - [02-04]: Cancel teardown order: stopNavigationMode -> stopSpeaking -> cancelNavigation for clean state
+- [02-05]: UIViewRepresentable MKMapView for offline maps because SwiftUI Map does not support MKTileOverlay
+- [02-05]: Stadia Maps outdoors style tiles for motorcycle navigation readability
+- [02-05]: 500m buffer around route corridor for tile download coverage
+- [02-05]: Zoom levels 10-15 default for route corridor tile download (balance of detail vs storage)
+- [02-05]: CachedRoute persisted to documents directory as JSON for offline navigation fallback
 
 ### Pending Todos
 
@@ -77,9 +82,10 @@ None.
 - [Research]: Spotify SDK vs MusicKit priority -- both supported, build order for Phase 4 TBD. Validate with user during Phase 4 planning.
 - [01-01]: iOS Simulator runtime not installed -- user needs to download iOS runtime in Xcode (Settings > Platforms) before running in Simulator.
 - [Environment]: External linter interferes with pbxproj and Swift source files during builds -- reverts files to git state. Requires immediate staging/committing after writes.
+- [02-05]: Stadia Maps API key required for offline tile downloads -- user must create account at stadiamaps.com and configure key.
 
 ## Session Continuity
 
-Last session: 2026-02-08 21:45 UTC
-Stopped at: Completed 02-04-PLAN.md (Phase 2 complete)
+Last session: 2026-02-08 22:15 UTC
+Stopped at: Completed 02-05-PLAN.md (Phase 2 fully complete, all 5 plans delivered)
 Resume file: None
