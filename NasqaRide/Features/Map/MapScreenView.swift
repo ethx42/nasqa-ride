@@ -6,6 +6,7 @@ struct MapScreenView: View {
     @Environment(LocationService.self) private var locationService
     @Environment(RouteService.self) private var routeService
     @Environment(SearchService.self) private var searchService
+    @Environment(VoiceNavigationService.self) private var voiceService
 
     var body: some View {
         ZStack {
@@ -22,6 +23,12 @@ struct MapScreenView: View {
         .onAppear {
             viewModel.loadDefaultMapStyle()
             locationService.startTracking()
+        }
+        .onChange(of: locationService.currentLocation) { _, newLocation in
+            handleLocationUpdate(newLocation)
+        }
+        .onChange(of: routeService.currentStepIndex) { oldIndex, newIndex in
+            handleStepChange(from: oldIndex, to: newIndex)
         }
     }
 
@@ -83,35 +90,6 @@ struct MapScreenView: View {
                 }
                 .padding(.trailing, NasqaTheme.screenEdgeMargin)
                 .padding(.top, NasqaTheme.screenEdgeMargin)
-            }
-        }
-    }
-
-    // MARK: - Navigation Overlays
-
-    private var navigationOverlays: some View {
-        VStack {
-            Spacer()
-
-            if isPreviewing {
-                RoutePreviewView(
-                    onStartNavigation: {
-                        routeService.startNavigation()
-                    },
-                    onCancel: {
-                        routeService.cancelNavigation()
-                        viewModel.destinationCoordinate = nil
-                    }
-                )
-            }
-
-            if isNavigatingOrRerouting {
-                NavigationHUDView(
-                    cancelAction: {
-                        routeService.cancelNavigation()
-                        viewModel.destinationCoordinate = nil
-                    }
-                )
             }
         }
     }
@@ -183,5 +161,75 @@ struct MapScreenView: View {
 
     private func handleCameraChange() {
         viewModel.isFollowingUser = viewModel.cameraPosition.followsUserLocation
+    }
+
+    // MARK: - Navigation Loop
+
+    /// Called on every location update. Drives the navigation loop when active.
+    private func handleLocationUpdate(_ newLocation: CLLocation?) {
+        guard let location = newLocation, isNavigatingOrRerouting else { return }
+
+        Task { @MainActor in
+            await routeService.handleLocationUpdate(currentLocation: location)
+
+            // Generate and speak voice prompt based on current progress
+            if let prompt = voiceService.voicePromptForStep(
+                instruction: routeService.nextInstruction,
+                distanceToManeuver: routeService.distanceToNextManeuver,
+                currentSpeed: location.speed
+            ) {
+                voiceService.speak(prompt)
+            }
+
+            // Check if arrived
+            if case .arrived = routeService.navigationState {
+                voiceService.speak("You have arrived at your destination.")
+                locationService.stopNavigationMode()
+            }
+        }
+    }
+
+    /// Called when the current step index changes. Resets voice prompt state for the new step.
+    private func handleStepChange(from oldIndex: Int, to newIndex: Int) {
+        guard oldIndex != newIndex else { return }
+        voiceService.resetPromptState()
+    }
+
+    // MARK: - Navigation Overlays (with state transitions)
+
+    private var navigationOverlays: some View {
+        VStack {
+            Spacer()
+
+            if isPreviewing {
+                RoutePreviewView(
+                    onStartNavigation: {
+                        routeService.startNavigation()
+                        locationService.startNavigationMode()
+                        let firstInstruction = routeService.nextInstruction
+                        if !firstInstruction.isEmpty {
+                            voiceService.speak("Navigation started. \(firstInstruction)")
+                        } else {
+                            voiceService.speak("Navigation started.")
+                        }
+                    },
+                    onCancel: {
+                        routeService.cancelNavigation()
+                        viewModel.destinationCoordinate = nil
+                    }
+                )
+            }
+
+            if isNavigatingOrRerouting {
+                NavigationHUDView(
+                    cancelAction: {
+                        locationService.stopNavigationMode()
+                        voiceService.stopSpeaking()
+                        routeService.cancelNavigation()
+                        viewModel.destinationCoordinate = nil
+                    }
+                )
+            }
+        }
     }
 }
