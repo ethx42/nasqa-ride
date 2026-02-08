@@ -31,6 +31,8 @@
 		A10022 /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10023 /* SearchService.swift */; };
 		A10023 /* DestinationSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10024 /* DestinationSearchView.swift */; };
 		A10024 /* VoiceNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10025 /* VoiceNavigationService.swift */; };
+		A10025 /* NavigationHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10026 /* NavigationHUDView.swift */; };
+		A10026 /* RoutePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10027 /* RoutePreviewView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +61,8 @@
 		B10023 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
 		B10024 /* DestinationSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationSearchView.swift; sourceTree = "<group>"; };
 		B10025 /* VoiceNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNavigationService.swift; sourceTree = "<group>"; };
+		B10026 /* NavigationHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationHUDView.swift; sourceTree = "<group>"; };
+		B10027 /* RoutePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePreviewView.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -221,6 +225,8 @@
 			isa = PBXGroup;
 			children = (
 				B10024 /* DestinationSearchView.swift */,
+				B10026 /* NavigationHUDView.swift */,
+				B10027 /* RoutePreviewView.swift */,
 			);
 			path = Navigation;
 			sourceTree = "<group>";
@@ -317,6 +323,8 @@
 				A10022 /* SearchService.swift in Sources */,
 				A10023 /* DestinationSearchView.swift in Sources */,
 				A10024 /* VoiceNavigationService.swift in Sources */,
+				A10025 /* NavigationHUDView.swift in Sources */,
+				A10026 /* RoutePreviewView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
