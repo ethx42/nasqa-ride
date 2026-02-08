@@ -3,6 +3,9 @@ import SwiftUI
 @main
 struct NasqaRideApp: App {
     @State private var locationService = LocationService()
+    @State private var routeService = RouteService()
+    @State private var searchService = SearchService()
+    @State private var voiceService = VoiceNavigationService()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some Scene {
@@ -10,11 +13,17 @@ struct NasqaRideApp: App {
             if hasCompletedOnboarding {
                 MainTabView()
                     .environment(locationService)
+                    .environment(routeService)
+                    .environment(searchService)
+                    .environment(voiceService)
             } else {
                 OnboardingView(
                     onComplete: { hasCompletedOnboarding = true }
                 )
                 .environment(locationService)
+                .environment(routeService)
+                .environment(searchService)
+                .environment(voiceService)
             }
         }
     }

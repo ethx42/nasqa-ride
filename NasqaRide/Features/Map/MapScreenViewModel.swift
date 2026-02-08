@@ -10,6 +10,8 @@ class MapScreenViewModel {
     )
     var selectedMapStyle: MapStyleOption = .standard
     var isFollowingUser: Bool = true
+    var showingSearch: Bool = false
+    var destinationCoordinate: CLLocationCoordinate2D?
 
     enum MapStyleOption: String, CaseIterable, Identifiable {
         case standard = "Standard"
