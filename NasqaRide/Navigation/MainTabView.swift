@@ -25,14 +25,14 @@ struct MainTabView: View {
                     .tag(4)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            .scrollDisabled(true)
             .ignoresSafeArea()
 
             // Edge swipe zones for navigation
             HStack(spacing: 0) {
                 // Left edge swipe zone
-                Color.clear
+                Color.white.opacity(0.001)
                     .frame(width: 60)
-                    .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 30)
                             .onEnded { value in
@@ -47,9 +47,8 @@ struct MainTabView: View {
                 Spacer()
 
                 // Right edge swipe zone
-                Color.clear
+                Color.white.opacity(0.001)
                     .frame(width: 60)
-                    .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 30)
                             .onEnded { value in
@@ -61,6 +60,7 @@ struct MainTabView: View {
                             }
                     )
             }
+            .zIndex(1)
             .allowsHitTesting(true)
 
             // Custom glove-visible page indicator at top
