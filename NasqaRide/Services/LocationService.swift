@@ -1,0 +1,99 @@
+import CoreLocation
+import SwiftUI
+
+@Observable
+class LocationService: NSObject, CLLocationManagerDelegate {
+    // MARK: - Published State
+
+    var currentLocation: CLLocation?
+    var currentHeading: CLHeading?
+    var authorizationStatus: CLAuthorizationStatus = .notDetermined
+    var locationError: Error?
+
+    // MARK: - Computed Properties
+
+    var isAuthorized: Bool {
+        authorizationStatus == .authorizedWhenInUse || authorizationStatus == .authorizedAlways
+    }
+
+    var hasAlwaysPermission: Bool {
+        authorizationStatus == .authorizedAlways
+    }
+
+    var isDenied: Bool {
+        authorizationStatus == .denied
+    }
+
+    // MARK: - Private
+
+    private let manager = CLLocationManager()
+
+    // MARK: - Initialization
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.activityType = .automotiveNavigation
+        manager.distanceFilter = 10 // meters -- battery efficient per research
+    }
+
+    // MARK: - Permission Requests
+
+    func requestWhenInUsePermission() {
+        manager.requestWhenInUseAuthorization()
+    }
+
+    func requestAlwaysPermission() {
+        manager.requestAlwaysAuthorization()
+    }
+
+    // MARK: - Location Tracking
+
+    func startTracking() {
+        guard isAuthorized else { return }
+        manager.startUpdatingLocation()
+        manager.startUpdatingHeading()
+    }
+
+    func stopTracking() {
+        manager.stopUpdatingLocation()
+        manager.stopUpdatingHeading()
+    }
+
+    // MARK: - Background Updates (Phase 3 -- prepared but NOT called in Phase 1)
+
+    func enableBackgroundUpdates() {
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        manager.pausesLocationUpdatesAutomatically = true
+    }
+
+    func disableBackgroundUpdates() {
+        manager.allowsBackgroundLocationUpdates = false
+    }
+
+    // MARK: - CLLocationManagerDelegate
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        authorizationStatus = manager.authorizationStatus
+        if isAuthorized {
+            startTracking()
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager,
+                         didUpdateLocations locations: [CLLocation]) {
+        currentLocation = locations.last
+    }
+
+    func locationManager(_ manager: CLLocationManager,
+                         didUpdateHeading newHeading: CLHeading) {
+        currentHeading = newHeading
+    }
+
+    func locationManager(_ manager: CLLocationManager,
+                         didFailWithError error: Error) {
+        locationError = error
+    }
+}
