@@ -12,7 +12,7 @@ Nasqa Ride delivers a ruggedized motorcycle cockpit app in five phases, starting
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Location** - App skeleton with glove-first UI, location services, and live map display
+- [x] **Phase 1: Foundation & Location** - App skeleton with glove-first UI, location services, and live map display
 - [ ] **Phase 2: Core Navigation** - Route calculation, turn-by-turn voice directions, and offline map capability
 - [ ] **Phase 3: Ride Recording** - GPS breadcrumb recording, ride stats, GPX export and import
 - [ ] **Phase 4: Media & Call Integration** - Glove-friendly music controls and call management with Bluetooth audio
@@ -33,9 +33,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md -- Xcode project scaffold, design system, LocationService, and 5-screen TabView navigation shell
-- [ ] 01-02-PLAN.md -- Onboarding flow with permission UX (Welcome, Vibration Warning, Location Permission)
-- [ ] 01-03-PLAN.md -- Full map screen with heading/styles/controls and settings screen
+- [x] 01-01-PLAN.md -- Xcode project scaffold, design system, LocationService, and 5-screen TabView navigation shell
+- [x] 01-02-PLAN.md -- Onboarding flow with permission UX (Welcome, Vibration Warning, Location Permission)
+- [x] 01-03-PLAN.md -- Full map screen with heading/styles/controls and settings screen
 
 ### Phase 2: Core Navigation
 **Goal**: User can search for a destination, follow a calculated route with voice turn-by-turn directions, and navigate offline in areas without cellular connectivity
@@ -111,7 +111,7 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
-| 1. Foundation & Location | 0/3 | Planned | - |
+| 1. Foundation & Location | 3/3 | Complete | 2026-02-08 |
 | 2. Core Navigation | 0/TBD | Not started | - |
 | 3. Ride Recording | 0/TBD | Not started | - |
 | 4. Media & Call Integration | 0/TBD | Not started | - |
