@@ -47,7 +47,7 @@ Plans:
   3. App detects when rider goes off-route and automatically recalculates a new route without rider intervention
   4. User can pre-download map tiles along a planned route, and the map and route display continue working when cellular connectivity is lost
   5. Navigation persists when app is backgrounded and can be cancelled at any time
-**Plans**: 5 plans
+**Plans**: 7 plans
 
 Plans:
 - [ ] 02-01-PLAN.md -- Navigation data foundation: state machine, route model, RouteService with calculation/step-tracking/off-route
@@ -55,6 +55,8 @@ Plans:
 - [ ] 02-03-PLAN.md -- Map integration: route polyline display, NavigationHUD, RoutePreview, service wiring
 - [ ] 02-04-PLAN.md -- Voice navigation loop, off-route rerouting, background navigation with LocationService upgrade
 - [ ] 02-05-PLAN.md -- Offline maps: Stadia Maps tile caching, UIViewRepresentable MKMapView, route persistence
+- [ ] 02-06-PLAN.md -- Gap closure: Wire offline maps UI (TileDownloadView sheet, OfflineMapView switching, offline indicator)
+- [ ] 02-07-PLAN.md -- Gap closure: Fix map swipe gesture conflict with edge zone priority and TabView scroll disable
 
 ### Phase 3: Ride Recording
 **Goal**: User can record rides as GPS breadcrumb trails, review ride history with statistics, and export/import routes as GPX files
@@ -114,7 +116,7 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
 | 1. Foundation & Location | 3/3 | Complete | 2026-02-08 |
-| 2. Core Navigation | 0/5 | Planned | - |
+| 2. Core Navigation | 5/7 | Gap closure | - |
 | 3. Ride Recording | 0/TBD | Not started | - |
 | 4. Media & Call Integration | 0/TBD | Not started | - |
 | 5. Polish & Hardening | 0/TBD | Not started | - |
