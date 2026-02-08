@@ -55,6 +55,8 @@
 		B10020 /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
 		B10021 /* CachedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedRoute.swift; sourceTree = "<group>"; };
 		B10022 /* RouteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteService.swift; sourceTree = "<group>"; };
+		B10023 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
+		B10024 /* DestinationSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationSearchView.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -111,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				E10006 /* Map */,
+				E10016 /* Navigation */,
 				E10007 /* Placeholder */,
 				E10008 /* Settings */,
 				E10009 /* Onboarding */,
@@ -160,6 +163,7 @@
 			children = (
 				B10007 /* LocationService.swift */,
 				B10022 /* RouteService.swift */,
+				B10023 /* SearchService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -208,6 +212,14 @@
 				B10021 /* CachedRoute.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		E10016 /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+				B10024 /* DestinationSearchView.swift */,
+			);
+			path = Navigation;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -299,6 +311,8 @@
 				A10019 /* NavigationState.swift in Sources */,
 				A10020 /* CachedRoute.swift in Sources */,
 				A10021 /* RouteService.swift in Sources */,
+				A10022 /* SearchService.swift in Sources */,
+				A10023 /* DestinationSearchView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
