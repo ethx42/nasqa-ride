@@ -27,6 +27,9 @@
 		A10018 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019 /* SettingsViewModel.swift */; };
 		A10019 /* NavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10020 /* NavigationState.swift */; };
 		A10020 /* CachedRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10021 /* CachedRoute.swift */; };
+		A10021 /* RouteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10022 /* RouteService.swift */; };
+		A10022 /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10023 /* SearchService.swift */; };
+		A10023 /* DestinationSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10024 /* DestinationSearchView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +54,7 @@
 		B10019 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		B10020 /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
 		B10021 /* CachedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedRoute.swift; sourceTree = "<group>"; };
+		B10022 /* RouteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteService.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -155,6 +159,7 @@
 			isa = PBXGroup;
 			children = (
 				B10007 /* LocationService.swift */,
+				B10022 /* RouteService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -293,6 +298,7 @@
 				A10018 /* SettingsViewModel.swift in Sources */,
 				A10019 /* NavigationState.swift in Sources */,
 				A10020 /* CachedRoute.swift in Sources */,
+				A10021 /* RouteService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
