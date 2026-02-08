@@ -3,9 +3,11 @@ import MapKit
 
 struct RoutePreviewView: View {
     @Environment(RouteService.self) private var routeService
+    @Environment(TileCacheService.self) private var tileCacheService
 
     let onStartNavigation: () -> Void
     let onCancel: () -> Void
+    let onDownloadMaps: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
@@ -27,6 +29,18 @@ struct RoutePreviewView: View {
                     Image(systemName: "xmark")
                         .font(.title2)
                         .foregroundStyle(.primary)
+                }
+
+                if !tileCacheService.isDownloading {
+                    GloveButton(action: onDownloadMaps) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.down.circle")
+                                .font(.title2)
+                            Text("Download")
+                                .font(.headline)
+                        }
+                        .foregroundStyle(.secondary)
+                    }
                 }
 
                 GloveButton(action: onStartNavigation) {

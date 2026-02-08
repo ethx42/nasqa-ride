@@ -7,6 +7,7 @@ struct MapScreenView: View {
     @Environment(RouteService.self) private var routeService
     @Environment(SearchService.self) private var searchService
     @Environment(VoiceNavigationService.self) private var voiceService
+    @Environment(TileCacheService.self) private var tileCacheService
 
     var body: some View {
         ZStack {
@@ -16,6 +17,9 @@ struct MapScreenView: View {
         }
         .sheet(isPresented: $viewModel.showingSearch) {
             searchSheet
+        }
+        .sheet(isPresented: $viewModel.showingTileDownload) {
+            TileDownloadView(onDismiss: { viewModel.showingTileDownload = false })
         }
         .onMapCameraChange { _ in
             handleCameraChange()
@@ -34,24 +38,33 @@ struct MapScreenView: View {
 
     // MARK: - Map Layer
 
+    @ViewBuilder
     private var mapLayer: some View {
-        Map(position: $viewModel.cameraPosition) {
-            UserAnnotation()
+        if viewModel.isOfflineMode {
+            OfflineMapView(
+                tileOverlay: tileCacheService.createTileOverlay(),
+                routeCoordinates: routeService.currentRoute?.polyline.coordinates ?? [],
+                userLocation: locationService.currentLocation?.coordinate
+            )
+        } else {
+            Map(position: $viewModel.cameraPosition) {
+                UserAnnotation()
 
-            if let route = routeService.currentRoute {
-                MapPolyline(route)
-                    .stroke(.blue, lineWidth: 6)
-            }
+                if let route = routeService.currentRoute {
+                    MapPolyline(route)
+                        .stroke(.blue, lineWidth: 6)
+                }
 
-            if let dest = viewModel.destinationCoordinate {
-                Marker(routeService.destinationName, coordinate: dest)
-                    .tint(.red)
+                if let dest = viewModel.destinationCoordinate {
+                    Marker(routeService.destinationName, coordinate: dest)
+                        .tint(.red)
+                }
             }
-        }
-        .mapStyle(viewModel.mapStyle)
-        .mapControls {
-            MapCompass()
-            MapScaleView()
+            .mapStyle(viewModel.mapStyle)
+            .mapControls {
+                MapCompass()
+                MapScaleView()
+            }
         }
     }
 
@@ -59,6 +72,10 @@ struct MapScreenView: View {
 
     private var controlsLayer: some View {
         VStack {
+            if viewModel.isOfflineMode {
+                offlineBadge
+            }
+
             searchButton
 
             Spacer()
@@ -68,8 +85,14 @@ struct MapScreenView: View {
 
                 Spacer()
 
-                if !viewModel.isFollowingUser {
-                    recenterButton
+                VStack(spacing: 12) {
+                    if tileCacheService.cacheSize > 0 {
+                        offlineToggleButton
+                    }
+
+                    if !viewModel.isFollowingUser {
+                        recenterButton
+                    }
                 }
             }
             .padding(.horizontal, NasqaTheme.screenEdgeMargin)
@@ -135,6 +158,26 @@ struct MapScreenView: View {
     private var recenterButton: some View {
         GloveButton(action: { viewModel.recenterOnUser() }) {
             Image(systemName: "location.fill")
+                .font(.title2)
+        }
+    }
+
+    // MARK: - Offline Mode Controls
+
+    private var offlineBadge: some View {
+        Text("Offline Mode")
+            .font(.caption)
+            .fontWeight(.bold)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.yellow, in: Capsule())
+            .foregroundStyle(.black)
+            .padding(.top, NasqaTheme.screenEdgeMargin)
+    }
+
+    private var offlineToggleButton: some View {
+        GloveButton(action: { viewModel.isOfflineMode.toggle() }) {
+            Image(systemName: viewModel.isOfflineMode ? "network" : "arrow.down.circle.fill")
                 .font(.title2)
         }
     }
@@ -216,6 +259,9 @@ struct MapScreenView: View {
                     onCancel: {
                         routeService.cancelNavigation()
                         viewModel.destinationCoordinate = nil
+                    },
+                    onDownloadMaps: {
+                        viewModel.showingTileDownload = true
                     }
                 )
             }
