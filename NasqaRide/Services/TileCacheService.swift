@@ -18,8 +18,8 @@ class TileCacheService {
 
     // MARK: - Configuration
 
-    /// Stadia Maps API key. Read from UserDefaults on init, or empty string if not set.
-    var apiKey: String = ""
+    /// Stadia Maps API key. Read from Secrets.swift (not committed to git).
+    var apiKey: String = Secrets.stadiaMapsAPIKey
 
     // MARK: - Private
 
@@ -29,7 +29,6 @@ class TileCacheService {
     init() {
         cacheDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
             .appendingPathComponent("MapTiles")
-        apiKey = UserDefaults.standard.string(forKey: "stadiaAPIKey") ?? ""
         cacheSize = calculateCacheSize()
     }
 
