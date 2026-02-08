@@ -5,34 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 2 - Core Navigation in progress
+**Current focus:** Phase 2 - Core Navigation COMPLETE
 
 ## Current Position
 
 Phase: 2 of 5 (Core Navigation)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-02-08 -- Completed 02-03-PLAN.md (Map integration: route polyline, HUD, search wiring, environment injection)
+Plan: 4 of 4 in current phase
+Status: Phase complete
+Last activity: 2026-02-08 -- Completed 02-04-PLAN.md (Voice navigation loop + rerouting)
 
-Progress: [██████░░░░░░░░] 6/14 (~43%)
+Progress: [█████████░░░░░] 7/14 (~50%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 4min
-- Total execution time: 0.42 hours
+- Total execution time: 0.47 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
-| 2. Core Navigation | 3/4 | 8min | 3min |
+| 2. Core Navigation | 4/4 | 11min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (6min), 02-01 (3min), 02-02 (3min), 02-03 (2min)
-- Trend: Improving (~3min/plan)
+- Last 5 plans: 02-01 (3min), 02-02 (3min), 02-03 (2min), 02-04 (3min)
+- Trend: Stable (~3min/plan)
 
 *Updated after each plan completion*
 
@@ -62,6 +62,10 @@ Recent decisions affecting current work:
 - [02-03]: NavigationState checked via if-case pattern matching (computed Bool properties) since MKRoute prevents Equatable conformance
 - [02-03]: Search presented as .sheet(isPresented:) for standard iOS modal dismissal behavior
 - [02-03]: Start Navigation button uses green background for visual prominence
+- [02-04]: Off-route debounce: 5 consecutive readings (~10s) before triggering reroute to prevent GPS jitter false positives
+- [02-04]: MKError.loadingThrottled handled by logging + natural retry on next update cycle (no aggressive retry)
+- [02-04]: Navigation mode methods separate from Phase 3 background updates (more aggressive: never pauses, higher accuracy)
+- [02-04]: Cancel teardown order: stopNavigationMode -> stopSpeaking -> cancelNavigation for clean state
 
 ### Pending Todos
 
@@ -76,6 +80,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-08 21:41 UTC
-Stopped at: Completed 02-03-PLAN.md
+Last session: 2026-02-08 21:45 UTC
+Stopped at: Completed 02-04-PLAN.md (Phase 2 complete)
 Resume file: None
