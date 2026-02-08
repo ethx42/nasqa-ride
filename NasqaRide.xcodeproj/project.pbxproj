@@ -21,6 +21,8 @@
 		A10012 /* StatsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012; };
 		A10013 /* MapScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10013; };
 		A10014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10014; };
+		A10015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016; };
+		A10016 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +42,8 @@
 		B10013 /* MapScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreenView.swift; sourceTree = "<group>"; };
 		B10014 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B10015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10016 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		B10017 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +134,8 @@
 		E10009 /* Onboarding */ = {
 			isa = PBXGroup;
 			children = (
+				B10016 /* OnboardingView.swift */,
+				B10017 /* OnboardingViewModel.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -261,6 +267,8 @@
 				A10012 /* StatsPlaceholderView.swift in Sources */,
 				A10013 /* MapScreenView.swift in Sources */,
 				A10014 /* SettingsView.swift in Sources */,
+				A10015 /* OnboardingView.swift in Sources */,
+				A10016 /* OnboardingViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
