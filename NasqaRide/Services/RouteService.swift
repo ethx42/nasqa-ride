@@ -76,10 +76,11 @@ class RouteService {
 
     // MARK: - Navigation Control
 
-    /// Transitions from previewing to active navigation.
+    /// Transitions from previewing to active navigation and persists route for offline use.
     func startNavigation() {
         guard let route = currentRoute else { return }
         navigationState = .navigating(route: route)
+        try? saveRouteToCache()
     }
 
     /// Cancels navigation and resets all state to idle.
@@ -282,6 +283,39 @@ class RouteService {
             expectedTravelTime: route.expectedTravelTime,
             destinationName: destinationName
         )
+    }
+
+    // MARK: - Route Persistence
+
+    /// The file URL for cached route JSON in the documents directory.
+    private var cachedRouteURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+            .appendingPathComponent("cached_route.json")
+    }
+
+    /// Encodes the current route to JSON and writes to disk for offline navigation.
+    func saveRouteToCache() throws {
+        guard let cachedRoute = cacheCurrentRoute() else { return }
+        let data = try JSONEncoder().encode(cachedRoute)
+        try data.write(to: cachedRouteURL, options: .atomic)
+    }
+
+    /// Loads a previously cached route from disk. Returns nil if no cache exists.
+    func loadCachedRoute() -> CachedRoute? {
+        guard let data = try? Data(contentsOf: cachedRouteURL) else { return nil }
+        return try? JSONDecoder().decode(CachedRoute.self, from: data)
+    }
+
+    /// Removes the cached route file from disk.
+    func deleteCachedRoute() {
+        try? FileManager.default.removeItem(at: cachedRouteURL)
+    }
+
+    /// Loads the cached route and transitions to offline navigation mode.
+    /// Used when connectivity is lost and the rider needs to fall back to cached data.
+    func startOfflineNavigation() {
+        guard let cachedRoute = loadCachedRoute() else { return }
+        navigationState = .offlineNavigating(cachedRoute: cachedRoute)
     }
 
     // MARK: - Private Helpers

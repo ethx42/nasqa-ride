@@ -6,6 +6,7 @@ struct NasqaRideApp: App {
     @State private var routeService = RouteService()
     @State private var searchService = SearchService()
     @State private var voiceService = VoiceNavigationService()
+    @State private var tileCacheService = TileCacheService()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some Scene {
@@ -16,6 +17,7 @@ struct NasqaRideApp: App {
                     .environment(routeService)
                     .environment(searchService)
                     .environment(voiceService)
+                    .environment(tileCacheService)
             } else {
                 OnboardingView(
                     onComplete: { hasCompletedOnboarding = true }
@@ -24,6 +26,7 @@ struct NasqaRideApp: App {
                 .environment(routeService)
                 .environment(searchService)
                 .environment(voiceService)
+                .environment(tileCacheService)
             }
         }
     }

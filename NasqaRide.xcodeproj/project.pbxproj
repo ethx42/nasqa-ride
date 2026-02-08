@@ -36,6 +36,7 @@
 		A10027 /* CachedTileOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10028 /* CachedTileOverlay.swift */; };
 		A10028 /* TileCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10029 /* TileCacheService.swift */; };
 		A10029 /* OfflineMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10030 /* OfflineMapView.swift */; };
+		A10030 /* TileDownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10031 /* TileDownloadView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -69,6 +70,7 @@
 		B10028 /* CachedTileOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedTileOverlay.swift; sourceTree = "<group>"; };
 		B10029 /* TileCacheService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileCacheService.swift; sourceTree = "<group>"; };
 		B10030 /* OfflineMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineMapView.swift; sourceTree = "<group>"; };
+		B10031 /* TileDownloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDownloadView.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -244,6 +246,7 @@
 			children = (
 				B10028 /* CachedTileOverlay.swift */,
 				B10030 /* OfflineMapView.swift */,
+				B10031 /* TileDownloadView.swift */,
 			);
 			path = OfflineMaps;
 			sourceTree = "<group>";
@@ -345,6 +348,7 @@
 				A10027 /* CachedTileOverlay.swift in Sources */,
 				A10028 /* TileCacheService.swift in Sources */,
 				A10029 /* OfflineMapView.swift in Sources */,
+				A10030 /* TileDownloadView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
