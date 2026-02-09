@@ -63,6 +63,7 @@
 		A10041 /* CallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10042 /* CallsView.swift */; };
 		A10042 /* IncomingCallOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10043 /* IncomingCallOverlay.swift */; };
 		A10043 /* ActiveCallBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10044 /* ActiveCallBanner.swift */; };
+		SP10001 /* SpotifyiOS in Frameworks */ = {isa = PBXBuildFile; productRef = SP10002 /* SpotifyiOS */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -131,6 +132,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				SP10001 /* SpotifyiOS in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -379,6 +381,9 @@
 			dependencies = (
 			);
 			name = NasqaRide;
+			packageProductDependencies = (
+				SP10002 /* SpotifyiOS */,
+			);
 			productName = NasqaRide;
 			productReference = C10001 /* NasqaRide.app */;
 			productType = "com.apple.product-type.application";
@@ -407,6 +412,9 @@
 				Base,
 			);
 			mainGroup = E10001;
+			packageReferences = (
+				SP10003 /* XCRemoteSwiftPackageReference "ios-sdk" */,
+			);
 			productRefGroup = E10003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -694,6 +702,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		SP10003 /* XCRemoteSwiftPackageReference "ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/spotify/ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.0.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		SP10002 /* SpotifyiOS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = SP10003 /* XCRemoteSwiftPackageReference "ios-sdk" */;
+			productName = SpotifyiOS;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = H10001 /* Project object */;
 }

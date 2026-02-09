@@ -10,6 +10,21 @@
 	<string>NasqaRide needs access to your contacts to add quick-dial favorites for hands-free calling while riding.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>NasqaRide needs access to control music playback and display now-playing information for hands-free operation while riding.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>spotify</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.nasqaride.spotify-auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nasqaride</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
