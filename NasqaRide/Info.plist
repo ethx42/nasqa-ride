@@ -6,6 +6,8 @@
 	<string>Nasqa Ride needs your location to show you on the map and navigate your rides.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Nasqa Ride uses your location in the background to record rides and provide navigation.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>NasqaRide needs access to your contacts to add quick-dial favorites for hands-free calling while riding.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
