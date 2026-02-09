@@ -5,11 +5,16 @@ import SwiftUI
 /// Works with Spotify, YouTube Music, Apple Music, and any currently-playing audio source.
 struct MusicView: View {
     @Environment(MediaPlaybackService.self) private var mediaService
+    @Environment(SpotifyService.self) private var spotifyService
     @State private var viewModel = MusicViewModel()
 
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
+
+            // MARK: - Spotify Status
+
+            spotifyStatusBar
 
             // MARK: - Now Playing Section
 
@@ -107,6 +112,37 @@ struct MusicView: View {
         }
     }
 
+    // MARK: - Spotify Status Bar
+
+    @ViewBuilder
+    private var spotifyStatusBar: some View {
+        if spotifyService.isSpotifyInstalled {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(spotifyService.isConnected ? Color.green : Color.gray)
+                    .frame(width: 10, height: 10)
+                Text(spotifyService.isConnected ? "Spotify Connected" : "Spotify Available")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Spacer()
+
+                if !spotifyService.isConnected {
+                    Button(action: { spotifyService.authorize() }) {
+                        Text("Connect")
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.green.opacity(0.2))
+                            .clipShape(Capsule())
+                    }
+                }
+            }
+            .padding(.horizontal, NasqaTheme.screenEdgeMargin)
+        }
+    }
+
     // MARK: - Music Info Sheet
 
     private var musicInfoSheet: some View {
@@ -122,7 +158,7 @@ struct MusicView: View {
                     .fontWeight(.bold)
 
                 Text(
-                    "The transport controls (play, pause, skip) work with any music app that is currently playing -- Spotify, YouTube Music, Apple Music, and more. The volume slider adjusts the system volume."
+                    "The transport controls (play, pause, skip) work with Apple Music and Spotify. When Spotify is connected, controls go directly to Spotify. Otherwise, controls use the system music player. The volume slider adjusts the system volume."
                 )
                 .font(.body)
                 .foregroundStyle(.secondary)

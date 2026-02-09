@@ -12,7 +12,9 @@ struct NasqaRideApp: App {
     @State private var mediaPlaybackService = MediaPlaybackService()
     @State private var callObserverService = CallObserverService()
     @State private var contactsService = ContactsService()
+    @State private var spotifyService = SpotifyService()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -35,7 +37,23 @@ struct NasqaRideApp: App {
             .environment(mediaPlaybackService)
             .environment(callObserverService)
             .environment(contactsService)
+            .environment(spotifyService)
+            .onOpenURL { url in
+                spotifyService.handleOpenURL(url)
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                switch newPhase {
+                case .active:
+                    spotifyService.connect()
+                case .inactive, .background:
+                    spotifyService.disconnect()
+                @unknown default:
+                    break
+                }
+            }
             .task {
+                // Wire SpotifyService into MediaPlaybackService for dual-source routing
+                mediaPlaybackService.configureSpotify(spotifyService)
                 // Recover any interrupted recording from a previous session
                 if let recovered = rideRecordingService.recoverInterruptedRecording() {
                     rideRecordingService.recordedRides.append(recovered)
