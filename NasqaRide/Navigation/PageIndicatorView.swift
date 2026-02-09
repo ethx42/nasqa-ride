@@ -71,14 +71,12 @@ struct PageIndicatorView: View {
         .frame(width: 60, height: 60)
         .background(collapsedBackground)
         .contentShape(Circle())
+        .onTapGesture {
+            expandPill()
+        }
         .gesture(
-            DragGesture(minimumDistance: 5)
+            DragGesture(minimumDistance: 10)
                 .onChanged { value in
-                    // If not dragging, treat as potential expand tap
-                    if !isDraggingPill && abs(value.translation.width) < 10 && abs(value.translation.height) < 10 {
-                        return
-                    }
-
                     // Start pill drag
                     if !isDraggingPill {
                         isDraggingPill = true
@@ -90,12 +88,6 @@ struct PageIndicatorView: View {
                     pillDragOffset = value.translation
                 }
                 .onEnded { value in
-                    // If was just a tap (minimal movement), expand instead
-                    if !isDraggingPill {
-                        expandPill()
-                        return
-                    }
-
                     isDraggingPill = false
 
                     let threshold: CGFloat = 100
