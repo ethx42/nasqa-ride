@@ -69,6 +69,9 @@
 		A10046 /* NasqaColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10047 /* NasqaColors.swift */; };
 		A10047 /* ScreenLockService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10048 /* ScreenLockService.swift */; };
 		A10048 /* ScreenLockOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10049 /* ScreenLockOverlay.swift */; };
+		A10049 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10050 /* AboutView.swift */; };
+		A10050 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10051 /* PrivacyPolicyView.swift */; };
+		A10051 /* FeedbackEmailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10052 /* FeedbackEmailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -135,6 +138,9 @@
 		B10047 /* NasqaColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaColors.swift; sourceTree = "<group>"; };
 		B10048 /* ScreenLockService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLockService.swift; sourceTree = "<group>"; };
 		B10049 /* ScreenLockOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLockOverlay.swift; sourceTree = "<group>"; };
+		B10050 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		B10051 /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
+		B10052 /* FeedbackEmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackEmailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -236,6 +242,9 @@
 		E10008 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				B10050 /* AboutView.swift */,
+				B10052 /* FeedbackEmailView.swift */,
+				B10051 /* PrivacyPolicyView.swift */,
 				B10014 /* SettingsView.swift */,
 				B10019 /* SettingsViewModel.swift */,
 			);
@@ -515,6 +524,9 @@
 				A10046 /* NasqaColors.swift in Sources */,
 				A10047 /* ScreenLockService.swift in Sources */,
 				A10048 /* ScreenLockOverlay.swift in Sources */,
+				A10049 /* AboutView.swift in Sources */,
+				A10050 /* PrivacyPolicyView.swift in Sources */,
+				A10051 /* FeedbackEmailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
