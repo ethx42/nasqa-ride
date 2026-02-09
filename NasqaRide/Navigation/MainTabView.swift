@@ -65,7 +65,7 @@ struct MainTabView: View {
             .allowsHitTesting(true)
 
             // Custom glove-visible page indicator (highest priority)
-            PageIndicatorView_v2(
+            PageIndicatorView(
                 totalPages: 5,
                 currentPage: selectedScreen,
                 labels: screenLabels,

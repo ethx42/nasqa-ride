@@ -18,7 +18,6 @@
 		A10008 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10008 /* MainTabView.swift */; };
 		A10009 /* PageIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10009 /* PageIndicatorView.swift */; };
 		A10031 /* PageIndicatorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10032 /* PageIndicatorViewModel.swift */; };
-		A10032 /* PageIndicatorView_v2.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10033 /* PageIndicatorView_v2.swift */; };
 		A10010 /* MusicPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10010 /* MusicPlaceholderView.swift */; };
 		A10011 /* CallsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10011 /* CallsPlaceholderView.swift */; };
 		A10012 /* StatsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012 /* StatsPlaceholderView.swift */; };
@@ -54,7 +53,6 @@
 		B10008 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		B10009 /* PageIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorView.swift; sourceTree = "<group>"; };
 		B10032 /* PageIndicatorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorViewModel.swift; sourceTree = "<group>"; };
-		B10033 /* PageIndicatorView_v2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorView_v2.swift; sourceTree = "<group>"; };
 		B10010 /* MusicPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlaceholderView.swift; sourceTree = "<group>"; };
 		B10011 /* CallsPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsPlaceholderView.swift; sourceTree = "<group>"; };
 		B10012 /* StatsPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsPlaceholderView.swift; sourceTree = "<group>"; };
@@ -198,7 +196,6 @@
 				B10008 /* MainTabView.swift */,
 				B10009 /* PageIndicatorView.swift */,
 				B10032 /* PageIndicatorViewModel.swift */,
-				B10033 /* PageIndicatorView_v2.swift */,
 			);
 			path = Navigation;
 			sourceTree = "<group>";
@@ -338,7 +335,6 @@
 				A10008 /* MainTabView.swift in Sources */,
 				A10009 /* PageIndicatorView.swift in Sources */,
 				A10031 /* PageIndicatorViewModel.swift in Sources */,
-				A10032 /* PageIndicatorView_v2.swift in Sources */,
 				A10010 /* MusicPlaceholderView.swift in Sources */,
 				A10011 /* CallsPlaceholderView.swift in Sources */,
 				A10012 /* StatsPlaceholderView.swift in Sources */,

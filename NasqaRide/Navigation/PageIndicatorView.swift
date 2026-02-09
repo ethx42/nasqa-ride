@@ -1,93 +1,104 @@
 import SwiftUI
 import UIKit
 
+/// Clean, maintainable page indicator following iOS design patterns
+/// Separates concerns: ViewModel handles state, View handles UI
 struct PageIndicatorView: View {
+
+    // MARK: - Dependencies
+
+    @State private var viewModel = PageIndicatorViewModel()
+
     let totalPages: Int
     let currentPage: Int
     let labels: [String]
     let icons: [String]
     var onPageSelected: ((Int) -> Void)?
 
-    // Position persistence: portrait (true = bottom, false = top), landscape (true = right, false = left)
-    @AppStorage("pageIndicatorPortraitBottom") private var isPortraitBottom: Bool = true
-    @AppStorage("pageIndicatorLandscapeRight") private var isLandscapeRight: Bool = false
-
-    @State private var pillDragOffset: CGSize = .zero
-    @State private var isDraggingPill: Bool = false
-    @State private var isExpanded: Bool = false
-    @State private var autoCollapseTask: Task<Void, Never>?
-
     // MARK: - Layout Constants
 
     private enum Layout {
         static let collapsedSize: CGFloat = 60
         static let edgeMargin: CGFloat = 20
-        static let dragThreshold: CGFloat = 100
-        static let dragMinimumDistance: CGFloat = 5
+        static let expandedPadding: CGFloat = 12
 
         enum IconSize {
-            static let collapsedIcon: CGFloat = 28
-            static let expandedIcon: CGFloat = 16
+            static let collapsed: CGFloat = 28
+            static let expanded: CGFloat = 16
             static let chevron: CGFloat = 10
             static let label: CGFloat = 11
         }
 
         enum Spacing {
             static let dots: CGFloat = 16
-            static let dotIcon: CGFloat = 8
-            static let dotLabel: CGFloat = 4
+            static let iconLabel: CGFloat = 4
         }
 
-        enum HandleSize {
+        enum Handle {
             static let width: CGFloat = 4
-            static let height: CGFloat = 36
+            static let length: CGFloat = 36
             static let cornerRadius: CGFloat = 2.5
+            static let padding: CGFloat = 8
+        }
+
+        enum Animation {
+            static let springResponse: Double = 0.35
+            static let springDamping: Double = 0.68
+            static let bouncyDuration: Double = 0.5
         }
     }
 
+    // MARK: - Body
+
     var body: some View {
         GeometryReader { geometry in
-            let isLandscape = geometry.size.width > geometry.size.height
+            let orientation: PageIndicatorViewModel.Orientation =
+                geometry.size.width > geometry.size.height ? .landscape : .portrait
 
-            pillContent(isLandscape: isLandscape)
-                .offset(pillDragOffset)
-                .animation(.spring(response: 0.35, dampingFraction: 0.68), value: pillDragOffset)
-                .position(
-                    x: xPosition(in: geometry, isLandscape: isLandscape),
-                    y: yPosition(in: geometry, isLandscape: isLandscape)
+            pillContent(orientation: orientation)
+                .offset(viewModel.dragOffset)
+                .animation(
+                    .spring(response: Layout.Animation.springResponse,
+                           dampingFraction: Layout.Animation.springDamping),
+                    value: viewModel.dragOffset
                 )
-                .animation(.bouncy(duration: 0.5), value: isPortraitBottom)
-                .animation(.bouncy(duration: 0.5), value: isLandscapeRight)
+                .position(
+                    x: xPosition(in: geometry, orientation: orientation),
+                    y: yPosition(in: geometry, orientation: orientation)
+                )
+                .animation(.bouncy(duration: Layout.Animation.bouncyDuration),
+                          value: viewModel.currentEdge(for: orientation))
         }
     }
 
     // MARK: - Pill Content
 
     @ViewBuilder
-    private func pillContent(isLandscape: Bool) -> some View {
+    private func pillContent(orientation: PageIndicatorViewModel.Orientation) -> some View {
         Group {
-            if isExpanded {
-                expandedPill(isLandscape: isLandscape)
+            switch viewModel.state {
+            case .collapsed:
+                collapsedPill()
                     .transition(.scale.combined(with: .opacity))
-            } else {
-                collapsedCircle(isLandscape: isLandscape)
+            case .expanded:
+                expandedPill(orientation: orientation)
                     .transition(.scale.combined(with: .opacity))
             }
         }
-        .animation(.bouncy(duration: 0.4), value: isExpanded)
+        .animation(.bouncy(duration: 0.4), value: viewModel.state)
     }
 
-    // MARK: - Collapsed Circle
+    // MARK: - Collapsed Pill
 
     @ViewBuilder
-    private func collapsedCircle(isLandscape: Bool) -> some View {
+    private func collapsedPill() -> some View {
         ZStack {
-            // Main icon centered (no glass effect here - background has it)
+            // Current page icon
             Image(systemName: icons[currentPage])
-                .font(.system(size: Layout.IconSize.collapsedIcon, weight: .semibold))
+                .font(.system(size: Layout.IconSize.collapsed, weight: .semibold))
                 .foregroundStyle(Color.accentColor)
 
-            // Chevron indicator at bottom
+            // Chevron indicator
             VStack {
                 Spacer()
                 Image(systemName: "chevron.up")
@@ -97,293 +108,238 @@ struct PageIndicatorView: View {
             }
         }
         .frame(width: Layout.collapsedSize, height: Layout.collapsedSize)
-        .background(collapsedBackground)
+        .background(glassBackground(shape: .circle))
         .contentShape(Circle())
-        .onTapGesture {
-            if !isDraggingPill {
-                expandPill()
-            }
-        }
-        .gesture(handleDragGesture(isLandscape: isLandscape))
+        .highPriorityGesture(
+            TapGesture()
+                .onEnded { _ in
+                    guard !viewModel.isDragging else { return }
+                    viewModel.expand()
+                }
+        )
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 5)
+                .onChanged { value in
+                    viewModel.startDrag()
+                    viewModel.updateDrag(translation: value.translation)
+                }
+                .onEnded { value in
+                    let orientation: PageIndicatorViewModel.Orientation =
+                        abs(value.translation.width) > abs(value.translation.height) ? .landscape : .portrait
+                    viewModel.endDrag(translation: value.translation, orientation: orientation)
+                }
+        )
     }
 
     // MARK: - Expanded Pill
 
     @ViewBuilder
-    private func expandedPill(isLandscape: Bool) -> some View {
+    private func expandedPill(orientation: PageIndicatorViewModel.Orientation) -> some View {
+        let edge = viewModel.currentEdge(for: orientation)
+        let isVertical = edge.isHorizontal // Vertical pill when on horizontal edges
+
         Group {
-            if isLandscape {
-                // Landscape: Vertical pill with handle on interior side
+            if isVertical {
                 VStack(spacing: 0) {
-                    if isLandscapeRight {
-                        // Right side: handle on left (toward interior)
+                    if edge == .trailing {
                         dragHandle(isVertical: true)
-                        dotsContent(isLandscape: true)
+                        dotsStack(isVertical: true)
                     } else {
-                        // Left side: handle on right (toward interior)
-                        dotsContent(isLandscape: true)
+                        dotsStack(isVertical: true)
                         dragHandle(isVertical: true)
                     }
                 }
-                .padding(12)
             } else {
-                // Portrait: Horizontal pill with handle on interior side
                 VStack(spacing: 0) {
-                    if isPortraitBottom {
-                        // Bottom: handle on top (toward interior)
+                    if edge == .bottom {
                         dragHandle(isVertical: false)
-                        dotsContent(isLandscape: false)
+                        dotsStack(isVertical: false)
                     } else {
-                        // Top: handle on bottom (toward interior)
-                        dotsContent(isLandscape: false)
+                        dotsStack(isVertical: false)
                         dragHandle(isVertical: false)
                     }
                 }
-                .padding(12)
             }
         }
-        .background(expandedBackground)
+        .padding(Layout.expandedPadding)
+        .background(glassBackground(shape: .capsule))
     }
 
-    // MARK: - Drag Handle (Grabber)
-
-    private func dragHandle(isVertical: Bool) -> some View {
-        RoundedRectangle(cornerRadius: Layout.HandleSize.cornerRadius)
-            .fill(.white.opacity(0.5))
-            .frame(
-                width: isVertical ? Layout.HandleSize.width : Layout.HandleSize.height,
-                height: isVertical ? Layout.HandleSize.height : Layout.HandleSize.width
-            )
-            .padding(isVertical ? .vertical : .horizontal, 8)
-            .contentShape(Rectangle())
-            .gesture(handleDragGesture(isLandscape: isVertical))
-    }
-
-    // MARK: - Dots Content (Interactive Glass)
+    // MARK: - Drag Handle
 
     @ViewBuilder
-    private func dotsContent(isLandscape: Bool) -> some View {
-        if isLandscape {
-            // Landscape: Vertical stack of dots
+    private func dragHandle(isVertical: Bool) -> some View {
+        RoundedRectangle(cornerRadius: Layout.Handle.cornerRadius)
+            .fill(.white.opacity(0.5))
+            .frame(
+                width: isVertical ? Layout.Handle.width : Layout.Handle.length,
+                height: isVertical ? Layout.Handle.length : Layout.Handle.width
+            )
+            .padding(isVertical ? .vertical : .horizontal, Layout.Handle.padding)
+            .contentShape(Rectangle())
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 5)
+                    .onChanged { value in
+                        viewModel.startDrag()
+                        viewModel.updateDrag(translation: value.translation)
+                    }
+                    .onEnded { value in
+                        let orientation: PageIndicatorViewModel.Orientation = isVertical ? .landscape : .portrait
+                        viewModel.endDrag(translation: value.translation, orientation: orientation)
+                    }
+            )
+    }
+
+    // MARK: - Dots Stack
+
+    @ViewBuilder
+    private func dotsStack(isVertical: Bool) -> some View {
+        if isVertical {
             VStack(spacing: Layout.Spacing.dots) {
                 ForEach(0..<totalPages, id: \.self) { index in
-                    dotItem(index: index, isLandscape: true)
+                    dotItem(index: index, showLabel: false)
                 }
             }
         } else {
-            // Portrait: Horizontal stack of dots
             HStack(spacing: Layout.Spacing.dots) {
                 ForEach(0..<totalPages, id: \.self) { index in
-                    dotItem(index: index, isLandscape: false)
+                    dotItem(index: index, showLabel: true)
                 }
             }
         }
     }
 
-    @ViewBuilder
-    private func dotItem(index: Int, isLandscape: Bool) -> some View {
-        let dotContent = Group {
-            if isLandscape {
-                // Landscape: Icon only (no text)
-                Image(systemName: icons[index])
-                    .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
-                    .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
-                    .frame(minWidth: Layout.collapsedSize)
-            } else {
-                // Portrait: Icon + text
-                VStack(spacing: Layout.Spacing.dotLabel) {
-                    Image(systemName: icons[index])
-                        .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
-                        .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
+    // MARK: - Dot Item
 
-                    Text(labels[index])
-                        .font(.system(size: Layout.IconSize.label, weight: index == currentPage ? .bold : .semibold))
-                        .foregroundStyle(index == currentPage ? .primary : .secondary)
-                        .lineLimit(1)
+    @ViewBuilder
+    private func dotItem(index: Int, showLabel: Bool) -> some View {
+        let content = Group {
+            if showLabel {
+                VStack(spacing: Layout.Spacing.iconLabel) {
+                    iconView(for: index)
+                    labelView(for: index)
                 }
-                .frame(minWidth: Layout.collapsedSize)
+            } else {
+                iconView(for: index)
             }
         }
-        .frame(minWidth: NasqaTheme.minimumTouchTarget, minHeight: NasqaTheme.minimumTouchTarget)
+        .frame(
+            minWidth: NasqaTheme.minimumTouchTarget,
+            minHeight: NasqaTheme.minimumTouchTarget
+        )
         .contentShape(Rectangle())
 
         if #available(iOS 26.0, *) {
-            dotContent
+            content
                 .glassEffect(.regular.interactive())
                 .onTapGesture {
-                    let impact = UIImpactFeedbackGenerator(style: .light)
-                    impact.impactOccurred()
-                    onPageSelected?(index)
-                    scheduleAutoCollapse()
+                    handleDotTap(index: index)
                 }
         } else {
-            dotContent
+            content
                 .onTapGesture {
-                    let impact = UIImpactFeedbackGenerator(style: .light)
-                    impact.impactOccurred()
-                    onPageSelected?(index)
-                    scheduleAutoCollapse()
+                    handleDotTap(index: index)
                 }
         }
     }
 
-    // MARK: - Backgrounds
-
-    private var collapsedBackground: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                Circle()
-                    .glassEffect(.regular)
-            } else {
-                Circle()
-                    .fill(.ultraThinMaterial)
-            }
-        }
+    @ViewBuilder
+    private func iconView(for index: Int) -> some View {
+        Image(systemName: icons[index])
+            .font(.system(size: Layout.IconSize.expanded,
+                         weight: index == currentPage ? .bold : .regular))
+            .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
     }
 
-    private var expandedBackground: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                Capsule()
-                    .glassEffect(.regular)
-            } else {
-                Capsule()
-                    .fill(.ultraThinMaterial)
-            }
-        }
+    @ViewBuilder
+    private func labelView(for index: Int) -> some View {
+        Text(labels[index])
+            .font(.system(size: Layout.IconSize.label,
+                         weight: index == currentPage ? .bold : .semibold))
+            .foregroundStyle(index == currentPage ? .primary : .secondary)
+            .lineLimit(1)
     }
 
-    // MARK: - Position Calculation
+    private func handleDotTap(index: Int) {
+        let haptic = UIImpactFeedbackGenerator(style: .light)
+        haptic.impactOccurred()
 
-    private func xPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
-        if isLandscape {
-            // Landscape: left or right edge
-            let pillWidth: CGFloat = isExpanded ? 100 : Layout.collapsedSize
+        onPageSelected?(index)
+        viewModel.scheduleAutoCollapse()
+    }
 
-            if isLandscapeRight {
-                return geometry.size.width - Layout.edgeMargin - (pillWidth / 2)
-            } else {
-                return Layout.edgeMargin + (pillWidth / 2)
+    // MARK: - Glass Background
+
+    @ViewBuilder
+    private func glassBackground(shape: GlassShape) -> some View {
+        if #available(iOS 26.0, *) {
+            switch shape {
+            case .circle:
+                Circle().glassEffect(.regular)
+            case .capsule:
+                Capsule().glassEffect(.regular)
             }
         } else {
-            // Portrait: centered horizontally
+            switch shape {
+            case .circle:
+                Circle().fill(.ultraThinMaterial)
+            case .capsule:
+                Capsule().fill(.ultraThinMaterial)
+            }
+        }
+    }
+
+    private enum GlassShape {
+        case circle, capsule
+    }
+
+    // MARK: - Positioning
+
+    private func xPosition(in geometry: GeometryProxy,
+                          orientation: PageIndicatorViewModel.Orientation) -> CGFloat {
+        let edge = viewModel.currentEdge(for: orientation)
+
+        switch edge {
+        case .leading:
+            let width = viewModel.state == .expanded ? 100.0 : Layout.collapsedSize
+            return Layout.edgeMargin + (width / 2)
+        case .trailing:
+            let width = viewModel.state == .expanded ? 100.0 : Layout.collapsedSize
+            return geometry.size.width - Layout.edgeMargin - (width / 2)
+        case .top, .bottom:
             return geometry.size.width / 2
         }
     }
 
-    private func yPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
-        if isLandscape {
-            // Landscape: centered vertically
+    private func yPosition(in geometry: GeometryProxy,
+                          orientation: PageIndicatorViewModel.Orientation) -> CGFloat {
+        let edge = viewModel.currentEdge(for: orientation)
+
+        switch edge {
+        case .top:
+            let height = viewModel.state == .expanded ? 140.0 : 80.0
+            return Layout.edgeMargin + (height / 2)
+        case .bottom:
+            let height = viewModel.state == .expanded ? 140.0 : 80.0
+            return geometry.size.height - Layout.edgeMargin - (height / 2)
+        case .leading, .trailing:
             return geometry.size.height / 2
-        } else {
-            // Portrait: top or bottom
-            let pillHeight: CGFloat = isExpanded ? 140 : 80
-
-            if isPortraitBottom {
-                return geometry.size.height - Layout.edgeMargin - (pillHeight / 2)
-            } else {
-                return Layout.edgeMargin + (pillHeight / 2)
-            }
         }
-    }
-
-    // MARK: - Expand/Collapse Logic
-
-    private func expandPill() {
-        let impact = UIImpactFeedbackGenerator(style: .medium)
-        impact.impactOccurred()
-
-        withAnimation(.bouncy(duration: 0.4)) {
-            isExpanded = true
-        }
-
-        scheduleAutoCollapse()
-    }
-
-    private func collapsePill() {
-        withAnimation(.bouncy(duration: 0.4)) {
-            isExpanded = false
-        }
-
-        autoCollapseTask?.cancel()
-        autoCollapseTask = nil
-    }
-
-    private func scheduleAutoCollapse() {
-        autoCollapseTask?.cancel()
-
-        autoCollapseTask = Task {
-            try? await Task.sleep(for: .seconds(3))
-
-            if !Task.isCancelled {
-                await MainActor.run {
-                    collapsePill()
-                }
-            }
-        }
-    }
-
-    // MARK: - Handle Drag Gesture
-
-    private func handleDragGesture(isLandscape: Bool) -> some Gesture {
-        DragGesture(minimumDistance: Layout.dragMinimumDistance)
-            .onChanged { value in
-                if !isDraggingPill {
-                    isDraggingPill = true
-                    // Medium haptic to signal drag start
-                    let haptic = UIImpactFeedbackGenerator(style: .medium)
-                    haptic.impactOccurred()
-
-                    // Cancel auto-collapse during drag
-                    autoCollapseTask?.cancel()
-                }
-
-                // Update offset during drag
-                pillDragOffset = value.translation
-            }
-            .onEnded { value in
-                isDraggingPill = false
-
-                // Determine snap based on drag distance and direction
-
-                if isLandscape {
-                    // Landscape: horizontal snap (left/right)
-                    if abs(value.translation.width) > Layout.dragThreshold {
-                        let newPosition = value.translation.width > 0
-
-                        if newPosition != isLandscapeRight {
-                            isLandscapeRight = newPosition
-
-                            // Strong snap haptic
-                            let haptic = UIImpactFeedbackGenerator(style: .rigid)
-                            haptic.impactOccurred(intensity: 1.0)
-                        }
-                    }
-                } else {
-                    // Portrait: vertical snap (top/bottom)
-                    if abs(value.translation.height) > Layout.dragThreshold {
-                        let newPosition = value.translation.height > 0
-
-                        if newPosition != isPortraitBottom {
-                            isPortraitBottom = newPosition
-
-                            // Strong snap haptic
-                            let haptic = UIImpactFeedbackGenerator(style: .rigid)
-                            haptic.impactOccurred(intensity: 1.0)
-                        }
-                    }
-                }
-
-                // Animate back to resting position
-                withAnimation(.bouncy(duration: 0.5)) {
-                    pillDragOffset = .zero
-                }
-
-                // Resume auto-collapse if expanded
-                if isExpanded {
-                    scheduleAutoCollapse()
-                }
-            }
     }
 }
 
+// MARK: - Public API Extension
+
+extension PageIndicatorViewModel {
+    func scheduleAutoCollapse() {
+        guard state == .expanded else { return }
+
+        autoCollapseTask?.cancel()
+        autoCollapseTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled {
+                collapse()
+            }
+        }
+    }
+}
