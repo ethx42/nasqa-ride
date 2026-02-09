@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 3 - Ride Recording (Complete, awaiting human verification on device)
+**Current focus:** Phase 2 & 3 complete - Ready for Phase 4 or 5 planning
 
 ## Current Position
 
-Phase: 3 of 5 (Ride Recording)
-Plan: 3 of 3 in current phase
-Status: Human verification
-Last activity: 2026-02-09 -- Phase 3 execution complete, 18/18 must-haves verified, awaiting device testing
+Phase: 2-3 of 5 (Core Navigation & Ride Recording)
+Plan: 13 of 13 completed
+Status: Verified complete
+Last activity: 2026-02-09 -- Phase 2 & 3 both verified and complete
 
 Progress: [█████████████████████░] 13/16 (81%) + 1 quick task
 
