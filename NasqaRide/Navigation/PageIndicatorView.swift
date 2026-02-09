@@ -67,9 +67,7 @@ struct PageIndicatorView: View {
                 )
                 .animation(.bouncy(duration: Layout.Animation.bouncyDuration),
                           value: viewModel.currentEdge(for: orientation))
-                .allowsHitTesting(true)  // Only pill content intercepts hits
         }
-        .allowsHitTesting(false)  // GeometryReader container doesn't block
     }
 
     // MARK: - Pill Content
@@ -113,56 +111,43 @@ struct PageIndicatorView: View {
 
     // MARK: - Expanded Pill
 
-    /// Enterprise architecture: Proper hit testing hierarchy
-    /// Content layer (dots) gets priority, drag areas don't interfere
     @ViewBuilder
     private func expandedPill(orientation: PageIndicatorViewModel.Orientation) -> some View {
         let edge = viewModel.currentEdge(for: orientation)
         let isVertical = edge.isHorizontal // Vertical pill when on horizontal edges
 
-        ZStack {
-            // Layer 1: Visual background (non-interactive)
-            glassBackground(shape: .capsule)
-                .padding(Layout.expandedPadding)
-                .allowsHitTesting(false)  // Doesn't block content
-
-            // Layer 2: Content (interactive - highest priority)
-            Group {
-                if isVertical {
-                    // Landscape: Dots only (tappable)
-                    VStack(spacing: 0) {
-                        dragArea(isVertical: true, position: .top)
-                        dotsStack(isVertical: true)
-                        dragArea(isVertical: true, position: .bottom)
-                    }
-                } else {
-                    // Portrait: Handle + dots
-                    VStack(spacing: 0) {
-                        if edge == .bottom {
-                            dragHandle(isVertical: false)
-                            dotsStack(isVertical: false)
-                        } else {
-                            dotsStack(isVertical: false)
-                            dragHandle(isVertical: false)
-                        }
+        Group {
+            if isVertical {
+                // Landscape: No visible handle, background is draggable (doesn't block dot taps)
+                VStack(spacing: 0) {
+                    dotsStack(isVertical: true)
+                }
+            } else {
+                // Portrait: Handle + dots, handle is primary drag surface
+                VStack(spacing: 0) {
+                    if edge == .bottom {
+                        dragHandle(isVertical: false)
+                        dotsStack(isVertical: false)
+                    } else {
+                        dotsStack(isVertical: false)
+                        dragHandle(isVertical: false)
                     }
                 }
             }
-            .padding(Layout.expandedPadding)
         }
-    }
+        .padding(Layout.expandedPadding)
+        .background(
+            ZStack {
+                glassBackground(shape: .capsule)
 
-    /// Dedicated drag areas (landscape) - don't overlap with dots
-    @ViewBuilder
-    private func dragArea(isVertical: Bool, position: DragAreaPosition) -> some View {
-        Color.clear
-            .frame(height: 8)  // Small drag target above/below dots
-            .contentShape(Rectangle())
-            .gesture(pillDragGesture(orientation: .landscape))
-    }
-
-    private enum DragAreaPosition {
-        case top, bottom
+                // Invisible drag surface (landscape only) - doesn't block dot taps
+                if isVertical {
+                    Color.clear
+                        .contentShape(Capsule())
+                        .gesture(pillDragGesture(orientation: .landscape))
+                }
+            }
+        )
     }
 
     // MARK: - Drag Handle
