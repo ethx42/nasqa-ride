@@ -7,7 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09B8F0F19D137EE4F6C649CB /* GPXRouteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7C8614C1C37459E5AFF1BC /* GPXRouteDetailView.swift */; };
+		25AD9A55F68000C29E4EBDB7 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DA644B2D3FBAC373D863F2 /* StatsView.swift */; };
+		3481872965382888DA09474A /* RideRecordingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC6FB5B5C9383FC477F8B03F /* RideRecordingService.swift */; };
+		7B4C0E80FD6AD2D2DD3112EF /* GPXService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15EABCAD563D532EDB337E3 /* GPXService.swift */; };
+		89529B8AFA2D9C1F62EDE542 /* UTType+GPX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0930F10248EC6FB17B009466 /* UTType+GPX.swift */; };
+		8B31B928D5384FCAA019C6B3 /* ImportedGPXRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 175A1EF75553A1D55D04FC16 /* ImportedGPXRoute.swift */; };
 		8EA7058B2F394B65007E64E8 /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA7058A2F394B65007E64E8 /* Secrets.swift */; };
+		99AA26E836F1734476BFB1C4 /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D168EFB19DC6C8D38B1A90AD /* StatsViewModel.swift */; };
+		9EA55A0FC86582F9B19836AA /* GPXDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CAD41DC33DFE90EC0FCD722 /* GPXDocument.swift */; };
 		A10001 /* NasqaRideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10001 /* NasqaRideApp.swift */; };
 		A10002 /* NasqaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10002 /* NasqaTheme.swift */; };
 		A10003 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10003 /* Typography.swift */; };
@@ -17,7 +25,6 @@
 		A10007 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10007 /* LocationService.swift */; };
 		A10008 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10008 /* MainTabView.swift */; };
 		A10009 /* PageIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10009 /* PageIndicatorView.swift */; };
-		A10031 /* PageIndicatorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10032 /* PageIndicatorViewModel.swift */; };
 		A10010 /* MusicPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10010 /* MusicPlaceholderView.swift */; };
 		A10011 /* CallsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10011 /* CallsPlaceholderView.swift */; };
 		A10012 /* StatsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012 /* StatsPlaceholderView.swift */; };
@@ -39,21 +46,22 @@
 		A10028 /* TileCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10029 /* TileCacheService.swift */; };
 		A10029 /* OfflineMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10030 /* OfflineMapView.swift */; };
 		A10030 /* TileDownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10031 /* TileDownloadView.swift */; };
-		A10032 /* BreadcrumbPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10033 /* BreadcrumbPoint.swift */; };
-		A10033 /* RecordedRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10034 /* RecordedRide.swift */; };
-		A10034 /* ImportedGPXRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10035 /* ImportedGPXRoute.swift */; };
-		A10035 /* GPXDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10036 /* GPXDocument.swift */; };
-		A10036 /* UTType+GPX.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10037 /* UTType+GPX.swift */; };
-		A10037 /* RideRecordingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10038 /* RideRecordingService.swift */; };
-		A10038 /* GPXService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10039 /* GPXService.swift */; };
-		A10039 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10040 /* StatsView.swift */; };
-		A10040 /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10041 /* StatsViewModel.swift */; };
-		A10041 /* RideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10042 /* RideDetailView.swift */; };
-		A10042 /* GPXRouteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10043 /* GPXRouteDetailView.swift */; };
-		A10043 /* RideRecordingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10044 /* RideRecordingButton.swift */; };
+		A10031 /* PageIndicatorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10032 /* PageIndicatorViewModel.swift */; };
+		A3CAD14CD308EBA9679A433A /* RideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE507015B89F808EF800782 /* RideDetailView.swift */; };
+		AE78A1F93D012CF0C41551BF /* RideRecordingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0644B36DD5F226C5391058D9 /* RideRecordingButton.swift */; };
+		BC78AFA21FEA6BE3F344C5BE /* BreadcrumbPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA92A3D972C03DC2B1CED0A7 /* BreadcrumbPoint.swift */; };
+		FB7706DEA3568E47127D125A /* RecordedRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B2CEA967C229A14EFE857D /* RecordedRide.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0644B36DD5F226C5391058D9 /* RideRecordingButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RideRecordingButton.swift; sourceTree = "<group>"; };
+		07DA644B2D3FBAC373D863F2 /* StatsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		0930F10248EC6FB17B009466 /* UTType+GPX.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UTType+GPX.swift"; sourceTree = "<group>"; };
+		175A1EF75553A1D55D04FC16 /* ImportedGPXRoute.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ImportedGPXRoute.swift; sourceTree = "<group>"; };
+		4CAD41DC33DFE90EC0FCD722 /* GPXDocument.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GPXDocument.swift; sourceTree = "<group>"; };
+		5AE507015B89F808EF800782 /* RideDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RideDetailView.swift; sourceTree = "<group>"; };
+		6E7C8614C1C37459E5AFF1BC /* GPXRouteDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GPXRouteDetailView.swift; sourceTree = "<group>"; };
+		75B2CEA967C229A14EFE857D /* RecordedRide.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordedRide.swift; sourceTree = "<group>"; };
 		8EA7058A2F394B65007E64E8 /* Secrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Secrets.swift; path = NasqaRide/Config/Secrets.swift; sourceTree = "<group>"; };
 		B10001 /* NasqaRideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaRideApp.swift; sourceTree = "<group>"; };
 		B10002 /* NasqaTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaTheme.swift; sourceTree = "<group>"; };
@@ -64,7 +72,6 @@
 		B10007 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
 		B10008 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		B10009 /* PageIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorView.swift; sourceTree = "<group>"; };
-		B10032 /* PageIndicatorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorViewModel.swift; sourceTree = "<group>"; };
 		B10010 /* MusicPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlaceholderView.swift; sourceTree = "<group>"; };
 		B10011 /* CallsPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsPlaceholderView.swift; sourceTree = "<group>"; };
 		B10012 /* StatsPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsPlaceholderView.swift; sourceTree = "<group>"; };
@@ -87,19 +94,12 @@
 		B10029 /* TileCacheService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileCacheService.swift; sourceTree = "<group>"; };
 		B10030 /* OfflineMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineMapView.swift; sourceTree = "<group>"; };
 		B10031 /* TileDownloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDownloadView.swift; sourceTree = "<group>"; };
-		B10033 /* BreadcrumbPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreadcrumbPoint.swift; sourceTree = "<group>"; };
-		B10034 /* RecordedRide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordedRide.swift; sourceTree = "<group>"; };
-		B10035 /* ImportedGPXRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedGPXRoute.swift; sourceTree = "<group>"; };
-		B10036 /* GPXDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXDocument.swift; sourceTree = "<group>"; };
-		B10037 /* UTType+GPX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTType+GPX.swift; sourceTree = "<group>"; };
-		B10038 /* RideRecordingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecordingService.swift; sourceTree = "<group>"; };
-		B10039 /* GPXService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXService.swift; sourceTree = "<group>"; };
-		B10040 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
-		B10041 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
-		B10042 /* RideDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideDetailView.swift; sourceTree = "<group>"; };
-		B10043 /* GPXRouteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXRouteDetailView.swift; sourceTree = "<group>"; };
-		B10044 /* RideRecordingButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecordingButton.swift; sourceTree = "<group>"; };
+		B10032 /* PageIndicatorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorViewModel.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C15EABCAD563D532EDB337E3 /* GPXService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GPXService.swift; sourceTree = "<group>"; };
+		CC6FB5B5C9383FC477F8B03F /* RideRecordingService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RideRecordingService.swift; sourceTree = "<group>"; };
+		D168EFB19DC6C8D38B1A90AD /* StatsViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
+		EA92A3D972C03DC2B1CED0A7 /* BreadcrumbPoint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreadcrumbPoint.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +113,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B127D95AB9E9D330591E5804 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0930F10248EC6FB17B009466 /* UTType+GPX.swift */,
+			);
+			name = Config;
+			path = Config;
+			sourceTree = "<group>";
+		};
 		E10001 = {
 			isa = PBXGroup;
 			children = (
@@ -126,13 +135,13 @@
 			isa = PBXGroup;
 			children = (
 				E10004 /* App */,
-				E10018 /* Config */,
 				E10005 /* Features */,
 				E10015 /* Models */,
 				E10010 /* Services */,
 				E10011 /* Navigation */,
 				E10012 /* UI */,
 				B10015 /* Info.plist */,
+				B127D95AB9E9D330591E5804 /* Config */,
 			);
 			path = NasqaRide;
 			sourceTree = "<group>";
@@ -161,8 +170,8 @@
 				E10017 /* OfflineMaps */,
 				E10007 /* Placeholder */,
 				E10008 /* Settings */,
-				E10019 /* Stats */,
 				E10009 /* Onboarding */,
+				F6656066012475163459ED8F /* Stats */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -207,13 +216,13 @@
 		E10010 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				B10039 /* GPXService.swift */,
 				B10007 /* LocationService.swift */,
-				B10038 /* RideRecordingService.swift */,
 				B10022 /* RouteService.swift */,
 				B10023 /* SearchService.swift */,
 				B10029 /* TileCacheService.swift */,
 				B10025 /* VoiceNavigationService.swift */,
+				CC6FB5B5C9383FC477F8B03F /* RideRecordingService.swift */,
+				C15EABCAD563D532EDB337E3 /* GPXService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -242,8 +251,8 @@
 			children = (
 				B10004 /* GloveButton.swift */,
 				B10005 /* GloveFriendlyModifier.swift */,
-				B10044 /* RideRecordingButton.swift */,
 				B10006 /* ScreenHeaderView.swift */,
+				0644B36DD5F226C5391058D9 /* RideRecordingButton.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -260,12 +269,12 @@
 		E10015 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				B10033 /* BreadcrumbPoint.swift */,
-				B10021 /* CachedRoute.swift */,
-				B10036 /* GPXDocument.swift */,
-				B10035 /* ImportedGPXRoute.swift */,
 				B10020 /* NavigationState.swift */,
-				B10034 /* RecordedRide.swift */,
+				B10021 /* CachedRoute.swift */,
+				EA92A3D972C03DC2B1CED0A7 /* BreadcrumbPoint.swift */,
+				75B2CEA967C229A14EFE857D /* RecordedRide.swift */,
+				175A1EF75553A1D55D04FC16 /* ImportedGPXRoute.swift */,
+				4CAD41DC33DFE90EC0FCD722 /* GPXDocument.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -290,22 +299,15 @@
 			path = OfflineMaps;
 			sourceTree = "<group>";
 		};
-		E10018 /* Config */ = {
+		F6656066012475163459ED8F /* Stats */ = {
 			isa = PBXGroup;
 			children = (
-				B10037 /* UTType+GPX.swift */,
+				07DA644B2D3FBAC373D863F2 /* StatsView.swift */,
+				D168EFB19DC6C8D38B1A90AD /* StatsViewModel.swift */,
+				5AE507015B89F808EF800782 /* RideDetailView.swift */,
+				6E7C8614C1C37459E5AFF1BC /* GPXRouteDetailView.swift */,
 			);
-			path = Config;
-			sourceTree = "<group>";
-		};
-		E10019 /* Stats */ = {
-			isa = PBXGroup;
-			children = (
-				B10043 /* GPXRouteDetailView.swift */,
-				B10042 /* RideDetailView.swift */,
-				B10040 /* StatsView.swift */,
-				B10041 /* StatsViewModel.swift */,
-			);
+			name = Stats;
 			path = Stats;
 			sourceTree = "<group>";
 		};
@@ -409,18 +411,18 @@
 				A10028 /* TileCacheService.swift in Sources */,
 				A10029 /* OfflineMapView.swift in Sources */,
 				A10030 /* TileDownloadView.swift in Sources */,
-				A10032 /* BreadcrumbPoint.swift in Sources */,
-				A10033 /* RecordedRide.swift in Sources */,
-				A10034 /* ImportedGPXRoute.swift in Sources */,
-				A10035 /* GPXDocument.swift in Sources */,
-				A10036 /* UTType+GPX.swift in Sources */,
-				A10037 /* RideRecordingService.swift in Sources */,
-				A10038 /* GPXService.swift in Sources */,
-				A10039 /* StatsView.swift in Sources */,
-				A10040 /* StatsViewModel.swift in Sources */,
-				A10041 /* RideDetailView.swift in Sources */,
-				A10042 /* GPXRouteDetailView.swift in Sources */,
-				A10043 /* RideRecordingButton.swift in Sources */,
+				BC78AFA21FEA6BE3F344C5BE /* BreadcrumbPoint.swift in Sources */,
+				FB7706DEA3568E47127D125A /* RecordedRide.swift in Sources */,
+				8B31B928D5384FCAA019C6B3 /* ImportedGPXRoute.swift in Sources */,
+				9EA55A0FC86582F9B19836AA /* GPXDocument.swift in Sources */,
+				3481872965382888DA09474A /* RideRecordingService.swift in Sources */,
+				7B4C0E80FD6AD2D2DD3112EF /* GPXService.swift in Sources */,
+				AE78A1F93D012CF0C41551BF /* RideRecordingButton.swift in Sources */,
+				89529B8AFA2D9C1F62EDE542 /* UTType+GPX.swift in Sources */,
+				25AD9A55F68000C29E4EBDB7 /* StatsView.swift in Sources */,
+				99AA26E836F1734476BFB1C4 /* StatsViewModel.swift in Sources */,
+				A3CAD14CD308EBA9679A433A /* RideDetailView.swift in Sources */,
+				09B8F0F19D137EE4F6C649CB /* GPXRouteDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
