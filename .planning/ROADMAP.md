@@ -137,11 +137,13 @@ This phase addresses the iOS limitation discovered during Phase 4 UAT where MPMu
   2. User can configure voice navigation toggle and volume, map style preference, notification speed threshold, and auto-lock speed threshold in the Settings screen
   3. App displays a high-contrast color scheme readable in direct sunlight and supports dark mode for night riding
   4. User can view app version info, access privacy policy, and reset all settings to defaults
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md -- Screen lock mode: ScreenLockService, ScreenLockOverlay, lock button, auto-lock/unlock by speed
+- [ ] 05-02-PLAN.md -- Theme system: ThemeManager, NasqaColors, night mode filter, high-contrast mode, app root wiring
+- [ ] 05-03-PLAN.md -- Settings expansion: all grouped sections, About/Privacy/Feedback views, voice volume wiring, reset all
+- [ ] 05-04-PLAN.md -- Physical device verification checkpoint
 
 ## Progress
 
@@ -156,4 +158,4 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | 3. Ride Recording | 3/3 | Complete | 2026-02-09 |
 | 4. Media & Call Integration | 7/7 | Complete | 2026-02-09 |
 | 4.1. Spotify SDK Integration | 3/3 | Complete | 2026-02-09 |
-| 5. Polish & Hardening | 0/TBD | Not started | - |
+| 5. Polish & Hardening | 0/4 | Not started | - |
