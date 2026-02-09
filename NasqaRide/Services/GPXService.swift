@@ -108,6 +108,14 @@ class GPXService {
             xml += "      <trkpt lat=\"\(point.latitude)\" lon=\"\(point.longitude)\">\n"
             xml += "        <ele>\(point.altitude)</ele>\n"
             xml += "        <time>\(isoFormatter.string(from: point.timestamp))</time>\n"
+
+            // Add speed extension for better app compatibility
+            if point.speed >= 0 {
+                xml += "        <extensions>\n"
+                xml += "          <speed>\(point.speed)</speed>\n"
+                xml += "        </extensions>\n"
+            }
+
             xml += "      </trkpt>\n"
         }
 

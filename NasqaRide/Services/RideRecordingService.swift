@@ -54,6 +54,9 @@ class RideRecordingService {
         isRecording = true
         elapsedTime = 0
 
+        // Immediately flush to disk for crash recovery (don't wait 60s for first flush)
+        flushToDisk()
+
         // Flush breadcrumbs to disk every 60 seconds for crash recovery
         flushTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             Task { @MainActor in
@@ -110,10 +113,13 @@ class RideRecordingService {
     // MARK: - Breadcrumb Collection
 
     /// Adds a breadcrumb point from a CLLocation update.
-    /// Filters out low-accuracy readings (> 50m) to prevent GPS jitter.
+    /// Accepts points with accuracy up to 100m, marking poor accuracy with flag.
+    /// Very poor readings (> 100m) are still rejected.
     func addBreadcrumb(from location: CLLocation) {
         guard isRecording, currentRecording != nil else { return }
-        guard location.horizontalAccuracy <= 50 else { return }
+        // Relaxed threshold: accept up to 100m accuracy
+        // This allows indoor/urban canyon recordings while still rejecting very poor GPS
+        guard location.horizontalAccuracy <= 100, location.horizontalAccuracy >= 0 else { return }
 
         let point = BreadcrumbPoint(from: location)
         currentRecording?.points.append(point)

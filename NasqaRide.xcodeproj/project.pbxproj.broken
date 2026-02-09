@@ -1,0 +1,633 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		8EA7058B2F394B65007E64E8 /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA7058A2F394B65007E64E8 /* Secrets.swift */; };
+		A10001 /* NasqaRideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10001 /* NasqaRideApp.swift */; };
+		A10002 /* NasqaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10002 /* NasqaTheme.swift */; };
+		A10003 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10003 /* Typography.swift */; };
+		A10004 /* GloveButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10004 /* GloveButton.swift */; };
+		A10005 /* GloveFriendlyModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10005 /* GloveFriendlyModifier.swift */; };
+		A10006 /* ScreenHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10006 /* ScreenHeaderView.swift */; };
+		A10007 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10007 /* LocationService.swift */; };
+		A10008 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10008 /* MainTabView.swift */; };
+		A10009 /* PageIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10009 /* PageIndicatorView.swift */; };
+		A10031 /* PageIndicatorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10032 /* PageIndicatorViewModel.swift */; };
+		A10010 /* MusicPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10010 /* MusicPlaceholderView.swift */; };
+		A10011 /* CallsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10011 /* CallsPlaceholderView.swift */; };
+		A10012 /* StatsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012 /* StatsPlaceholderView.swift */; };
+		A10013 /* MapScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10013 /* MapScreenView.swift */; };
+		A10014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10014 /* SettingsView.swift */; };
+		A10015 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016 /* OnboardingView.swift */; };
+		A10016 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017 /* OnboardingViewModel.swift */; };
+		A10017 /* MapScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10018 /* MapScreenViewModel.swift */; };
+		A10018 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019 /* SettingsViewModel.swift */; };
+		A10019 /* NavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10020 /* NavigationState.swift */; };
+		A10020 /* CachedRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10021 /* CachedRoute.swift */; };
+		A10021 /* RouteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10022 /* RouteService.swift */; };
+		A10022 /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10023 /* SearchService.swift */; };
+		A10023 /* DestinationSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10024 /* DestinationSearchView.swift */; };
+		A10024 /* VoiceNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10025 /* VoiceNavigationService.swift */; };
+		A10025 /* NavigationHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10026 /* NavigationHUDView.swift */; };
+		A10026 /* RoutePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10027 /* RoutePreviewView.swift */; };
+		A10027 /* CachedTileOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10028 /* CachedTileOverlay.swift */; };
+		A10028 /* TileCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10029 /* TileCacheService.swift */; };
+		A10029 /* OfflineMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10030 /* OfflineMapView.swift */; };
+		A10030 /* TileDownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10031 /* TileDownloadView.swift */; };
+		A10032 /* BreadcrumbPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10033 /* BreadcrumbPoint.swift */; };
+		A10033 /* RecordedRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10034 /* RecordedRide.swift */; };
+		A10034 /* ImportedGPXRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10035 /* ImportedGPXRoute.swift */; };
+		A10035 /* GPXDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10036 /* GPXDocument.swift */; };
+		A10036 /* UTType+GPX.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10037 /* UTType+GPX.swift */; };
+		A10037 /* RideRecordingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10038 /* RideRecordingService.swift */; };
+		A10038 /* GPXService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10039 /* GPXService.swift */; };
+		A10039 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10040 /* StatsView.swift */; };
+		A10040 /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10041 /* StatsViewModel.swift */; };
+		A10041 /* RideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10042 /* RideDetailView.swift */; };
+		A10042 /* GPXRouteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10043 /* GPXRouteDetailView.swift */; };
+		A10043 /* RideRecordingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10044 /* RideRecordingButton.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		8EA7058A2F394B65007E64E8 /* Secrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Secrets.swift; path = NasqaRide/Config/Secrets.swift; sourceTree = "<group>"; };
+		B10001 /* NasqaRideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaRideApp.swift; sourceTree = "<group>"; };
+		B10002 /* NasqaTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaTheme.swift; sourceTree = "<group>"; };
+		B10003 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
+		B10004 /* GloveButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GloveButton.swift; sourceTree = "<group>"; };
+		B10005 /* GloveFriendlyModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GloveFriendlyModifier.swift; sourceTree = "<group>"; };
+		B10006 /* ScreenHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenHeaderView.swift; sourceTree = "<group>"; };
+		B10007 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		B10008 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		B10009 /* PageIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorView.swift; sourceTree = "<group>"; };
+		B10032 /* PageIndicatorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIndicatorViewModel.swift; sourceTree = "<group>"; };
+		B10010 /* MusicPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlaceholderView.swift; sourceTree = "<group>"; };
+		B10011 /* CallsPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsPlaceholderView.swift; sourceTree = "<group>"; };
+		B10012 /* StatsPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsPlaceholderView.swift; sourceTree = "<group>"; };
+		B10013 /* MapScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreenView.swift; sourceTree = "<group>"; };
+		B10014 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B10015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10016 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		B10017 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
+		B10018 /* MapScreenViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreenViewModel.swift; sourceTree = "<group>"; };
+		B10019 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		B10020 /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
+		B10021 /* CachedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedRoute.swift; sourceTree = "<group>"; };
+		B10022 /* RouteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteService.swift; sourceTree = "<group>"; };
+		B10023 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
+		B10024 /* DestinationSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationSearchView.swift; sourceTree = "<group>"; };
+		B10025 /* VoiceNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNavigationService.swift; sourceTree = "<group>"; };
+		B10026 /* NavigationHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationHUDView.swift; sourceTree = "<group>"; };
+		B10027 /* RoutePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePreviewView.swift; sourceTree = "<group>"; };
+		B10028 /* CachedTileOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedTileOverlay.swift; sourceTree = "<group>"; };
+		B10029 /* TileCacheService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileCacheService.swift; sourceTree = "<group>"; };
+		B10030 /* OfflineMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineMapView.swift; sourceTree = "<group>"; };
+		B10031 /* TileDownloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDownloadView.swift; sourceTree = "<group>"; };
+		B10033 /* BreadcrumbPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreadcrumbPoint.swift; sourceTree = "<group>"; };
+		B10034 /* RecordedRide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordedRide.swift; sourceTree = "<group>"; };
+		B10035 /* ImportedGPXRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedGPXRoute.swift; sourceTree = "<group>"; };
+		B10036 /* GPXDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXDocument.swift; sourceTree = "<group>"; };
+		B10037 /* UTType+GPX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTType+GPX.swift; sourceTree = "<group>"; };
+		B10038 /* RideRecordingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecordingService.swift; sourceTree = "<group>"; };
+		B10039 /* GPXService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXService.swift; sourceTree = "<group>"; };
+		B10040 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		B10041 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
+		B10042 /* RideDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideDetailView.swift; sourceTree = "<group>"; };
+		B10043 /* GPXRouteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXRouteDetailView.swift; sourceTree = "<group>"; };
+		B10044 /* RideRecordingButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecordingButton.swift; sourceTree = "<group>"; };
+		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D10001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E10001 = {
+			isa = PBXGroup;
+			children = (
+				8EA7058A2F394B65007E64E8 /* Secrets.swift */,
+				E10002 /* NasqaRide */,
+				E10003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E10002 /* NasqaRide */ = {
+			isa = PBXGroup;
+			children = (
+				E10004 /* App */,
+				E10018 /* Config */,
+				E10005 /* Features */,
+				E10015 /* Models */,
+				E10010 /* Services */,
+				E10011 /* Navigation */,
+				E10012 /* UI */,
+				B10015 /* Info.plist */,
+			);
+			path = NasqaRide;
+			sourceTree = "<group>";
+		};
+		E10003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C10001 /* NasqaRide.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E10004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B10001 /* NasqaRideApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E10005 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				E10006 /* Map */,
+				E10016 /* Navigation */,
+				E10017 /* OfflineMaps */,
+				E10007 /* Placeholder */,
+				E10008 /* Settings */,
+				E10019 /* Stats */,
+				E10009 /* Onboarding */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		E10006 /* Map */ = {
+			isa = PBXGroup;
+			children = (
+				B10013 /* MapScreenView.swift */,
+				B10018 /* MapScreenViewModel.swift */,
+			);
+			path = Map;
+			sourceTree = "<group>";
+		};
+		E10007 /* Placeholder */ = {
+			isa = PBXGroup;
+			children = (
+				B10010 /* MusicPlaceholderView.swift */,
+				B10011 /* CallsPlaceholderView.swift */,
+				B10012 /* StatsPlaceholderView.swift */,
+			);
+			path = Placeholder;
+			sourceTree = "<group>";
+		};
+		E10008 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				B10014 /* SettingsView.swift */,
+				B10019 /* SettingsViewModel.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		E10009 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				B10016 /* OnboardingView.swift */,
+				B10017 /* OnboardingViewModel.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		E10010 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B10039 /* GPXService.swift */,
+				B10007 /* LocationService.swift */,
+				B10038 /* RideRecordingService.swift */,
+				B10022 /* RouteService.swift */,
+				B10023 /* SearchService.swift */,
+				B10029 /* TileCacheService.swift */,
+				B10025 /* VoiceNavigationService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		E10011 /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+				B10008 /* MainTabView.swift */,
+				B10009 /* PageIndicatorView.swift */,
+				B10032 /* PageIndicatorViewModel.swift */,
+			);
+			path = Navigation;
+			sourceTree = "<group>";
+		};
+		E10012 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				E10013 /* Components */,
+				E10014 /* Theme */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		E10013 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				B10004 /* GloveButton.swift */,
+				B10005 /* GloveFriendlyModifier.swift */,
+				B10044 /* RideRecordingButton.swift */,
+				B10006 /* ScreenHeaderView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		E10014 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				B10002 /* NasqaTheme.swift */,
+				B10003 /* Typography.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		E10015 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10033 /* BreadcrumbPoint.swift */,
+				B10021 /* CachedRoute.swift */,
+				B10036 /* GPXDocument.swift */,
+				B10035 /* ImportedGPXRoute.swift */,
+				B10020 /* NavigationState.swift */,
+				B10034 /* RecordedRide.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		E10016 /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+				B10024 /* DestinationSearchView.swift */,
+				B10026 /* NavigationHUDView.swift */,
+				B10027 /* RoutePreviewView.swift */,
+			);
+			path = Navigation;
+			sourceTree = "<group>";
+		};
+		E10017 /* OfflineMaps */ = {
+			isa = PBXGroup;
+			children = (
+				B10028 /* CachedTileOverlay.swift */,
+				B10030 /* OfflineMapView.swift */,
+				B10031 /* TileDownloadView.swift */,
+			);
+			path = OfflineMaps;
+			sourceTree = "<group>";
+		};
+		E10018 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B10037 /* UTType+GPX.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		E10019 /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				B10043 /* GPXRouteDetailView.swift */,
+				B10042 /* RideDetailView.swift */,
+				B10040 /* StatsView.swift */,
+				B10041 /* StatsViewModel.swift */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F10001 /* NasqaRide */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = G10003 /* Build configuration list for PBXNativeTarget "NasqaRide" */;
+			buildPhases = (
+				D10002 /* Sources */,
+				D10001 /* Frameworks */,
+				D10003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NasqaRide;
+			productName = NasqaRide;
+			productReference = C10001 /* NasqaRide.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		H10001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					F10001 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = G10001 /* Build configuration list for PBXProject "NasqaRide" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E10001;
+			productRefGroup = E10003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F10001 /* NasqaRide */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D10003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D10002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10001 /* NasqaRideApp.swift in Sources */,
+				A10002 /* NasqaTheme.swift in Sources */,
+				A10003 /* Typography.swift in Sources */,
+				A10004 /* GloveButton.swift in Sources */,
+				A10005 /* GloveFriendlyModifier.swift in Sources */,
+				A10006 /* ScreenHeaderView.swift in Sources */,
+				A10007 /* LocationService.swift in Sources */,
+				A10008 /* MainTabView.swift in Sources */,
+				A10009 /* PageIndicatorView.swift in Sources */,
+				A10031 /* PageIndicatorViewModel.swift in Sources */,
+				A10010 /* MusicPlaceholderView.swift in Sources */,
+				A10011 /* CallsPlaceholderView.swift in Sources */,
+				A10012 /* StatsPlaceholderView.swift in Sources */,
+				A10013 /* MapScreenView.swift in Sources */,
+				A10014 /* SettingsView.swift in Sources */,
+				8EA7058B2F394B65007E64E8 /* Secrets.swift in Sources */,
+				A10015 /* OnboardingView.swift in Sources */,
+				A10016 /* OnboardingViewModel.swift in Sources */,
+				A10017 /* MapScreenViewModel.swift in Sources */,
+				A10018 /* SettingsViewModel.swift in Sources */,
+				A10019 /* NavigationState.swift in Sources */,
+				A10020 /* CachedRoute.swift in Sources */,
+				A10021 /* RouteService.swift in Sources */,
+				A10022 /* SearchService.swift in Sources */,
+				A10023 /* DestinationSearchView.swift in Sources */,
+				A10024 /* VoiceNavigationService.swift in Sources */,
+				A10025 /* NavigationHUDView.swift in Sources */,
+				A10026 /* RoutePreviewView.swift in Sources */,
+				A10027 /* CachedTileOverlay.swift in Sources */,
+				A10028 /* TileCacheService.swift in Sources */,
+				A10029 /* OfflineMapView.swift in Sources */,
+				A10030 /* TileDownloadView.swift in Sources */,
+				A10032 /* BreadcrumbPoint.swift in Sources */,
+				A10033 /* RecordedRide.swift in Sources */,
+				A10034 /* ImportedGPXRoute.swift in Sources */,
+				A10035 /* GPXDocument.swift in Sources */,
+				A10036 /* UTType+GPX.swift in Sources */,
+				A10037 /* RideRecordingService.swift in Sources */,
+				A10038 /* GPXService.swift in Sources */,
+				A10039 /* StatsView.swift in Sources */,
+				A10040 /* StatsViewModel.swift in Sources */,
+				A10041 /* RideDetailView.swift in Sources */,
+				A10042 /* GPXRouteDetailView.swift in Sources */,
+				A10043 /* RideRecordingButton.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		G10002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = T48GHX386J;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		G10004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = T48GHX386J;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		G10005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NasqaRide/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Nasqa Ride";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nasqa.ride;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		G10006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NasqaRide/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Nasqa Ride";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nasqa.ride;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		G10001 /* Build configuration list for PBXProject "NasqaRide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G10002 /* Debug */,
+				G10004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		G10003 /* Build configuration list for PBXNativeTarget "NasqaRide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G10005 /* Debug */,
+				G10006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = H10001 /* Project object */;
+}

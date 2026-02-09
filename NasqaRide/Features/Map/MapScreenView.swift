@@ -13,8 +13,9 @@ struct MapScreenView: View {
     var body: some View {
         ZStack {
             mapLayer
-            controlsLayer
             navigationOverlays
+            controlsLayer
+                .zIndex(1) // Ensure controls (including recording button) appear above navigation HUD
         }
         .sheet(isPresented: $viewModel.showingSearch) {
             searchSheet
