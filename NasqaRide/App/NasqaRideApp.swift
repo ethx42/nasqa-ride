@@ -13,26 +13,30 @@ struct NasqaRideApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if hasCompletedOnboarding {
-                MainTabView()
-                    .environment(locationService)
-                    .environment(routeService)
-                    .environment(searchService)
-                    .environment(voiceService)
-                    .environment(tileCacheService)
-                    .environment(rideRecordingService)
-                    .environment(gpxService)
-            } else {
-                OnboardingView(
-                    onComplete: { hasCompletedOnboarding = true }
-                )
-                .environment(locationService)
-                .environment(routeService)
-                .environment(searchService)
-                .environment(voiceService)
-                .environment(tileCacheService)
-                .environment(rideRecordingService)
-                .environment(gpxService)
+            Group {
+                if hasCompletedOnboarding {
+                    MainTabView()
+                } else {
+                    OnboardingView(
+                        onComplete: { hasCompletedOnboarding = true }
+                    )
+                }
+            }
+            .environment(locationService)
+            .environment(routeService)
+            .environment(searchService)
+            .environment(voiceService)
+            .environment(tileCacheService)
+            .environment(rideRecordingService)
+            .environment(gpxService)
+            .task {
+                // Recover any interrupted recording from a previous session
+                if let recovered = rideRecordingService.recoverInterruptedRecording() {
+                    rideRecordingService.recordedRides.append(recovered)
+                }
+                // Pre-load ride and GPX data
+                rideRecordingService.loadRides()
+                gpxService.loadImportedRoutes()
             }
         }
     }
