@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 3 - Ride Recording (data/service layer complete, UI plans next)
+**Current focus:** Phase 3 - Ride Recording (Stats UI complete, recording UI and ride history next)
 
 ## Current Position
 
 Phase: 3 of 5 (Ride Recording)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-09 -- Completed 03-01-PLAN.md (data models and services)
+Last activity: 2026-02-09 -- Completed 03-02-PLAN.md (Stats screen UI)
 
-Progress: [███████████████░░░] 11/18 (61%) + 1 quick task
+Progress: [████████████████░░] 12/18 (67%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 12
 - Average duration: 5min
-- Total execution time: 1.42 hours
+- Total execution time: 1.49 hours
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [███████████████░░░] 11/18 (61%) +
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
-| 3. Ride Recording | 1/4 | 4min | 4min |
+| 3. Ride Recording | 2/4 | 8min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 02-05 (5min), 02-06 (4min), 02-07 (45min iterative), quick-001, 03-01 (4min)
-- Trend: 03-01 was fast service-layer plan (no UI, no iteration needed)
+- Last 5 plans: 02-06 (4min), 02-07 (45min iterative), quick-001, 03-01 (4min), 03-02 (4min)
+- Trend: Phase 3 plans executing fast (4min each) -- clean service/UI separation
 
 *Updated after each plan completion*
 
@@ -99,6 +99,10 @@ Recent decisions affecting current work:
 - [03-01]: ActiveRecording flushed to current_recording.json every 60s with atomic write for crash recovery
 - [03-01]: Recording mode pausesLocationUpdatesAutomatically=false prevents gaps in breadcrumb trails
 - [03-01]: Navigation mode takes priority over recording mode; UI layer orchestrates mode switching
+- [03-02]: Services injected via method params (not stored) in StatsViewModel for testability
+- [03-02]: Orange polyline for recorded rides, purple for imported GPX routes (distinct from blue navigation)
+- [03-02]: GPXService.importGPXFile handles security-scoped access internally; ViewModel delegates without duplication
+- [03-02]: RideRecordingService and GPXService added to environment in NasqaRideApp.swift
 
 ### Quick Tasks Completed
 
@@ -120,7 +124,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 03:46 UTC
-Stopped at: Completed 03-01-PLAN.md (ride recording data models and services)
-Next step: Execute 03-02 (recording UI), 03-03 (GPX import/export UI), 03-04 (ride history)
+Last session: 2026-02-09 03:52 UTC
+Stopped at: Completed 03-02-PLAN.md (Stats screen UI with ride list and detail views)
+Next step: Execute 03-03 (recording controls UI), 03-04 (ride history enhancements)
 Resume file: None
