@@ -18,18 +18,23 @@ class VoiceNavigationService: NSObject, AVSpeechSynthesizerDelegate {
     // MARK: - Speech
 
     func speak(_ text: String) {
-        guard isVoiceEnabled, !text.isEmpty else { return }
+        // Check global settings-level voice toggle (distinct from per-session isVoiceEnabled)
+        let settingsEnabled = UserDefaults.standard.object(forKey: "voiceNavigationEnabled") as? Bool ?? true
+        guard settingsEnabled, isVoiceEnabled, !text.isEmpty else { return }
 
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
+
+        // Read voice volume from settings (0.0 ... 1.0)
+        let volume = Float(UserDefaults.standard.object(forKey: "voiceVolume") as? Double ?? 1.0)
 
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(
             language: Locale.current.language.languageCode?.identifier ?? "en"
         )
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
-        utterance.volume = 1.0
+        utterance.volume = volume
         utterance.pitchMultiplier = 1.0
 
         synthesizer.speak(utterance)
