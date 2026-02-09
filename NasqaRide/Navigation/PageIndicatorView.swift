@@ -99,9 +99,8 @@ struct PageIndicatorView: View {
                     isDraggingPill = false
 
                     let threshold: CGFloat = 100
-                    let isLandscapeOrientation = value.translation.width != 0
 
-                    if isLandscapeOrientation {
+                    if isLandscape {
                         // Landscape: horizontal snap
                         if abs(value.translation.width) > threshold {
                             let newPosition = value.translation.width > 0
