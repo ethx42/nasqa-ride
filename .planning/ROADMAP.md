@@ -93,8 +93,8 @@ Plans:
 - [x] 04-03-PLAN.md -- Calls UI: CallsView with favorites grid and recents, IncomingCallOverlay with giant accept/reject, ActiveCallBanner
 - [x] 04-04-PLAN.md -- App wiring: service environment injection, MainTabView screen swap and call overlays
 - [x] 04-05-PLAN.md -- Gap closure: Add NSContactsUsageDescription to Info.plist for Contacts permission
-- [ ] 04-06-PLAN.md -- Gap closure: Universal music control (MPNowPlayingInfoCenter) replacing Apple Music-only MPMusicPlayerController
-- [ ] 04-07-PLAN.md -- Gap closure: Fix call record lifecycle (deferred creation, timer reset, telprompt: URL)
+- [x] 04-06-PLAN.md -- Gap closure: Universal music control (MPNowPlayingInfoCenter) replacing Apple Music-only MPMusicPlayerController
+- [x] 04-07-PLAN.md -- Gap closure: Fix call record lifecycle (deferred creation, timer reset, telprompt: URL)
 
 ### Phase 5: Polish & Hardening
 **Goal**: User can lock the screen against accidental touches, configure all app preferences, and ride confidently in bright sunlight and at night
@@ -122,5 +122,5 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | 1. Foundation & Location | 3/3 | Complete | 2026-02-08 |
 | 2. Core Navigation | 7/7 | Complete | 2026-02-09 |
 | 3. Ride Recording | 3/3 | Complete | 2026-02-09 |
-| 4. Media & Call Integration | 5/7 | Gap closure | 2026-02-09 |
+| 4. Media & Call Integration | 7/7 | Complete | 2026-02-09 |
 | 5. Polish & Hardening | 0/TBD | Not started | - |
