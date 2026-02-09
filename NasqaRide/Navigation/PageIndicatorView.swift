@@ -50,19 +50,24 @@ struct PageIndicatorView: View {
 
     // MARK: - Collapsed Circle
 
+    @ViewBuilder
     private func collapsedCircle(isLandscape: Bool) -> some View {
         VStack(spacing: 0) {
             if shouldShowHandleAbove(isLandscape: isLandscape) {
                 collapseHandle(isLandscape: isLandscape)
             }
 
-            VStack(spacing: 8) {
-                Circle()
-                    .fill(Color.accentColor)
-                    .frame(width: 16, height: 16)
-                    .if(available: iOS26) { view in
-                        view.glassEffect(.regular.interactive())
-                    }
+            let circleContent = VStack(spacing: 8) {
+                if #available(iOS 26.0, *) {
+                    Circle()
+                        .fill(Color.accentColor)
+                        .frame(width: 16, height: 16)
+                        .glassEffect(.regular.interactive())
+                } else {
+                    Circle()
+                        .fill(Color.accentColor)
+                        .frame(width: 16, height: 16)
+                }
 
                 Text("\(currentPage + 1)/\(totalPages)")
                     .font(.system(size: 10, weight: .bold))
@@ -78,6 +83,8 @@ struct PageIndicatorView: View {
             .onTapGesture {
                 expandPill()
             }
+
+            circleContent
 
             if !shouldShowHandleAbove(isLandscape: isLandscape) {
                 collapseHandle(isLandscape: isLandscape)
@@ -180,8 +187,9 @@ struct PageIndicatorView: View {
         }
     }
 
+    @ViewBuilder
     private func dotItem(index: Int, isLandscape: Bool) -> some View {
-        Group {
+        let dotContent = Group {
             if isLandscape {
                 HStack(spacing: 8) {
                     Circle()
@@ -210,14 +218,24 @@ struct PageIndicatorView: View {
         }
         .frame(minWidth: NasqaTheme.minimumTouchTarget, minHeight: NasqaTheme.minimumTouchTarget)
         .contentShape(Rectangle())
-        .if(available: iOS26) { view in
-            view.glassEffect(.regular.interactive())
-        }
-        .onTapGesture {
-            let impact = UIImpactFeedbackGenerator(style: .light)
-            impact.impactOccurred()
-            onPageSelected?(index)
-            scheduleAutoCollapse()
+
+        if #available(iOS 26.0, *) {
+            dotContent
+                .glassEffect(.regular.interactive())
+                .onTapGesture {
+                    let impact = UIImpactFeedbackGenerator(style: .light)
+                    impact.impactOccurred()
+                    onPageSelected?(index)
+                    scheduleAutoCollapse()
+                }
+        } else {
+            dotContent
+                .onTapGesture {
+                    let impact = UIImpactFeedbackGenerator(style: .light)
+                    impact.impactOccurred()
+                    onPageSelected?(index)
+                    scheduleAutoCollapse()
+                }
         }
     }
 
@@ -384,22 +402,3 @@ struct PageIndicatorView: View {
     }
 }
 
-// MARK: - iOS 26 Availability Helper
-
-extension View {
-    @ViewBuilder
-    func `if`<Content: View>(available condition: Bool, transform: (Self) -> Content) -> some View {
-        if condition {
-            transform(self)
-        } else {
-            self
-        }
-    }
-}
-
-private var iOS26: Bool {
-    if #available(iOS 26.0, *) {
-        return true
-    }
-    return false
-}
