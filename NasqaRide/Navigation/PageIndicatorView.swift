@@ -327,19 +327,3 @@ struct PageIndicatorView: View {
         }
     }
 }
-
-// MARK: - Public API Extension
-
-extension PageIndicatorViewModel {
-    func scheduleAutoCollapse() {
-        guard state == .expanded else { return }
-
-        autoCollapseTask?.cancel()
-        autoCollapseTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(3))
-            if !Task.isCancelled {
-                collapse()
-            }
-        }
-    }
-}

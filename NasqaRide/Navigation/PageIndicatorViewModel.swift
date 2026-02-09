@@ -140,7 +140,9 @@ final class PageIndicatorViewModel {
         }
     }
 
-    private func scheduleAutoCollapse() {
+    func scheduleAutoCollapse() {
+        guard state == .expanded else { return }
+
         autoCollapseTask?.cancel()
 
         autoCollapseTask = Task { @MainActor in
