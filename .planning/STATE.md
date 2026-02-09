@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 4.1 planning (Spotify SDK Integration - urgent insertion after Phase 4 UAT)
+**Current focus:** Phase 4.1 execution (Spotify SDK Integration)
 
 ## Current Position
 
 Phase: 4.1 of 5 (Spotify SDK Integration - INSERTED)
-Plan: 0 of TBD (not planned yet)
-Status: Not started
-Last activity: 2026-02-09 -- Phase 4.1 inserted after discovering iOS API limitation during Phase 4 UAT
+Plan: 1 of 3 (SDK & Service Layer complete)
+Status: In progress
+Last activity: 2026-02-09 -- Completed 04.1-01-PLAN.md (SpotifyiOS SDK + SpotifyService)
 
-Progress: [████████████████████████] 20/20 (100%) + 1 quick task
+Progress: [█████████████████████████░░] 21/23 (91%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 20
+- Total plans completed: 21
 - Average duration: 5min
-- Total execution time: 1.83 hours
+- Total execution time: 1.92 hours
 
 **By Phase:**
 
@@ -31,10 +31,11 @@ Progress: [███████████████████████
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
 | 4. Media & Call Integration | 7/7 | 21min | 3min |
+| 4.1. Spotify SDK Integration | 1/3 | 5min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 04-03 (4min), 04-04 (3min), 04-05 (<1min), 04-06 (2min), 04-07 (3min)
-- Trend: Consistent 2-4min per plan; gap closure and bug fix plans execute quickly
+- Last 5 plans: 04-05 (<1min), 04-06 (2min), 04-07 (3min), 04.1-01 (5min)
+- Trend: Consistent execution; SDK integration plan took slightly longer due to SPM pbxproj setup and build verification
 
 *Updated after each plan completion*
 
@@ -139,6 +140,12 @@ Recent decisions affecting current work:
 - [04-07]: telprompt: URL scheme replaces tel: for smoother dialing and automatic return to app
 - [04-07]: hasSelected guard in ContactPickerWrapper prevents iOS duplicate-callback bug
 - [04-07]: hasEnded unconditionally resets ALL call state including activeCallUUID and pending data
+- [04.1-01]: SpotifyiOS v5.0.1 added via SPM (first external dependency); package reference added directly to pbxproj
+- [04.1-01]: Spotify Client ID sourced from gitignored Secrets.swift (same pattern as Stadia Maps API key)
+- [04.1-01]: authorizeAndPlayURI("") with empty URI to avoid replacing user's current Spotify playback
+- [04.1-01]: Keychain (Security framework) for Spotify token storage instead of UserDefaults
+- [04.1-01]: SPTAppRemote delegate methods follow nonisolated + Task @MainActor pattern (matches CallObserverService)
+- [04.1-01]: Artwork fetch cached by track URI to prevent redundant imageAPI calls on every state update
 
 ### Quick Tasks Completed
 
@@ -162,7 +169,7 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-02-09 06:39 UTC
-Stopped at: Completed 04-07-PLAN.md (Call Management Bug Fixes) -- Phase 4 fully complete
-Next step: Phase 5 planning (Polish & Refinement)
+Last session: 2026-02-09 14:30 UTC
+Stopped at: Completed 04.1-01-PLAN.md (SpotifyiOS SDK + SpotifyService)
+Next step: 04.1-02-PLAN.md (MediaPlaybackService facade refactor for dual audio source)
 Resume file: None
