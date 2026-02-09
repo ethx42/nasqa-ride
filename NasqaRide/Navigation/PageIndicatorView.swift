@@ -116,38 +116,34 @@ struct PageIndicatorView: View {
         let edge = viewModel.currentEdge(for: orientation)
         let isVertical = edge.isHorizontal // Vertical pill when on horizontal edges
 
-        Group {
-            if isVertical {
-                // Landscape: No visible handle, background is draggable (doesn't block dot taps)
-                VStack(spacing: 0) {
-                    dotsStack(isVertical: true)
-                }
-            } else {
-                // Portrait: Handle + dots, handle is primary drag surface
-                VStack(spacing: 0) {
-                    if edge == .bottom {
-                        dragHandle(isVertical: false)
-                        dotsStack(isVertical: false)
-                    } else {
-                        dotsStack(isVertical: false)
-                        dragHandle(isVertical: false)
+        ZStack {
+            // Background layer - visual only
+            glassBackground(shape: .capsule)
+                .padding(Layout.expandedPadding)
+
+            // Content layer - interactive (dots + handle)
+            Group {
+                if isVertical {
+                    // Landscape: Dots with individual tap+drag gestures
+                    VStack(spacing: 0) {
+                        dotsStack(isVertical: true)
+                    }
+                    .simultaneousGesture(pillDragGesture(orientation: .landscape))
+                } else {
+                    // Portrait: Handle + dots
+                    VStack(spacing: 0) {
+                        if edge == .bottom {
+                            dragHandle(isVertical: false)
+                            dotsStack(isVertical: false)
+                        } else {
+                            dotsStack(isVertical: false)
+                            dragHandle(isVertical: false)
+                        }
                     }
                 }
             }
+            .padding(Layout.expandedPadding)
         }
-        .padding(Layout.expandedPadding)
-        .background(
-            ZStack {
-                glassBackground(shape: .capsule)
-
-                // Invisible drag surface (landscape only) - doesn't block dot taps
-                if isVertical {
-                    Color.clear
-                        .contentShape(Capsule())
-                        .gesture(pillDragGesture(orientation: .landscape))
-                }
-            }
-        )
     }
 
     // MARK: - Drag Handle
