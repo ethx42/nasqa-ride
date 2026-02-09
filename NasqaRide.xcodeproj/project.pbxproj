@@ -53,6 +53,10 @@
 		FB7706DEA3568E47127D125A /* RecordedRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B2CEA967C229A14EFE857D /* RecordedRide.swift */; };
 		A10032 /* MediaPlaybackService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10033 /* MediaPlaybackService.swift */; };
 		A10033 /* VolumeSliderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10034 /* VolumeSliderView.swift */; };
+		A10034 /* FavoriteContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10035 /* FavoriteContact.swift */; };
+		A10035 /* RecentCall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10036 /* RecentCall.swift */; };
+		A10036 /* CallObserverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10037 /* CallObserverService.swift */; };
+		A10037 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10038 /* ContactsService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -104,6 +108,10 @@
 		EA92A3D972C03DC2B1CED0A7 /* BreadcrumbPoint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreadcrumbPoint.swift; sourceTree = "<group>"; };
 		B10033 /* MediaPlaybackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPlaybackService.swift; sourceTree = "<group>"; };
 		B10034 /* VolumeSliderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeSliderView.swift; sourceTree = "<group>"; };
+		B10035 /* FavoriteContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteContact.swift; sourceTree = "<group>"; };
+		B10036 /* RecentCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentCall.swift; sourceTree = "<group>"; };
+		B10037 /* CallObserverService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallObserverService.swift; sourceTree = "<group>"; };
+		B10038 /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -229,6 +237,8 @@
 				B10025 /* VoiceNavigationService.swift */,
 				CC6FB5B5C9383FC477F8B03F /* RideRecordingService.swift */,
 				C15EABCAD563D532EDB337E3 /* GPXService.swift */,
+				B10037 /* CallObserverService.swift */,
+				B10038 /* ContactsService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -281,6 +291,8 @@
 				75B2CEA967C229A14EFE857D /* RecordedRide.swift */,
 				175A1EF75553A1D55D04FC16 /* ImportedGPXRoute.swift */,
 				4CAD41DC33DFE90EC0FCD722 /* GPXDocument.swift */,
+				B10035 /* FavoriteContact.swift */,
+				B10036 /* RecentCall.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -439,6 +451,10 @@
 				09B8F0F19D137EE4F6C649CB /* GPXRouteDetailView.swift in Sources */,
 				A10032 /* MediaPlaybackService.swift in Sources */,
 				A10033 /* VolumeSliderView.swift in Sources */,
+				A10034 /* FavoriteContact.swift in Sources */,
+				A10035 /* RecentCall.swift in Sources */,
+				A10036 /* CallObserverService.swift in Sources */,
+				A10037 /* ContactsService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
