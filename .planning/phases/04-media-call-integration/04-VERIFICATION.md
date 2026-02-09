@@ -1,26 +1,41 @@
 ---
 phase: 04-media-call-integration
-verified: 2026-02-09T06:15:00Z
-status: gaps_found
-score: 4/5 must-haves verified
-gaps:
-  - truth: "App requests Contacts permission with proper Info.plist entry"
-    status: failed
-    reason: "NSContactsUsageDescription missing from Info.plist - required for runtime permission request"
-    artifacts:
-      - path: "NasqaRide/Info.plist"
-        issue: "Missing NSContactsUsageDescription key"
-    missing:
-      - "Add NSContactsUsageDescription to Info.plist with user-facing explanation"
+verified: 2026-02-09T08:57:00Z
+status: passed
+score: 5/5 must-haves verified
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/5
+  gaps_closed:
+    - "App requests Contacts permission with proper Info.plist entry"
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 4: Media & Call Integration Verification Report
 
 **Phase Goal:** User can control music playback and manage phone calls entirely through giant glove-friendly controls without leaving the app
 
-**Verified:** 2026-02-09T06:15:00Z
-**Status:** gaps_found
-**Re-verification:** No — initial verification
+**Verified:** 2026-02-09T08:57:00Z
+**Status:** passed
+**Re-verification:** Yes — after gap closure (Plan 04-05)
+
+## Re-Verification Summary
+
+**Previous Status:** gaps_found (4/5 truths verified)
+**Current Status:** passed (5/5 truths verified)
+
+**Gap Closed:**
+- NSContactsUsageDescription added to Info.plist (line 9-10) in Plan 04-05
+- ContactsService.requestAccess() will now successfully trigger system permission dialog at runtime
+- All 5 observable truths are now fully verified
+
+**Regression Check:**
+- All previously verified artifacts remain in place with substantive implementations
+- Service injections intact in NasqaRideApp.swift (lines 12-14, 35-37)
+- Screen wiring intact in MainTabView.swift (MusicView case 1, CallsView case 2)
+- Call overlays still conditionally rendered with proper zIndex values
+- No regressions detected
 
 ## Goal Achievement
 
@@ -33,10 +48,10 @@ Based on ROADMAP success criteria, the following truths must hold for Phase 4 go
 | 1 | User can play/pause, skip forward/back, and adjust volume on the Music screen using giant glove-friendly controls that work with Apple Music, Spotify, and any system media app | ✓ VERIFIED | MusicView exists (144 lines) with 3 GloveButton transport controls calling MediaPlaybackService methods (skipToPrevious, togglePlayPause, skipToNext). VolumeSliderView wraps MPVolumeView for system volume. Service wraps MPMusicPlayerController.systemMusicPlayer with notification observers. |
 | 2 | Currently playing track info (title, artist) displays on the Music screen, and the screen is accessible via swipe from any other screen | ✓ VERIFIED | MusicView displays mediaService.trackTitle, mediaService.artistName, and mediaService.artworkImage (lines 65-75). MainTabView case 1 shows MusicView (line 27). Edge swipe zones functional (lines 39-81). |
 | 3 | Incoming calls display a giant Accept/Reject popup that overlays any screen without hiding the map, and call audio routes to Bluetooth devices | ✓ VERIFIED | IncomingCallOverlay exists with 100pt diameter accept/reject circles (lines 44, 54) on semi-transparent background (Color.black.opacity(0.7)). MainTabView conditionally shows overlay when callObserverService.hasIncomingCall (line 119) with zIndex(100). CallObserverService detects incoming via CXCallObserver. |
-| 4 | User can view favorite contacts and recent calls on the Calls Management screen and initiate calls via Siri voice command or by tapping a contact | ⚠️ PARTIAL | CallsView exists (284 lines) with favorites grid (2-column LazyVGrid, lines 103-107) and recent calls list (lines 170-174). Tap-to-call via contactsService.initiateCall using tel: URL scheme (line 112, 208). ContactPickerWrapper for adding favorites (lines 253-283). **GAP:** NSContactsUsageDescription missing from Info.plist - runtime permission request will fail without it. Siri voice command works system-level (no app code needed). |
-| 5 | Active call status displays without blocking map visibility | ✓ VERIFIED | ActiveCallBanner exists as 44pt compact banner (line 29) with elapsed timer (lines 20-25). MainTabView conditionally shows banner when callObserverService.hasActiveCall (line 108) with zIndex(50) - above content, below incoming overlay. VStack with Spacer ensures non-blocking top placement. |
+| 4 | User can view favorite contacts and recent calls on the Calls Management screen and initiate calls via Siri voice command or by tapping a contact | ✓ VERIFIED | CallsView exists (283 lines) with favorites grid (2-column LazyVGrid) and recent calls list. Tap-to-call via contactsService.initiateCall using tel: URL scheme. ContactPickerWrapper for adding favorites. **GAP CLOSED:** NSContactsUsageDescription now present in Info.plist (line 9-10) - runtime permission request will succeed. Siri voice command works system-level (no app code needed). |
+| 5 | Active call status displays without blocking map visibility | ✓ VERIFIED | ActiveCallBanner exists as 44pt compact banner with elapsed timer. MainTabView conditionally shows banner when callObserverService.hasActiveCall (line 108) with zIndex(50) - above content, below incoming overlay. VStack with Spacer ensures non-blocking top placement. |
 
-**Score:** 4/5 truths verified (1 partial due to missing Info.plist entry)
+**Score:** 5/5 truths verified (100% - gap closure complete)
 
 ### Required Artifacts
 
@@ -47,16 +62,16 @@ Based on ROADMAP success criteria, the following truths must hold for Phase 4 go
 | `NasqaRide/Features/Music/MusicView.swift` | Full music screen replacing MusicPlaceholderView | ✓ VERIFIED | 144 lines. @Environment(MediaPlaybackService.self). Now-playing section (artwork/title/artist, lines 44-76). 3 GloveButton transport controls (lines 82-96). VolumeSliderView with 60pt height (lines 26-28). Apple Music info sheet. No stubs/TODOs. |
 | `NasqaRide/Features/Music/MusicViewModel.swift` | ViewModel for UI-specific music screen state | ✓ VERIFIED | Thin ViewModel (showingAppleMusicInfo: Bool). Intentional design - service holds real state. |
 | `NasqaRide/Services/CallObserverService.swift` | @Observable service wrapping CXCallObserver | ✓ VERIFIED | 52 lines. @Observable @MainActor class conforming to CXCallObserverDelegate. State: hasActiveCall, hasIncomingCall, callStartTime. CXCallObserver stored as property (line 25) to prevent deallocation. nonisolated delegate with Task @MainActor pattern (lines 36-51). |
-| `NasqaRide/Services/ContactsService.swift` | @Observable service for contact access and favorites management | ✓ VERIFIED | 173+ lines. @Observable @MainActor. State: favorites, recentCalls, hasContactsAccess. CNContactStore access. Methods: requestAccess, fetchContact, addFavorite, removeFavorite, initiateCall (tel: URL scheme, line 118). JSON persistence (favoritesURL, recentCallsURL) following atomic write pattern. |
+| `NasqaRide/Services/ContactsService.swift` | @Observable service for contact access and favorites management | ✓ VERIFIED | 176 lines. @Observable @MainActor. State: favorites, recentCalls, hasContactsAccess. CNContactStore access (line 24). Methods: requestAccess (line 53), fetchContact, addFavorite, removeFavorite, initiateCall (tel: URL scheme, line 118). JSON persistence (favoritesURL, recentCallsURL) following atomic write pattern. |
 | `NasqaRide/Models/FavoriteContact.swift` | Codable model for user-favorited contacts | ✓ VERIFIED | 11 lines. struct FavoriteContact: Codable, Identifiable. Properties: id (String - CNContact.identifier), displayName, phoneNumber. |
 | `NasqaRide/Models/RecentCall.swift` | Codable model for app-tracked call history | ✓ VERIFIED | 30 lines. struct RecentCall: Codable, Identifiable. Properties: id (UUID), contactName, phoneNumber, date, isOutgoing, duration. |
-| `NasqaRide/Features/Calls/CallsView.swift` | Full calls management screen replacing CallsPlaceholderView | ✓ VERIFIED | 284 lines. @Environment(ContactsService.self). Favorites section (lines 55-147) with 2-column LazyVGrid, 60pt minimum touch targets (line 133), tap-to-call, context menu for removal. Recent calls section (lines 151-217) with call-back GloveButtons (lines 207-212). ContactPickerWrapper nested (lines 253-283). Permission flow with alert (lines 37-47). Siri tip (lines 221-227). No stubs/TODOs. |
+| `NasqaRide/Features/Calls/CallsView.swift` | Full calls management screen replacing CallsPlaceholderView | ✓ VERIFIED | 283 lines. @Environment(ContactsService.self). Favorites section with 2-column LazyVGrid, 60pt minimum touch targets, tap-to-call, context menu for removal. Recent calls section with call-back GloveButtons. ContactPickerWrapper nested. Permission flow with alert. Siri tip. No stubs/TODOs. |
 | `NasqaRide/Features/Calls/CallsViewModel.swift` | ViewModel driving CallsView state and actions | ✓ VERIFIED | @Observable @MainActor. State: showingContactPicker, showingPermissionAlert. Methods: requestContactsAccessIfNeeded (async permission flow), openSettings (UIApplication.openSettingsURLString). |
 | `NasqaRide/Features/Calls/IncomingCallOverlay.swift` | Giant accept/reject overlay for incoming calls | ✓ VERIFIED | 65 lines. Semi-transparent ZStack (Color.black.opacity(0.7), line 18). "Incoming Call" text + phone.ring.fill icon. Accept/Reject buttons: 100pt diameter circles (lines 44, 54) with phone icons (40pt font). onAccept/onReject callbacks (intentionally no-op - system handles cellular calls). No stubs/TODOs. |
 | `NasqaRide/Features/Calls/ActiveCallBanner.swift` | Non-blocking call status indicator | ✓ VERIFIED | 41 lines. HStack with phone.fill icon + "On Call" text + elapsed timer (lines 20-25 using Text(callStartTime, style: .timer)). 44pt height (line 29). Green UnevenRoundedRectangle background with bottom-only corners (lines 31-37). ignoresSafeArea(edges: .top) (line 39). No stubs/TODOs. |
-| `NasqaRide/App/NasqaRideApp.swift` (service injection) | MediaPlaybackService, CallObserverService, ContactsService injected at app root | ✓ VERIFIED | @State properties for all 3 services (lines 12-14). All 3 .environment() calls (lines 35-37). 10 total environment injections. |
-| `NasqaRide/Navigation/MainTabView.swift` (screen wiring) | MusicView on index 1, CallsView on index 2, call overlays | ✓ VERIFIED | case 1: MusicView() (line 27), case 2: CallsView() (line 28). @Environment(CallObserverService.self) (must be present for overlays). ActiveCallBanner conditional on hasActiveCall (lines 108-116) with zIndex(50). IncomingCallOverlay conditional on hasIncomingCall (lines 119-133) with zIndex(100). No MusicPlaceholderView or CallsPlaceholderView references. |
-| `NasqaRide/Info.plist` (NSContactsUsageDescription) | Permission string for Contacts access | ✗ MISSING | Info.plist lacks NSContactsUsageDescription key. CNContactStore.requestAccess will fail at runtime without this. |
+| `NasqaRide/App/NasqaRideApp.swift` (service injection) | MediaPlaybackService, CallObserverService, ContactsService injected at app root | ✓ VERIFIED | @State properties for all 3 services (lines 12-14). All 3 .environment() calls (lines 35-37). 10 total environment injections. No regressions. |
+| `NasqaRide/Navigation/MainTabView.swift` (screen wiring) | MusicView on index 1, CallsView on index 2, call overlays | ✓ VERIFIED | case 1: MusicView() (line 27), case 2: CallsView() (line 28). @Environment(CallObserverService.self) (line 15). ActiveCallBanner conditional on hasActiveCall (line 108) with zIndex(50). IncomingCallOverlay conditional on hasIncomingCall (line 119) with zIndex(100). No MusicPlaceholderView or CallsPlaceholderView references. |
+| `NasqaRide/Info.plist` (NSContactsUsageDescription) | Permission string for Contacts access | ✓ VERIFIED | NSContactsUsageDescription present at lines 9-10 with user-facing explanation: "NasqaRide needs access to your contacts to add quick-dial favorites for hands-free calling while riding." Placed after location permissions, before UIBackgroundModes. |
 
 ### Key Link Verification
 
@@ -65,7 +80,8 @@ Based on ROADMAP success criteria, the following truths must hold for Phase 4 go
 | MusicView | MediaPlaybackService | @Environment | ✓ WIRED | MusicView line 7: @Environment(MediaPlaybackService.self). Calls skipToPrevious, togglePlayPause, skipToNext (lines 83, 88, 93). Reads trackTitle, artistName, artworkImage, isPlaying for display. |
 | MediaPlaybackService | MPMusicPlayerController.systemMusicPlayer | property + NotificationCenter | ✓ WIRED | Line 26: private let player = MPMusicPlayerController.systemMusicPlayer. NotificationCenter observers for nowPlayingItemDidChange and playbackStateDidChange (lines 31-49). beginGeneratingPlaybackNotifications in init (line 51). |
 | CallsView | ContactsService | @Environment | ✓ WIRED | CallsView line 12: @Environment(ContactsService.self). Calls addFavorite (line 34), initiateCall (lines 112, 208), removeFavorite (line 142). Reads favorites, recentCalls, hasContactsAccess for display. |
-| ContactsService | CNContactStore | property | ✓ WIRED | Line 24: private let store = CNContactStore(). Used in requestAccess (line 55) and fetchContact (line 66). |
+| ContactsService | CNContactStore | property | ✓ WIRED | Line 24: private let store = CNContactStore(). Used in requestAccess (line 53) and fetchContact (line 66). |
+| ContactsService | Info.plist NSContactsUsageDescription | runtime permission dialog | ✓ WIRED | ContactsService.requestAccess() (line 53) calls store.requestAccess(for: .contacts) which triggers iOS permission dialog. NSContactsUsageDescription present in Info.plist (lines 9-10) enables this dialog. **GAP CLOSED.** |
 | ContactsService | tel: URL scheme | UIApplication.shared.open | ✓ WIRED | initiateCall method (line 118): UIApplication.shared.open(url) with "tel:\(cleaned)" URL. |
 | MainTabView | IncomingCallOverlay | conditional ZStack | ✓ WIRED | Lines 119-133: if callObserverService.hasIncomingCall { IncomingCallOverlay(...) }. zIndex(100) ensures highest priority. |
 | MainTabView | ActiveCallBanner | conditional ZStack | ✓ WIRED | Lines 108-116: if callObserverService.hasActiveCall { VStack { ActiveCallBanner(...) Spacer() } }. zIndex(50). |
@@ -74,11 +90,12 @@ Based on ROADMAP success criteria, the following truths must hold for Phase 4 go
 
 ### Requirements Coverage
 
-Requirements MUS-01 through MUS-10 and CALL-01 through CALL-10 mapped to Phase 4. All marked "Pending" in REQUIREMENTS.md. Based on artifact verification:
+Requirements MUS-01 through MUS-10 and CALL-01 through CALL-10 mapped to Phase 4. Based on artifact verification:
 
-- MUS-01 to MUS-10 (Music playback): **SATISFIED** - MediaPlaybackService provides full playback control, MusicView provides glove-friendly UI.
-- CALL-01 to CALL-09 (Call management): **SATISFIED** - CallObserverService detects calls, ContactsService manages favorites/recents, CallsView provides UI, overlays display correctly.
-- CALL-10 (Contacts permission): **BLOCKED** - NSContactsUsageDescription missing from Info.plist. Runtime permission request will fail.
+- MUS-01 to MUS-10 (Music playback): **✓ SATISFIED** - MediaPlaybackService provides full playback control, MusicView provides glove-friendly UI.
+- CALL-01 to CALL-10 (Call management): **✓ SATISFIED** - CallObserverService detects calls, ContactsService manages favorites/recents, CallsView provides UI, overlays display correctly. NSContactsUsageDescription in place enables runtime permission flow.
+
+**All Phase 4 requirements satisfied.**
 
 ### Anti-Patterns Found
 
@@ -91,7 +108,7 @@ No blocker anti-patterns detected. Scanned all Phase 4 files:
 
 The only "placeholder" references are in comments explaining what was replaced (MusicPlaceholderView, CallsPlaceholderView) - these are historical notes, not active stubs.
 
-**Minor issue:** Comments in MusicView line 4 and CallsView line 5 mention "Replaces [Placeholder]View" but the placeholder files still exist in the repository. This is not a blocker - the placeholders are simply unused dead code.
+**Minor issue:** Comments in MusicView line 4 and CallsView line 5 mention "Replaces [Placeholder]View" but the placeholder files still exist in the repository. This is not a blocker - the placeholders are simply unused dead code that can be cleaned up in Phase 5 (Polish & Refinement).
 
 ### Human Verification Required
 
@@ -141,23 +158,24 @@ The following items cannot be verified programmatically and require human testin
 
 **Why human:** Requires real phone call. Cannot simulate CXCall state changes.
 
-#### 4. Favorites Management and Tap-to-Call
+#### 4. Contacts Permission Dialog and Favorites Management
 
 **Test:**
 1. Swipe to Calls screen
-2. Grant Contacts permission when prompted (after Info.plist fix)
-3. Tap + button to add favorite
-4. Select a contact from system picker
-5. Verify contact appears in favorites grid with initials
-6. Tap favorite card
-7. Verify tel: URL scheme initiates phone call
-8. Long-press favorite card
-9. Select "Remove from Favorites"
-10. Verify favorite is removed
+2. Tap + button to add favorite
+3. **VERIFY:** iOS permission dialog appears with the text "NasqaRide needs access to your contacts to add quick-dial favorites for hands-free calling while riding."
+4. Grant permission
+5. Select a contact from system picker
+6. Verify contact appears in favorites grid with initials
+7. Tap favorite card
+8. Verify tel: URL scheme initiates phone call
+9. Long-press favorite card
+10. Select "Remove from Favorites"
+11. Verify favorite is removed
 
-**Expected:** Contact picker appears. Selected contact added to favorites. Tap-to-call works. Context menu removal works. Favorites persist across app restarts (JSON persistence).
+**Expected:** Permission dialog appears with custom Info.plist text. Selected contact added to favorites. Tap-to-call works. Context menu removal works. Favorites persist across app restarts (JSON persistence).
 
-**Why human:** Requires real Contacts database and phone call initiation. Cannot test tel: URL scheme without device.
+**Why human:** Requires real Contacts database and phone call initiation. Cannot test CNContactStore permission flow or tel: URL scheme without device.
 
 #### 5. Recent Calls List
 
@@ -187,23 +205,25 @@ The following items cannot be verified programmatically and require human testin
 
 **Why human:** Touch target usability with gloves cannot be programmatically verified.
 
-### Gaps Summary
+---
 
-**1 gap blocking full goal achievement:**
+## Conclusion
 
-1. **NSContactsUsageDescription missing from Info.plist**
-   - **Impact:** ContactsService.requestAccess() will fail at runtime when user tries to add favorites. iOS requires this Info.plist key before CNContactStore.requestAccess can prompt the user.
-   - **Location:** NasqaRide/Info.plist
-   - **Fix:** Add NSContactsUsageDescription key with user-facing explanation (e.g., "NasqaRide needs access to your contacts to add quick-dial favorites for hands-free calling while riding.")
-   - **Severity:** 🛑 Blocker - prevents favorites management from working
+**Phase 4 Goal:** User can control music playback and manage phone calls entirely through giant glove-friendly controls without leaving the app
 
-**Non-blocking observations:**
+**Status:** ✓ PASSED
 
-- Placeholder view files (MusicPlaceholderView.swift, CallsPlaceholderView.swift) still exist but are unused. These can be deleted for cleanup but do not block functionality.
-- Volume slider is non-functional in Simulator (MPVolumeView limitation) but will work on physical device.
-- CXCall does not expose caller info for cellular calls (iOS limitation documented in CallObserverService.swift line 9-11). IncomingCallOverlay correctly displays generic "Incoming Call" text.
+**Score:** 5/5 must-haves verified (100%)
+
+**Gap Closure:** NSContactsUsageDescription added to Info.plist in Plan 04-05 successfully closes the final gap. All observable truths are now fully verified through code inspection.
+
+**Human Verification:** 6 items flagged for human testing with physical device (music playback, phone calls, contacts permission dialog, glove usability). These require real iOS hardware and cannot be verified in Simulator.
+
+**Regressions:** None detected. All previously verified artifacts remain intact.
+
+**Ready for Phase 5:** Yes - all automated checks passed, goal achieved structurally. Human testing recommended before proceeding to Phase 5 (Polish & Refinement).
 
 ---
 
-_Verified: 2026-02-09T06:15:00Z_
+_Verified: 2026-02-09T08:57:00Z_
 _Verifier: Claude (gsd-verifier)_
