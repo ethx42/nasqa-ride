@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 5 (Polish & Hardening) -- screen lock complete, settings/themes/final polish remaining
+**Current focus:** Phase 5 (Polish & Hardening) -- theme system complete, settings and final polish remaining
 
 ## Current Position
 
 Phase: 5 of 5 (Polish & Hardening)
-Plan: 1 of 4 (Screen Lock Mode complete)
+Plan: 2 of 4 (Theme system complete)
 Status: In progress
-Last activity: 2026-02-09 -- Completed 05-01-PLAN.md (Screen Lock Mode)
+Last activity: 2026-02-09 -- Completed 05-02-PLAN.md (Theme system with high-contrast and night mode)
 
-Progress: [████████████████████████████░░] 24/27 (89%) + 1 quick task
+Progress: [██████████████████████████░░░] 25/27 (93%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 24
+- Total plans completed: 25
 - Average duration: 5min
-- Total execution time: 2.07 hours (code execution only, excludes user verification)
+- Total execution time: 2.18 hours (code execution only, excludes user verification)
 
 **By Phase:**
 
@@ -32,10 +32,10 @@ Progress: [███████████████████████
 | 3. Ride Recording | 3/3 | 11min | 4min |
 | 4. Media & Call Integration | 7/7 | 21min | 3min |
 | 4.1. Spotify SDK Integration | 3/3 | 8min | 3min |
-| 5. Polish & Hardening | 1/4 | 6min | 6min |
+| 5. Polish & Hardening | 2/4 | 13min | 7min |
 
 **Recent Trend:**
-- Last 5 plans: 04.1-01 (5min), 04.1-02 (3min), 04.1-03 (verification), 05-01 (6min)
+- Last 5 plans: 04.1-02 (3min), 04.1-03 (verification), 05-01 (6min), 05-02 (7min)
 - Trend: Consistent execution speed maintained into Phase 5
 
 *Updated after each plan completion*
@@ -157,6 +157,11 @@ Recent decisions affecting current work:
 - [05-01]: zIndex hierarchy updated: lock-button(15) < lock-overlay(200), incoming-call dynamic (100/300 based on lock state)
 - [05-01]: Group wrapping all interactive content with .allowsHitTesting(!isLocked) for blanket touch blocking
 - [05-01]: Speed forwarded to ScreenLockService in MapScreenView.handleLocationUpdate before navigation guard
+- [05-02]: ThemeManager state backed by UserDefaults (not @AppStorage) with syncFromDefaults() bridge for service-level access
+- [05-02]: Night mode uses .blendMode(.color) red overlay + .colorMultiply for dual-layer red tint
+- [05-02]: Auto high-contrast threshold at UIScreen brightness > 0.8
+- [05-02]: Night mode forces .preferredColorScheme(.dark) regardless of system setting
+- [05-02]: nightModeFilter applied before .environment() calls on root Group for full visual coverage
 
 ### Quick Tasks Completed
 
@@ -169,6 +174,7 @@ Recent decisions affecting current work:
 | Priority | Item | Phase | Details |
 |----------|------|-------|---------|
 | Low | Settings UI for screen lock config | 05 | autoLockEnabled, autoLockSpeedThreshold, hapticFeedbackEnabled toggles |
+| Low | Settings UI for theme config | 05 | nightModeEnabled, highContrastEnabled, autoBrightnessDetection toggles |
 
 ### Blockers/Concerns
 
@@ -181,6 +187,6 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: Completed 05-01-PLAN.md (Screen Lock Mode)
-Next step: 05-02-PLAN.md (next Phase 5 plan)
+Stopped at: Completed 05-02-PLAN.md (Theme system with high-contrast and night mode)
+Next step: 05-03-PLAN.md (next Phase 5 plan)
 Resume file: None
