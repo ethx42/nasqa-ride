@@ -59,17 +59,10 @@ struct PageIndicatorView: View {
             }
 
             let circleContent = ZStack {
-                // Main icon centered
-                if #available(iOS 26.0, *) {
-                    Image(systemName: icons[currentPage])
-                        .font(.system(size: 28, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .glassEffect(.regular.interactive())
-                } else {
-                    Image(systemName: icons[currentPage])
-                        .font(.system(size: 28, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                }
+                // Main icon centered (no glass effect here - background has it)
+                Image(systemName: icons[currentPage])
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
 
                 // Chevron indicator at bottom
                 VStack {
