@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 4 complete -- Ready for Phase 5 (Polish & Refinement)
+**Current focus:** Phase 4 complete (including gap closure) -- Ready for Phase 5 (Polish & Refinement)
 
 ## Current Position
 
 Phase: 4 of 5 (Media & Call Integration)
-Plan: 04 of 4 completed in Phase 4
+Plan: 05 of 5 completed in Phase 4 (04-05 = gap closure)
 Status: Phase complete
-Last activity: 2026-02-09 -- Completed 04-04-PLAN.md (App Wiring)
+Last activity: 2026-02-09 -- Completed 04-05-PLAN.md (Contacts Permission Gap Closure)
 
-Progress: [████████████████████████] 17/17 (100%) + 1 quick task
+Progress: [████████████████████████] 18/18 (100%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 17
+- Total plans completed: 18
 - Average duration: 5min
 - Total execution time: 1.75 hours
 
@@ -30,11 +30,11 @@ Progress: [███████████████████████
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
-| 4. Media & Call Integration | 4/4 | 15min | 4min |
+| 4. Media & Call Integration | 5/5 | 16min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 03-03 (3min), 04-01 (4min), 04-02 (4min), 04-03 (4min), 04-04 (3min)
-- Trend: Consistent 3-4min per plan -- clean integration and UI execution
+- Last 5 plans: 04-01 (4min), 04-02 (4min), 04-03 (4min), 04-04 (3min), 04-05 (<1min)
+- Trend: Consistent 3-4min per plan; 04-05 gap closure was single-file edit
 
 *Updated after each plan completion*
 
@@ -123,6 +123,7 @@ Recent decisions affecting current work:
 - [04-04]: MediaPlaybackService already injected by 04-01; only CallObserverService and ContactsService added in wiring
 - [04-04]: IncomingCallOverlay accept/reject closures are no-ops -- system handles cellular call accept/reject
 - [04-04]: zIndex hierarchy: edge-zones(1) < page-indicator(10) < active-call-banner(50) < incoming-call-overlay(100)
+- [04-05]: NSContactsUsageDescription placed after location permissions, before UIBackgroundModes, to group all privacy keys together
 
 ### Quick Tasks Completed
 
@@ -144,7 +145,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 05:51 UTC
-Stopped at: Completed 04-04-PLAN.md (App Wiring) -- Phase 4 complete
+Last session: 2026-02-09 06:08 UTC
+Stopped at: Completed 04-05-PLAN.md (Contacts Permission Gap Closure) -- Phase 4 fully complete
 Next step: Phase 5 planning (Polish & Refinement)
 Resume file: None
