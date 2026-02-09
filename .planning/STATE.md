@@ -85,6 +85,12 @@ Recent decisions affecting current work:
 - [02-07]: Spring animations (.spring response:0.35, .bouncy duration:0.5) for natural motion
 - [quick-001]: SF Symbol icons replace Circle() dots in PageIndicatorView for distinct screen identity
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 001 | Replace Circle() dots with SF Symbol icons in PageIndicatorView | 2026-02-08 | 51d4f86 | [001-cambiar-dots-circulares-por-iconos-sf-sy](./quick/001-cambiar-dots-circulares-por-iconos-sf-sy/) |
+
 ### Pending Todos
 
 None.
