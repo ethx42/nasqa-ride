@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-07)
 ## Current Position
 
 Phase: 4.1 of 5 (Spotify SDK Integration - INSERTED)
-Plan: 1 of 3 (SDK & Service Layer complete)
+Plan: 2 of 3 (Dual-source facade + lifecycle wiring complete)
 Status: In progress
-Last activity: 2026-02-09 -- Completed 04.1-01-PLAN.md (SpotifyiOS SDK + SpotifyService)
+Last activity: 2026-02-09 -- Completed 04.1-02-PLAN.md (MediaPlaybackService dual-source facade)
 
-Progress: [█████████████████████████░░] 21/23 (91%) + 1 quick task
+Progress: [██████████████████████████░] 22/23 (96%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 21
+- Total plans completed: 22
 - Average duration: 5min
-- Total execution time: 1.92 hours
+- Total execution time: 1.97 hours
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [███████████████████████
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
 | 4. Media & Call Integration | 7/7 | 21min | 3min |
-| 4.1. Spotify SDK Integration | 1/3 | 5min | 5min |
+| 4.1. Spotify SDK Integration | 2/3 | 8min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 04-05 (<1min), 04-06 (2min), 04-07 (3min), 04.1-01 (5min)
-- Trend: Consistent execution; SDK integration plan took slightly longer due to SPM pbxproj setup and build verification
+- Last 5 plans: 04-06 (2min), 04-07 (3min), 04.1-01 (5min), 04.1-02 (3min)
+- Trend: Consistent execution; facade refactor was straightforward with clear plan guidance
 
 *Updated after each plan completion*
 
@@ -146,6 +146,10 @@ Recent decisions affecting current work:
 - [04.1-01]: Keychain (Security framework) for Spotify token storage instead of UserDefaults
 - [04.1-01]: SPTAppRemote delegate methods follow nonisolated + Task @MainActor pattern (matches CallObserverService)
 - [04.1-01]: Artwork fetch cached by track URI to prevent redundant imageAPI calls on every state update
+- [04.1-02]: 4-tier source detection: Spotify playing > Apple Music playing > Spotify paused > MPNowPlayingInfoCenter
+- [04.1-02]: SpotifyService injected via configureSpotify() not constructor (optional dependency, nil until configured)
+- [04.1-02]: MusicViewModel unchanged; SpotifyService state read directly via @Environment in MusicView
+- [04.1-02]: Connect button is secondary action (one-time setup) -- standard sizing, not 60pt glove minimum
 
 ### Quick Tasks Completed
 
@@ -169,7 +173,7 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-02-09 14:30 UTC
-Stopped at: Completed 04.1-01-PLAN.md (SpotifyiOS SDK + SpotifyService)
-Next step: 04.1-02-PLAN.md (MediaPlaybackService facade refactor for dual audio source)
+Last session: 2026-02-09 14:35 UTC
+Stopped at: Completed 04.1-02-PLAN.md (MediaPlaybackService dual-source facade)
+Next step: 04.1-03-PLAN.md (Info.plist URL scheme and LSApplicationQueriesSchemes)
 Resume file: None
