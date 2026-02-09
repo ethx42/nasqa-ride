@@ -184,18 +184,13 @@ struct PageIndicatorView: View {
     private func dotItem(index: Int, isLandscape: Bool) -> some View {
         let dotContent = Group {
             if isLandscape {
-                HStack(spacing: Layout.Spacing.dotIcon) {
-                    Image(systemName: icons[index])
-                        .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
-                        .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
-
-                    Text(labels[index])
-                        .font(.system(size: Layout.IconSize.label, weight: index == currentPage ? .bold : .semibold))
-                        .foregroundStyle(index == currentPage ? .primary : .secondary)
-                        .lineLimit(1)
-                }
-                .frame(minWidth: Layout.collapsedSize)
+                // Landscape: Icon only (no text)
+                Image(systemName: icons[index])
+                    .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
+                    .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
+                    .frame(minWidth: Layout.collapsedSize)
             } else {
+                // Portrait: Icon + text
                 VStack(spacing: Layout.Spacing.dotLabel) {
                     Image(systemName: icons[index])
                         .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
