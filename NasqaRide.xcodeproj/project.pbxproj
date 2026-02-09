@@ -39,6 +39,11 @@
 		A10028 /* TileCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10029 /* TileCacheService.swift */; };
 		A10029 /* OfflineMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10030 /* OfflineMapView.swift */; };
 		A10030 /* TileDownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10031 /* TileDownloadView.swift */; };
+		A10032 /* BreadcrumbPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10033 /* BreadcrumbPoint.swift */; };
+		A10033 /* RecordedRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10034 /* RecordedRide.swift */; };
+		A10034 /* ImportedGPXRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10035 /* ImportedGPXRoute.swift */; };
+		A10035 /* GPXDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10036 /* GPXDocument.swift */; };
+		A10036 /* UTType+GPX.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10037 /* UTType+GPX.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,6 +80,11 @@
 		B10029 /* TileCacheService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileCacheService.swift; sourceTree = "<group>"; };
 		B10030 /* OfflineMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineMapView.swift; sourceTree = "<group>"; };
 		B10031 /* TileDownloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileDownloadView.swift; sourceTree = "<group>"; };
+		B10033 /* BreadcrumbPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreadcrumbPoint.swift; sourceTree = "<group>"; };
+		B10034 /* RecordedRide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordedRide.swift; sourceTree = "<group>"; };
+		B10035 /* ImportedGPXRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedGPXRoute.swift; sourceTree = "<group>"; };
+		B10036 /* GPXDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXDocument.swift; sourceTree = "<group>"; };
+		B10037 /* UTType+GPX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTType+GPX.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -102,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				E10004 /* App */,
+				E10018 /* Config */,
 				E10005 /* Features */,
 				E10015 /* Models */,
 				E10010 /* Services */,
@@ -231,8 +242,12 @@
 		E10015 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				B10020 /* NavigationState.swift */,
+				B10033 /* BreadcrumbPoint.swift */,
 				B10021 /* CachedRoute.swift */,
+				B10036 /* GPXDocument.swift */,
+				B10035 /* ImportedGPXRoute.swift */,
+				B10020 /* NavigationState.swift */,
+				B10034 /* RecordedRide.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -255,6 +270,14 @@
 				B10031 /* TileDownloadView.swift */,
 			);
 			path = OfflineMaps;
+			sourceTree = "<group>";
+		};
+		E10018 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B10037 /* UTType+GPX.swift */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -357,6 +380,11 @@
 				A10028 /* TileCacheService.swift in Sources */,
 				A10029 /* OfflineMapView.swift in Sources */,
 				A10030 /* TileDownloadView.swift in Sources */,
+				A10032 /* BreadcrumbPoint.swift in Sources */,
+				A10033 /* RecordedRide.swift in Sources */,
+				A10034 /* ImportedGPXRoute.swift in Sources */,
+				A10035 /* GPXDocument.swift in Sources */,
+				A10036 /* UTType+GPX.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
