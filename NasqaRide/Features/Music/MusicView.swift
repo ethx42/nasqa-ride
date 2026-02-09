@@ -125,10 +125,15 @@ struct MusicView: View {
                     .font(.body)
                     .fontWeight(.medium)
             } else {
-                Text("Spotify Not Detected")
-                    .font(.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Spotify Not Detected")
+                        .font(.body)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                    Text("Check Xcode console for debug info")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
 
             Spacer()

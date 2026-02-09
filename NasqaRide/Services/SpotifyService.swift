@@ -112,7 +112,12 @@ class SpotifyService: NSObject {
         // Check if Spotify app is installed on the device.
         // Requires LSApplicationQueriesSchemes to include "spotify" in Info.plist.
         if let spotifyURL = URL(string: "spotify:") {
-            isSpotifyInstalled = UIApplication.shared.canOpenURL(spotifyURL)
+            let canOpen = UIApplication.shared.canOpenURL(spotifyURL)
+            isSpotifyInstalled = canOpen
+            print("🎵 SpotifyService init: canOpenURL(spotify:) = \(canOpen)")
+            print("🎵 SpotifyService init: isSpotifyInstalled = \(isSpotifyInstalled)")
+        } else {
+            print("⚠️ SpotifyService init: Failed to create spotify: URL")
         }
     }
 
