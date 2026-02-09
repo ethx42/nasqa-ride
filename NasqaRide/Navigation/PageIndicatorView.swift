@@ -5,6 +5,7 @@ struct PageIndicatorView: View {
     let totalPages: Int
     let currentPage: Int
     let labels: [String]
+    let icons: [String]
     var onPageSelected: ((Int) -> Void)?
 
     // Position persistence: portrait (true = bottom, false = top), landscape (true = right, false = left)
@@ -59,14 +60,14 @@ struct PageIndicatorView: View {
 
             let circleContent = VStack(spacing: 8) {
                 if #available(iOS 26.0, *) {
-                    Circle()
-                        .fill(Color.accentColor)
-                        .frame(width: 16, height: 16)
+                    Image(systemName: icons[currentPage])
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
                         .glassEffect(.regular.interactive())
                 } else {
-                    Circle()
-                        .fill(Color.accentColor)
-                        .frame(width: 16, height: 16)
+                    Image(systemName: icons[currentPage])
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
                 }
 
                 Text("\(currentPage + 1)/\(totalPages)")
@@ -192,9 +193,9 @@ struct PageIndicatorView: View {
         let dotContent = Group {
             if isLandscape {
                 HStack(spacing: 8) {
-                    Circle()
-                        .fill(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
-                        .frame(width: 12, height: 12)
+                    Image(systemName: icons[index])
+                        .font(.system(size: 16, weight: index == currentPage ? .bold : .regular))
+                        .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
 
                     Text(labels[index])
                         .font(.system(size: 11, weight: index == currentPage ? .bold : .semibold))
@@ -204,9 +205,9 @@ struct PageIndicatorView: View {
                 .frame(minWidth: 60)
             } else {
                 VStack(spacing: 4) {
-                    Circle()
-                        .fill(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
-                        .frame(width: 12, height: 12)
+                    Image(systemName: icons[index])
+                        .font(.system(size: 16, weight: index == currentPage ? .bold : .regular))
+                        .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
 
                     Text(labels[index])
                         .font(.system(size: 11, weight: index == currentPage ? .bold : .semibold))

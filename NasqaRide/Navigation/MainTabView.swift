@@ -5,6 +5,7 @@ struct MainTabView: View {
     @Environment(LocationService.self) private var locationService
 
     private let screenLabels = ["Map", "Music", "Calls", "Stats", "Settings"]
+    private let screenIcons = ["map.fill", "music.note", "phone.fill", "chart.bar.fill", "gearshape.fill"]
 
     var body: some View {
         ZStack {
@@ -69,6 +70,7 @@ struct MainTabView: View {
                     totalPages: 5,
                     currentPage: selectedScreen,
                     labels: screenLabels,
+                    icons: screenIcons,
                     onPageSelected: { index in
                         withAnimation {
                             selectedScreen = index
