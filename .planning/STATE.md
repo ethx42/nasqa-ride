@@ -140,12 +140,14 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None.
+| Priority | Item | Phase | Details |
+|----------|------|-------|---------|
+| High | Spotify SDK integration for universal music controls | 4.1 or 5 | Current: metadata display works with Spotify, but transport controls (play/pause/skip) only work with Apple Music due to iOS API limitations. Need Spotify SDK for full control. User confirmed priority 2 (plan for Phase 5). |
 
 ### Blockers/Concerns
 
 - [Research]: Offline routing limitation -- MapKit requires network for MKDirections. Strategy decided: pre-cache routes while online. Offline rerouting deferred.
-- [Research]: Spotify SDK vs MusicKit priority -- both supported, build order for Phase 4 TBD. Validate with user during Phase 4 planning.
+- [04-UAT]: iOS API limitation -- MPMusicPlayerController transport controls only work with Apple Music. Spotify/YouTube Music require app-specific SDKs. Metadata display works universally via MPNowPlayingInfoCenter. Spotify SDK integration deferred to Phase 4.1 or 5.
 - [01-01]: iOS Simulator runtime not installed -- user needs to download iOS runtime in Xcode (Settings > Platforms) before running in Simulator.
 - [Environment]: External linter interferes with pbxproj and Swift source files during builds -- reverts files to git state. Requires immediate staging/committing after writes.
 - [02-05]: Stadia Maps API key required for offline tile downloads -- user must create account at stadiamaps.com and configure key.
