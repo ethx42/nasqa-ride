@@ -1,5 +1,5 @@
-import SwiftUI
 import MapKit
+import SwiftUI
 
 struct MapScreenView: View {
     @State private var viewModel = MapScreenViewModel()
@@ -219,7 +219,7 @@ struct MapScreenView: View {
     private func toggleRecording() {
         if rideRecordingService.isRecording {
             // Stop recording
-            let _ = rideRecordingService.stopRecording()
+            _ = rideRecordingService.stopRecording()
             // Only stop recording mode if NOT currently navigating
             if isIdle || isPreviewing {
                 locationService.stopRecordingMode()
