@@ -2,11 +2,13 @@ import Foundation
 import MediaPlayer
 import UIKit
 
-/// Wraps MPMusicPlayerController.systemMusicPlayer with reactive @Observable state.
-/// Provides play/pause, skip forward/backward, and now-playing metadata.
+/// Universal media playback service using MPNowPlayingInfoCenter for metadata
+/// and MPMusicPlayerController.systemMusicPlayer for transport controls.
 ///
-/// Note: This service only controls Apple Music. For other media apps (Spotify, YouTube Music),
-/// users should use Control Center or Siri.
+/// Works with ANY music app -- Spotify, YouTube Music, Apple Music, and more.
+/// The systemMusicPlayer transport commands (play/pause/skip) dispatch to whatever
+/// app currently owns the audio session. MPNowPlayingInfoCenter provides metadata
+/// from the active audio source regardless of which app is playing.
 ///
 /// Important: Does NOT create or activate any AVAudioSession. The systemMusicPlayer handles
 /// its own audio session. The app already uses usesApplicationAudioSession = false for voice
@@ -24,26 +26,29 @@ class MediaPlaybackService {
     // MARK: - Private
 
     private let player = MPMusicPlayerController.systemMusicPlayer
+    @ObservationIgnored private nonisolated(unsafe) var pollTimer: Timer?
 
     // MARK: - Initialization
 
     init() {
-        NotificationCenter.default.addObserver(
-            forName: .MPMusicPlayerControllerNowPlayingItemDidChange,
-            object: player,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in
-                self?.updateNowPlaying()
-            }
-        }
-
+        // Playback state change notification (works cross-app for system player)
         NotificationCenter.default.addObserver(
             forName: .MPMusicPlayerControllerPlaybackStateDidChange,
             object: player,
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
+                self?.updatePlaybackState()
+                self?.updateNowPlaying()
+            }
+        }
+
+        // Poll now-playing info every 2 seconds for cross-app metadata.
+        // MPNowPlayingInfoCenter does not post notifications to other apps,
+        // so polling is required to pick up metadata from Spotify, YouTube Music, etc.
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.updateNowPlaying()
                 self?.updatePlaybackState()
             }
         }
@@ -54,12 +59,14 @@ class MediaPlaybackService {
     }
 
     deinit {
+        pollTimer?.invalidate()
         player.endGeneratingPlaybackNotifications()
     }
 
     // MARK: - Controls
 
     /// Toggles between play and pause based on current playback state.
+    /// Dispatches to whatever app currently owns the audio session.
     func togglePlayPause() {
         if player.playbackState == .playing {
             player.pause()
@@ -81,6 +88,22 @@ class MediaPlaybackService {
     // MARK: - Private State Updates
 
     private func updateNowPlaying() {
+        // First try MPNowPlayingInfoCenter (works with any app)
+        if let nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo,
+           !nowPlayingInfo.isEmpty
+        {
+            trackTitle = (nowPlayingInfo[MPMediaItemPropertyTitle] as? String) ?? "Unknown"
+            artistName = (nowPlayingInfo[MPMediaItemPropertyArtist] as? String) ?? "Unknown Artist"
+
+            if let artwork = nowPlayingInfo[MPMediaItemPropertyArtwork] as? MPMediaItemArtwork {
+                artworkImage = artwork.image(at: CGSize(width: 200, height: 200))
+            } else {
+                artworkImage = nil
+            }
+            return
+        }
+
+        // Fallback to MPMusicPlayerController (Apple Music)
         guard let item = player.nowPlayingItem else {
             trackTitle = "No Music Playing"
             artistName = ""
