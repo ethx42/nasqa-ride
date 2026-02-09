@@ -20,7 +20,7 @@ struct PageIndicatorView: View {
     private enum Layout {
         static let collapsedSize: CGFloat = 60
         static let edgeMargin: CGFloat = 20
-        static let expandedPadding: CGFloat = 12
+        static let expandedPadding: CGFloat = 4  // Reduced for tighter fit
 
         enum IconSize {
             static let collapsed: CGFloat = 28
@@ -111,53 +111,42 @@ struct PageIndicatorView: View {
 
     // MARK: - Expanded Pill
 
+    /// Restored original working structure with tight fit
     @ViewBuilder
     private func expandedPill(orientation: PageIndicatorViewModel.Orientation) -> some View {
         let edge = viewModel.currentEdge(for: orientation)
         let isVertical = edge.isHorizontal // Vertical pill when on horizontal edges
 
-        ZStack {
-            // Background layer - visual only
-            glassBackground(shape: .capsule)
-
-            // Content layer - interactive (dots + handle)
-            // Enterprise: Complete gesture separation (no simultaneousGesture)
-            Group {
-                if isVertical {
-                    // Landscape: Dedicated drag zones + tappable dots (zero overlap)
-                    VStack(spacing: 0) {
-                        invisibleDragZone(orientation: .landscape)
-                            .frame(height: 16)
+        Group {
+            if isVertical {
+                // Landscape: Handle + dots (like original)
+                VStack(spacing: 0) {
+                    if edge == .trailing {
+                        dragHandle(isVertical: true)
                         dotsStack(isVertical: true)
-                        invisibleDragZone(orientation: .landscape)
-                            .frame(height: 16)
+                    } else {
+                        dotsStack(isVertical: true)
+                        dragHandle(isVertical: true)
                     }
-                } else {
-                    // Portrait: Handle + dots
-                    VStack(spacing: 0) {
-                        if edge == .bottom {
-                            dragHandle(isVertical: false)
-                            dotsStack(isVertical: false)
-                        } else {
-                            dotsStack(isVertical: false)
-                            dragHandle(isVertical: false)
-                        }
+                }
+            } else {
+                // Portrait: Handle + dots
+                VStack(spacing: 0) {
+                    if edge == .bottom {
+                        dragHandle(isVertical: false)
+                        dotsStack(isVertical: false)
+                    } else {
+                        dotsStack(isVertical: false)
+                        dragHandle(isVertical: false)
                     }
                 }
             }
         }
         .padding(Layout.expandedPadding)
+        .background(glassBackground(shape: .capsule))
     }
 
-    // MARK: - Drag Handle & Zones
-
-    /// Invisible drag zone for landscape mode (zero overlap with dots)
-    @ViewBuilder
-    private func invisibleDragZone(orientation: PageIndicatorViewModel.Orientation) -> some View {
-        Color.clear
-            .contentShape(Rectangle())
-            .gesture(pillDragGesture(orientation: orientation))
-    }
+    // MARK: - Drag Handle
 
     @ViewBuilder
     private func dragHandle(isVertical: Bool) -> some View {
