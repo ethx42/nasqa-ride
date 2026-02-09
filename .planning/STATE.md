@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-07)
 ## Current Position
 
 Phase: 4 of 5 (Media & Call Integration)
-Plan: 02 of 4 completed in Phase 4
+Plan: 03 of 4 completed in Phase 4
 Status: In progress
-Last activity: 2026-02-09 -- Completed 04-02-PLAN.md (Calls Data Foundation)
+Last activity: 2026-02-09 -- Completed 04-03-PLAN.md (Calls UI)
 
-Progress: [██████████████████████░░] 15/17 (88%) + 1 quick task
+Progress: [███████████████████████░] 16/17 (94%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
+- Total plans completed: 16
 - Average duration: 5min
-- Total execution time: 1.63 hours
+- Total execution time: 1.70 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [██████████████████████░
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
-| 4. Media & Call Integration | 2/4 | 8min | 4min |
+| 4. Media & Call Integration | 3/4 | 12min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (4min), 03-02 (4min), 03-03 (3min), 04-01 (4min), 04-02 (4min)
-- Trend: Consistent 3-4min per plan -- clean service layer execution
+- Last 5 plans: 03-02 (4min), 03-03 (3min), 04-01 (4min), 04-02 (4min), 04-03 (4min)
+- Trend: Consistent 3-4min per plan -- clean UI layer execution
 
 *Updated after each plan completion*
 
@@ -115,6 +115,11 @@ Recent decisions affecting current work:
 - [04-02]: Duplicate favorite prevention via id check before append
 - [04-02]: CXCallObserver stored as property to prevent deallocation
 - [04-02]: CXCallObserverDelegate: nonisolated func + Task @MainActor for thread-safe state updates
+- [04-03]: ContactPickerWrapper nested in CallsView.swift (single-use UIViewControllerRepresentable)
+- [04-03]: Context menu for favorite removal instead of swipe -- more discoverable for glove users
+- [04-03]: Generic "Incoming Call" text -- iOS CXCall cannot expose caller info for cellular calls
+- [04-03]: Plain Button for accept/reject (not GloveButton) -- custom 100pt circular styling required
+- [04-03]: UnevenRoundedRectangle for ActiveCallBanner bottom-only corners extending into status bar
 
 ### Quick Tasks Completed
 
@@ -136,7 +141,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 05:40 UTC
-Stopped at: Completed 04-02-PLAN.md (Calls Data Foundation)
-Next step: Execute 04-03-PLAN.md (Calls UI) and 04-04-PLAN.md (App Wiring)
+Last session: 2026-02-09 05:47 UTC
+Stopped at: Completed 04-03-PLAN.md (Calls UI)
+Next step: Execute 04-04-PLAN.md (App Wiring)
 Resume file: None
