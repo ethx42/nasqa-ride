@@ -44,6 +44,8 @@
 		A10034 /* ImportedGPXRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10035 /* ImportedGPXRoute.swift */; };
 		A10035 /* GPXDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10036 /* GPXDocument.swift */; };
 		A10036 /* UTType+GPX.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10037 /* UTType+GPX.swift */; };
+		A10037 /* RideRecordingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10038 /* RideRecordingService.swift */; };
+		A10038 /* GPXService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10039 /* GPXService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -85,6 +87,8 @@
 		B10035 /* ImportedGPXRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedGPXRoute.swift; sourceTree = "<group>"; };
 		B10036 /* GPXDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXDocument.swift; sourceTree = "<group>"; };
 		B10037 /* UTType+GPX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTType+GPX.swift; sourceTree = "<group>"; };
+		B10038 /* RideRecordingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecordingService.swift; sourceTree = "<group>"; };
+		B10039 /* GPXService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXService.swift; sourceTree = "<group>"; };
 		C10001 /* NasqaRide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NasqaRide.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -192,7 +196,9 @@
 		E10010 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				B10039 /* GPXService.swift */,
 				B10007 /* LocationService.swift */,
+				B10038 /* RideRecordingService.swift */,
 				B10022 /* RouteService.swift */,
 				B10023 /* SearchService.swift */,
 				B10029 /* TileCacheService.swift */,
@@ -385,6 +391,8 @@
 				A10034 /* ImportedGPXRoute.swift in Sources */,
 				A10035 /* GPXDocument.swift in Sources */,
 				A10036 /* UTType+GPX.swift in Sources */,
+				A10037 /* RideRecordingService.swift in Sources */,
+				A10038 /* GPXService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

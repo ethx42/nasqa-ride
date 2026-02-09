@@ -83,6 +83,32 @@ class LocationService: NSObject, CLLocationManagerDelegate {
         manager.pausesLocationUpdatesAutomatically = true
     }
 
+    // MARK: - Recording Mode
+
+    /// Switches to recording mode for breadcrumb collection.
+    /// Unlike enableBackgroundUpdates(), this sets pausesLocationUpdatesAutomatically = false
+    /// to prevent gaps in breadcrumb trails during long rides.
+    /// Note: If navigation is active AND recording starts, navigation mode takes priority
+    /// (higher accuracy). When navigation stops, if recording is still active, the UI layer
+    /// should call startRecordingMode() to switch back.
+    func startRecordingMode() {
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 10
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        manager.pausesLocationUpdatesAutomatically = false // CRITICAL for recording
+        manager.activityType = .automotiveNavigation
+    }
+
+    /// Reverts to battery-efficient mode when recording ends.
+    func stopRecordingMode() {
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 10
+        manager.allowsBackgroundLocationUpdates = false
+        manager.showsBackgroundLocationIndicator = false
+        manager.pausesLocationUpdatesAutomatically = true
+    }
+
     // MARK: - Background Updates (Phase 3 -- prepared but NOT called in Phase 1)
 
     func enableBackgroundUpdates() {
