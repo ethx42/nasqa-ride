@@ -11,11 +11,10 @@ struct PageIndicatorView: View {
     @AppStorage("pageIndicatorPortraitBottom") private var isPortraitBottom: Bool = true
     @AppStorage("pageIndicatorLandscapeRight") private var isLandscapeRight: Bool = false
 
-    @State private var dragStartPage: Int?
-    @State private var lastHapticPage: Int?
-    @State private var pageSwipeHaptic: UIImpactFeedbackGenerator?
     @State private var pillDragOffset: CGSize = .zero
     @State private var isDraggingPill: Bool = false
+    @State private var isExpanded: Bool = false
+    @State private var autoCollapseTask: Task<Void, Never>?
 
     var body: some View {
         GeometryReader { geometry in
@@ -37,6 +36,59 @@ struct PageIndicatorView: View {
 
     @ViewBuilder
     private func pillContent(isLandscape: Bool) -> some View {
+        Group {
+            if isExpanded {
+                expandedPill(isLandscape: isLandscape)
+                    .transition(.scale.combined(with: .opacity))
+            } else {
+                collapsedCircle(isLandscape: isLandscape)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.bouncy(duration: 0.4), value: isExpanded)
+    }
+
+    // MARK: - Collapsed Circle
+
+    private func collapsedCircle(isLandscape: Bool) -> some View {
+        VStack(spacing: 0) {
+            if shouldShowHandleAbove(isLandscape: isLandscape) {
+                collapseHandle(isLandscape: isLandscape)
+            }
+
+            VStack(spacing: 8) {
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 16, height: 16)
+                    .if(available: iOS26) { view in
+                        view.glassEffect(.regular.interactive())
+                    }
+
+                Text("\(currentPage + 1)/\(totalPages)")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.primary)
+
+                Image(systemName: "chevron.up.circle.fill")
+                    .font(.system(size: 16))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            .padding(16)
+            .background(collapsedBackground)
+            .contentShape(Circle())
+            .onTapGesture {
+                expandPill()
+            }
+
+            if !shouldShowHandleAbove(isLandscape: isLandscape) {
+                collapseHandle(isLandscape: isLandscape)
+            }
+        }
+    }
+
+    // MARK: - Expanded Pill
+
+    @ViewBuilder
+    private func expandedPill(isLandscape: Bool) -> some View {
         Group {
             if isLandscape {
                 // Landscape: Vertical pill with handle on interior side
@@ -68,7 +120,7 @@ struct PageIndicatorView: View {
                 .padding(12)
             }
         }
-        .background(pillBackground)
+        .background(expandedBackground)
     }
 
     // MARK: - Drag Handle (Grabber)
@@ -85,7 +137,29 @@ struct PageIndicatorView: View {
             .gesture(handleDragGesture(isLandscape: isVertical))
     }
 
-    // MARK: - Dots Content (Non-draggable, tap only)
+    // MARK: - Collapse Handle (for collapsed state)
+
+    private func collapseHandle(isLandscape: Bool) -> some View {
+        RoundedRectangle(cornerRadius: 2.5)
+            .fill(.white.opacity(0.5))
+            .frame(
+                width: isLandscape ? 4 : 36,
+                height: isLandscape ? 36 : 4
+            )
+            .padding(isLandscape ? .vertical : .horizontal, 8)
+            .contentShape(Rectangle())
+            .gesture(handleDragGesture(isLandscape: isLandscape))
+    }
+
+    private func shouldShowHandleAbove(isLandscape: Bool) -> Bool {
+        if isLandscape {
+            return isLandscapeRight  // Right: handle on left (above in VStack)
+        } else {
+            return isPortraitBottom  // Bottom: handle on top (above in VStack)
+        }
+    }
+
+    // MARK: - Dots Content (Interactive Glass)
 
     @ViewBuilder
     private func dotsContent(isLandscape: Bool) -> some View {
@@ -136,20 +210,36 @@ struct PageIndicatorView: View {
         }
         .frame(minWidth: NasqaTheme.minimumTouchTarget, minHeight: NasqaTheme.minimumTouchTarget)
         .contentShape(Rectangle())
+        .if(available: iOS26) { view in
+            view.glassEffect(.regular.interactive())
+        }
         .onTapGesture {
             let impact = UIImpactFeedbackGenerator(style: .light)
             impact.impactOccurred()
             onPageSelected?(index)
+            scheduleAutoCollapse()
         }
     }
 
-    // MARK: - Liquid Glass Background
+    // MARK: - Backgrounds
 
-    private var pillBackground: some View {
+    private var collapsedBackground: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Circle()
+                    .glassEffect(.regular)
+            } else {
+                Circle()
+                    .fill(.ultraThinMaterial)
+            }
+        }
+    }
+
+    private var expandedBackground: some View {
         Group {
             if #available(iOS 26.0, *) {
                 Capsule()
-                    .glassEffect(.regular.interactive())
+                    .glassEffect(.regular)
             } else {
                 Capsule()
                     .fill(.ultraThinMaterial)
@@ -162,7 +252,7 @@ struct PageIndicatorView: View {
     private func xPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
         if isLandscape {
             // Landscape: left or right edge
-            let pillWidth: CGFloat = 100
+            let pillWidth: CGFloat = isExpanded ? 100 : 60
             let edgeMargin: CGFloat = 20
 
             if isLandscapeRight {
@@ -182,7 +272,7 @@ struct PageIndicatorView: View {
             return geometry.size.height / 2
         } else {
             // Portrait: top or bottom
-            let pillHeight: CGFloat = 140
+            let pillHeight: CGFloat = isExpanded ? 140 : 80
             let edgeMargin: CGFloat = 20
 
             if isPortraitBottom {
@@ -193,7 +283,43 @@ struct PageIndicatorView: View {
         }
     }
 
-    // MARK: - Handle Drag Gesture (only on handle, not dots)
+    // MARK: - Expand/Collapse Logic
+
+    private func expandPill() {
+        let impact = UIImpactFeedbackGenerator(style: .medium)
+        impact.impactOccurred()
+
+        withAnimation(.bouncy(duration: 0.4)) {
+            isExpanded = true
+        }
+
+        scheduleAutoCollapse()
+    }
+
+    private func collapsePill() {
+        withAnimation(.bouncy(duration: 0.4)) {
+            isExpanded = false
+        }
+
+        autoCollapseTask?.cancel()
+        autoCollapseTask = nil
+    }
+
+    private func scheduleAutoCollapse() {
+        autoCollapseTask?.cancel()
+
+        autoCollapseTask = Task {
+            try? await Task.sleep(for: .seconds(3))
+
+            if !Task.isCancelled {
+                await MainActor.run {
+                    collapsePill()
+                }
+            }
+        }
+    }
+
+    // MARK: - Handle Drag Gesture
 
     private func handleDragGesture(isLandscape: Bool) -> some Gesture {
         DragGesture(minimumDistance: 5)
@@ -203,6 +329,9 @@ struct PageIndicatorView: View {
                     // Medium haptic to signal drag start
                     let haptic = UIImpactFeedbackGenerator(style: .medium)
                     haptic.impactOccurred()
+
+                    // Cancel auto-collapse during drag
+                    autoCollapseTask?.cancel()
                 }
 
                 // Update offset during drag
@@ -246,6 +375,31 @@ struct PageIndicatorView: View {
                 withAnimation(.bouncy(duration: 0.5)) {
                     pillDragOffset = .zero
                 }
+
+                // Resume auto-collapse if expanded
+                if isExpanded {
+                    scheduleAutoCollapse()
+                }
             }
     }
+}
+
+// MARK: - iOS 26 Availability Helper
+
+extension View {
+    @ViewBuilder
+    func `if`<Content: View>(available condition: Bool, transform: (Self) -> Content) -> some View {
+        if condition {
+            transform(self)
+        } else {
+            self
+        }
+    }
+}
+
+private var iOS26: Bool {
+    if #available(iOS 26.0, *) {
+        return true
+    }
+    return false
 }
