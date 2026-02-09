@@ -1,15 +1,16 @@
 import SwiftUI
 
-// #region agent log
+/// #region agent log
 private func _dbg(_ msg: String, h: String, _ data: [String: Any] = [:]) {
     let p: [String: Any] = ["timestamp": Int(Date().timeIntervalSince1970 * 1000), "message": msg, "hypothesisId": h, "data": data]
     guard let d = try? JSONSerialization.data(withJSONObject: p), let s = String(data: d, encoding: .utf8) else { return }
     print("[NASQA_DEBUG] \(s)")
 }
+
 // #endregion
 
 struct MainTabView: View {
-    @State private var selectedScreen: Int = 0  // Start on Map
+    @State private var selectedScreen: Int = 0 // Start on Map
     @Environment(LocationService.self) private var locationService
 
     private let screenLabels = ["Map", "Music", "Calls", "Stats", "Settings"]
@@ -48,7 +49,7 @@ struct MainTabView: View {
                                 // #region agent log
                                 _dbg("left-edge-ENDED", h: "H2", ["tx": Double(value.translation.width), "screen": selectedScreen])
                                 // #endregion
-                                if value.translation.width > 50 && selectedScreen > 0 {
+                                if value.translation.width > 50, selectedScreen > 0 {
                                     withAnimation {
                                         selectedScreen -= 1
                                     }
@@ -73,7 +74,7 @@ struct MainTabView: View {
                                 // #region agent log
                                 _dbg("right-edge-ENDED", h: "H2", ["tx": Double(value.translation.width), "screen": selectedScreen])
                                 // #endregion
-                                if value.translation.width < -50 && selectedScreen < 4 {
+                                if value.translation.width < -50, selectedScreen < 4 {
                                     withAnimation {
                                         selectedScreen += 1
                                     }
@@ -100,7 +101,7 @@ struct MainTabView: View {
                     }
                 }
             )
-            .zIndex(10)  // Above all other gesture layers
+            .zIndex(10) // Above all other gesture layers
         }
         .onChange(of: selectedScreen) { oldValue, newValue in
             // #region agent log

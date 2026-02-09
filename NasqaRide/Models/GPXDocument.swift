@@ -4,7 +4,9 @@ import UniformTypeIdentifiers
 /// FileDocument conformance for GPX export via .fileExporter.
 /// Wraps a GPX XML string for system file export dialogs.
 struct GPXDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.gpx] }
+    static var readableContentTypes: [UTType] {
+        [.gpx]
+    }
 
     var gpxString: String
 
