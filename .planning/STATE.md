@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 2 - Core Navigation complete, ready for verification
+**Current focus:** Phase 3 - Ride Recording (data/service layer complete, UI plans next)
 
 ## Current Position
 
-Phase: 2 of 5 (Core Navigation)
-Plan: 7 of 7 in current phase
-Status: Phase complete (ready for verification)
-Last activity: 2026-02-09 -- Completed quick-001 (SF Symbol icons in page indicator)
+Phase: 3 of 5 (Ride Recording)
+Plan: 1 of 4 in current phase
+Status: In progress
+Last activity: 2026-02-09 -- Completed 03-01-PLAN.md (data models and services)
 
-Progress: [██████████████░░░░] 10/18 (56%) + 1 quick task
+Progress: [███████████████░░░] 11/18 (61%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
+- Total plans completed: 11
 - Average duration: 5min
-- Total execution time: 1.35 hours
+- Total execution time: 1.42 hours
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [██████████████░░░░] 10/18 (56%) +
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
+| 3. Ride Recording | 1/4 | 4min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 02-03 (2min), 02-04 (3min), 02-05 (5min), 02-06 (4min), 02-07 (45min iterative)
-- Trend: 02-07 was iterative design with user feedback loop (6 iterations)
+- Last 5 plans: 02-05 (5min), 02-06 (4min), 02-07 (45min iterative), quick-001, 03-01 (4min)
+- Trend: 03-01 was fast service-layer plan (no UI, no iteration needed)
 
 *Updated after each plan completion*
 
@@ -90,6 +91,14 @@ Recent decisions affecting current work:
 - [02-07-refactor]: PageIndicatorView zIndex:10 above edge zones (zIndex:1) to prevent gesture blocking
 - [02-07-refactor]: Layout constants extracted to nested enums for maintainability
 - [02-07-refactor]: Landscape pill shows icons only (no text labels) for compact design
+- [03-01]: BreadcrumbPoint horizontalAccuracy filter at 50m threshold for GPS jitter protection
+- [03-01]: RecordedRide totalDistance filters points with accuracy > 50m before calculation
+- [03-01]: ImportedGPXRoute reuses CodableCoordinate from CachedRoute for cross-model consistency
+- [03-01]: GPXXMLParser is plain NSObject+XMLParserDelegate, not @Observable (parsing helper only)
+- [03-01]: GPX parsing on Task.detached to avoid blocking main actor
+- [03-01]: ActiveRecording flushed to current_recording.json every 60s with atomic write for crash recovery
+- [03-01]: Recording mode pausesLocationUpdatesAutomatically=false prevents gaps in breadcrumb trails
+- [03-01]: Navigation mode takes priority over recording mode; UI layer orchestrates mode switching
 
 ### Quick Tasks Completed
 
@@ -111,7 +120,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 02:30 UTC
-Stopped at: Completed MVVM refactoring of PageIndicatorView (clean architecture, gesture conflicts fixed)
-Next step: Test new architecture in Simulator, then run Phase 2 verification
+Last session: 2026-02-09 03:46 UTC
+Stopped at: Completed 03-01-PLAN.md (ride recording data models and services)
+Next step: Execute 03-02 (recording UI), 03-03 (GPX import/export UI), 03-04 (ride history)
 Resume file: None
