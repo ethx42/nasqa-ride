@@ -8,6 +8,8 @@
 	<string>Nasqa Ride uses your location in the background to record rides and provide navigation.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>NasqaRide needs access to your contacts to add quick-dial favorites for hands-free calling while riding.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>NasqaRide needs access to control music playback and display now-playing information for hands-free operation while riding.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
