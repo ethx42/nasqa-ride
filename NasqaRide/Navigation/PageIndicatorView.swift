@@ -131,28 +131,6 @@ struct PageIndicatorView: View {
             .gesture(handleDragGesture(isLandscape: isVertical))
     }
 
-    // MARK: - Collapse Handle (for collapsed state)
-
-    private func collapseHandle(isLandscape: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 2.5)
-            .fill(.white.opacity(0.5))
-            .frame(
-                width: isLandscape ? 4 : 36,
-                height: isLandscape ? 36 : 4
-            )
-            .padding(isLandscape ? .vertical : .horizontal, 8)
-            .contentShape(Rectangle())
-            .gesture(handleDragGesture(isLandscape: isLandscape))
-    }
-
-    private func shouldShowHandleAbove(isLandscape: Bool) -> Bool {
-        if isLandscape {
-            return isLandscapeRight  // Right: handle on left (above in VStack)
-        } else {
-            return isPortraitBottom  // Bottom: handle on top (above in VStack)
-        }
-    }
-
     // MARK: - Dots Content (Interactive Glass)
 
     @ViewBuilder
