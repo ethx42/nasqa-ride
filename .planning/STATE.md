@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 3 - Ride Recording (Stats UI complete, recording UI and ride history next)
+**Current focus:** Phase 3 - Ride Recording (Recording controls wired, ride history enhancements next)
 
 ## Current Position
 
 Phase: 3 of 5 (Ride Recording)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-09 -- Completed 03-02-PLAN.md (Stats screen UI)
+Last activity: 2026-02-09 -- Completed 03-03-PLAN.md (App wiring and recording controls)
 
-Progress: [████████████████░░] 12/18 (67%) + 1 quick task
+Progress: [█████████████████░] 13/18 (72%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
+- Total plans completed: 13
 - Average duration: 5min
-- Total execution time: 1.49 hours
+- Total execution time: 1.54 hours
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [████████████████░░] 12/18 (67%) +
 |-------|-------|-------|----------|
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
-| 3. Ride Recording | 2/4 | 8min | 4min |
+| 3. Ride Recording | 3/4 | 11min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 02-06 (4min), 02-07 (45min iterative), quick-001, 03-01 (4min), 03-02 (4min)
-- Trend: Phase 3 plans executing fast (4min each) -- clean service/UI separation
+- Last 5 plans: 02-07 (45min iterative), quick-001, 03-01 (4min), 03-02 (4min), 03-03 (3min)
+- Trend: Phase 3 plans executing fast (3-4min each) -- clean service/UI separation
 
 *Updated after each plan completion*
 
@@ -103,6 +103,11 @@ Recent decisions affecting current work:
 - [03-02]: Orange polyline for recorded rides, purple for imported GPX routes (distinct from blue navigation)
 - [03-02]: GPXService.importGPXFile handles security-scoped access internally; ViewModel delegates without duplication
 - [03-02]: RideRecordingService and GPXService added to environment in NasqaRideApp.swift
+- [03-03]: Consolidated environment injection using Group wrapper (DRY, single set of .environment() calls)
+- [03-03]: Breadcrumb collection placed before navigation guard so recording works independently of navigation
+- [03-03]: toggleRecording() only calls stopRecordingMode when idle/previewing (navigation mode stays if navigating)
+- [03-03]: Navigation arrival and cancel handlers switch to recording mode if recording still active
+- [03-03]: Recording button in bottom-left VStack above map style picker for thumb reachability
 
 ### Quick Tasks Completed
 
@@ -124,7 +129,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 03:52 UTC
-Stopped at: Completed 03-02-PLAN.md (Stats screen UI with ride list and detail views)
-Next step: Execute 03-03 (recording controls UI), 03-04 (ride history enhancements)
+Last session: 2026-02-09 03:57 UTC
+Stopped at: Completed 03-03-PLAN.md (App wiring and recording controls)
+Next step: Execute 03-04 (ride history enhancements)
 Resume file: None
