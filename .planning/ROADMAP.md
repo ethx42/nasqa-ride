@@ -110,9 +110,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 04.1-01-PLAN.md -- SPM dependency setup, Info.plist configuration, SpotifyService with OAuth auth, connection lifecycle, transport controls, and player state
-- [ ] 04.1-02-PLAN.md -- MediaPlaybackService facade refactor with AudioSource routing, NasqaRideApp Spotify wiring, MusicView Spotify status UI
-- [ ] 04.1-03-PLAN.md -- Physical device verification checkpoint (Spotify SDK requires real device)
+- [x] 04.1-01-PLAN.md -- SPM dependency setup, Info.plist configuration, SpotifyService with OAuth auth, connection lifecycle, transport controls, and player state
+- [x] 04.1-02-PLAN.md -- MediaPlaybackService facade refactor with AudioSource routing, NasqaRideApp Spotify wiring, MusicView Spotify status UI
+- [x] 04.1-03-PLAN.md -- Physical device verification checkpoint (Spotify SDK requires real device)
 
 **Details:**
 This phase addresses the iOS limitation discovered during Phase 4 UAT where MPMusicPlayerController transport controls only work with Apple Music. Spotify requires its native SDK for programmatic control from third-party apps.
@@ -155,5 +155,5 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | 2. Core Navigation | 7/7 | Complete | 2026-02-09 |
 | 3. Ride Recording | 3/3 | Complete | 2026-02-09 |
 | 4. Media & Call Integration | 7/7 | Complete | 2026-02-09 |
-| 4.1. Spotify SDK Integration | 0/3 | Not started | - |
+| 4.1. Spotify SDK Integration | 3/3 | Complete | 2026-02-09 |
 | 5. Polish & Hardening | 0/TBD | Not started | - |
