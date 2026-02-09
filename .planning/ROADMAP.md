@@ -13,9 +13,10 @@ Nasqa Ride delivers a ruggedized motorcycle cockpit app in five phases, starting
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Location** - App skeleton with glove-first UI, location services, and live map display
-- [ ] **Phase 2: Core Navigation** - Route calculation, turn-by-turn voice directions, and offline map capability
-- [ ] **Phase 3: Ride Recording** - GPS breadcrumb recording, ride stats, GPX export and import
-- [ ] **Phase 4: Media & Call Integration** - Glove-friendly music controls and call management with Bluetooth audio
+- [x] **Phase 2: Core Navigation** - Route calculation, turn-by-turn voice directions, and offline map capability
+- [x] **Phase 3: Ride Recording** - GPS breadcrumb recording, ride stats, GPX export and import
+- [x] **Phase 4: Media & Call Integration** - Glove-friendly music controls and call management with Bluetooth audio
+- [ ] **Phase 4.1: Spotify SDK Integration** - Universal music controls via Spotify SDK (INSERTED - urgent fix for Phase 4 limitation)
 - [ ] **Phase 5: Polish & Hardening** - Screen lock mode, settings screen, sunlight readability, and battery optimization
 
 ## Phase Details
@@ -96,6 +97,35 @@ Plans:
 - [x] 04-06-PLAN.md -- Gap closure: Universal music control (MPNowPlayingInfoCenter) replacing Apple Music-only MPMusicPlayerController
 - [x] 04-07-PLAN.md -- Gap closure: Fix call record lifecycle (deferred creation, timer reset, telprompt: URL)
 
+### Phase 4.1: Spotify SDK Integration (INSERTED)
+**Goal**: User can control Spotify playback (play/pause/skip/seek) through glove-friendly controls using native Spotify SDK
+**Depends on**: Phase 4
+**Requirements**: MUS-01, MUS-02, MUS-03 (transport controls enhancement)
+**Success Criteria** (what must be TRUE):
+  1. User can authenticate with Spotify account through OAuth flow
+  2. Transport controls (play/pause/skip forward/back) work with Spotify when it's the active audio source
+  3. App seamlessly switches between Apple Music controls (MPMusicPlayerController) and Spotify controls (SpotifySDK) based on which app is playing
+  4. Spotify playback state (playing/paused) reflects accurately in UI
+  5. Seek functionality works for Spotify tracks (bonus: not required for MVP)
+**Plans**: TBD
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 4.1 to break down)
+
+**Details:**
+This phase addresses the iOS limitation discovered during Phase 4 UAT where MPMusicPlayerController transport controls only work with Apple Music. Spotify requires its native SDK for programmatic control from third-party apps.
+
+**Context from Phase 4 UAT:**
+- Issue #1: Music controls don't work with Spotify
+- Current state: Metadata display works universally (MPNowPlayingInfoCenter), but transport controls are Apple Music only
+- User confirmed this as priority 2 (high priority insertion)
+
+**Implementation approach:**
+- Integrate Spotify iOS SDK
+- OAuth authentication flow
+- Dual-mode music service: detect active player and route commands appropriately
+- Fallback gracefully when Spotify not installed or not authenticated
+
 ### Phase 5: Polish & Hardening
 **Goal**: User can lock the screen against accidental touches, configure all app preferences, and ride confidently in bright sunlight and at night
 **Depends on**: Phase 1, Phase 2, Phase 4
@@ -123,4 +153,5 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | 2. Core Navigation | 7/7 | Complete | 2026-02-09 |
 | 3. Ride Recording | 3/3 | Complete | 2026-02-09 |
 | 4. Media & Call Integration | 7/7 | Complete | 2026-02-09 |
+| 4.1. Spotify SDK Integration | 0/TBD | Not started | - |
 | 5. Polish & Hardening | 0/TBD | Not started | - |

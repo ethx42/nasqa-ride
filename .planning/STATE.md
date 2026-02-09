@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 4 complete (including gap closure + bug fixes) -- Ready for Phase 5 (Polish & Refinement)
+**Current focus:** Phase 4.1 planning (Spotify SDK Integration - urgent insertion after Phase 4 UAT)
 
 ## Current Position
 
-Phase: 4 of 5 (Media & Call Integration)
-Plan: 07 of 7 completed in Phase 4 (04-07 = gap closure / bug fix)
-Status: Phase complete
-Last activity: 2026-02-09 -- Completed 04-07-PLAN.md (Call Management Bug Fixes)
+Phase: 4.1 of 5 (Spotify SDK Integration - INSERTED)
+Plan: 0 of TBD (not planned yet)
+Status: Not started
+Last activity: 2026-02-09 -- Phase 4.1 inserted after discovering iOS API limitation during Phase 4 UAT
 
 Progress: [████████████████████████] 20/20 (100%) + 1 quick task
 
@@ -39,6 +39,14 @@ Progress: [███████████████████████
 *Updated after each plan completion*
 
 ## Accumulated Context
+
+### Roadmap Evolution
+
+- **Phase 4.1 inserted after Phase 4** (2026-02-09): Spotify SDK Integration (URGENT)
+  - Reason: iOS API limitation discovered during Phase 4 UAT - MPMusicPlayerController transport controls only work with Apple Music
+  - Impact: Enables universal music control as originally intended in Phase 4 success criteria
+  - User priority: High (confirmed priority 2 - plan immediately)
+  - Blocks: Phase 5 can proceed independently, but music feature incomplete without this
 
 ### Decisions
 
