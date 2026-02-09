@@ -85,14 +85,16 @@ Plans:
   3. Incoming calls display a giant Accept/Reject popup that overlays any screen without hiding the map, and call audio routes to Bluetooth devices
   4. User can view favorite contacts and recent calls on the Calls Management screen and initiate calls via Siri voice command or by tapping a contact
   5. Active call status displays without blocking map visibility
-**Plans**: 5 plans
+**Plans**: 7 plans
 
 Plans:
-- [ ] 04-01-PLAN.md -- Music vertical slice: MediaPlaybackService, VolumeSliderView, MusicViewModel, MusicView with glove-friendly transport controls
-- [ ] 04-02-PLAN.md -- Calls data foundation: FavoriteContact/RecentCall models, CallObserverService, ContactsService with favorites persistence
-- [ ] 04-03-PLAN.md -- Calls UI: CallsView with favorites grid and recents, IncomingCallOverlay with giant accept/reject, ActiveCallBanner
-- [ ] 04-04-PLAN.md -- App wiring: service environment injection, MainTabView screen swap and call overlays
-- [ ] 04-05-PLAN.md -- Gap closure: Add NSContactsUsageDescription to Info.plist for Contacts permission
+- [x] 04-01-PLAN.md -- Music vertical slice: MediaPlaybackService, VolumeSliderView, MusicViewModel, MusicView with glove-friendly transport controls
+- [x] 04-02-PLAN.md -- Calls data foundation: FavoriteContact/RecentCall models, CallObserverService, ContactsService with favorites persistence
+- [x] 04-03-PLAN.md -- Calls UI: CallsView with favorites grid and recents, IncomingCallOverlay with giant accept/reject, ActiveCallBanner
+- [x] 04-04-PLAN.md -- App wiring: service environment injection, MainTabView screen swap and call overlays
+- [x] 04-05-PLAN.md -- Gap closure: Add NSContactsUsageDescription to Info.plist for Contacts permission
+- [ ] 04-06-PLAN.md -- Gap closure: Universal music control (MPNowPlayingInfoCenter) replacing Apple Music-only MPMusicPlayerController
+- [ ] 04-07-PLAN.md -- Gap closure: Fix call record lifecycle (deferred creation, timer reset, telprompt: URL)
 
 ### Phase 5: Polish & Hardening
 **Goal**: User can lock the screen against accidental touches, configure all app preferences, and ride confidently in bright sunlight and at night
@@ -120,5 +122,5 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | 1. Foundation & Location | 3/3 | Complete | 2026-02-08 |
 | 2. Core Navigation | 7/7 | Complete | 2026-02-09 |
 | 3. Ride Recording | 3/3 | Complete | 2026-02-09 |
-| 4. Media & Call Integration | 5/5 | Complete | 2026-02-09 |
+| 4. Media & Call Integration | 5/7 | Gap closure | 2026-02-09 |
 | 5. Polish & Hardening | 0/TBD | Not started | - |
