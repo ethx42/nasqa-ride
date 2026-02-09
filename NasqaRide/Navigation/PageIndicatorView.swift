@@ -35,26 +35,27 @@ struct PageIndicatorView: View {
     // MARK: - Layout Constants
 
     private enum Layout {
-        static let collapsedSize: CGFloat = 60
-        static let edgeMargin: CGFloat = 20
-        static let expandedPadding: CGFloat = 4  // Reduced for tighter fit
+        // Glove-friendly sizes for riding (80-88pt touch targets)
+        static let collapsedSize: CGFloat = 88
+        static let edgeMargin: CGFloat = 24
+        static let expandedPadding: CGFloat = 8
 
         enum IconSize {
-            static let collapsed: CGFloat = 28
-            static let expanded: CGFloat = 16
-            static let label: CGFloat = 11
+            static let collapsed: CGFloat = 44
+            static let expanded: CGFloat = 28
+            static let label: CGFloat = 14
         }
 
         enum Spacing {
-            static let dots: CGFloat = 4
-            static let iconLabel: CGFloat = 2
+            static let dots: CGFloat = 12  // More separation to prevent accidental taps
+            static let iconLabel: CGFloat = 4
         }
 
         enum Handle {
-            static let width: CGFloat = 4
-            static let length: CGFloat = 36
-            static let cornerRadius: CGFloat = 2.5
-            static let padding: CGFloat = 8
+            static let width: CGFloat = 5
+            static let length: CGFloat = 48
+            static let cornerRadius: CGFloat = 3
+            static let padding: CGFloat = 10
         }
 
         enum Animation {
@@ -72,8 +73,11 @@ struct PageIndicatorView: View {
                 geometry.size.width > geometry.size.height ? .landscape : .portrait
 
             let edge = viewModel.currentEdge(for: orientation)
+            
+            // Calculate responsive sizes based on available space
+            let availableSpace = responsiveSpace(geometry: geometry, orientation: orientation)
 
-            pillContent(orientation: orientation)
+            pillContent(orientation: orientation, availableSpace: availableSpace)
                 .onAppear {
                     // #region agent log
                     _dbg("geometry-info", h: "H4", [
@@ -81,7 +85,8 @@ struct PageIndicatorView: View {
                         "orientation": orientation == .landscape ? "landscape" : "portrait",
                         "ios": UIDevice.current.systemVersion, "model": UIDevice.current.model,
                         "edge": edge.rawValue,
-                        "state": viewModel.state == .collapsed ? "collapsed" : "expanded"
+                        "state": viewModel.state == .collapsed ? "collapsed" : "expanded",
+                        "availableSpace": Double(availableSpace)
                     ])
                     // #endregion
                 }
@@ -102,14 +107,14 @@ struct PageIndicatorView: View {
     // MARK: - Pill Content
 
     @ViewBuilder
-    private func pillContent(orientation: PageIndicatorViewModel.Orientation) -> some View {
+    private func pillContent(orientation: PageIndicatorViewModel.Orientation, availableSpace: CGFloat) -> some View {
         Group {
             switch viewModel.state {
             case .collapsed:
                 collapsedPill(orientation: orientation)
                     .transition(.scale.combined(with: .opacity))
             case .expanded:
-                expandedPill(orientation: orientation)
+                expandedPill(orientation: orientation, availableSpace: availableSpace)
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -123,7 +128,7 @@ struct PageIndicatorView: View {
     private func collapsedPill(orientation: PageIndicatorViewModel.Orientation) -> some View {
         // Current page icon (centered, no additional indicators)
         Image(systemName: icons[currentPage])
-            .font(.system(size: Layout.IconSize.collapsed, weight: .semibold))
+            .font(.system(size: Layout.IconSize.collapsed, weight: .heavy))
             .foregroundStyle(Color.accentColor)
             .frame(width: Layout.collapsedSize, height: Layout.collapsedSize)
         .background(glassBackground(shape: .circle))
@@ -143,27 +148,19 @@ struct PageIndicatorView: View {
 
     // MARK: - Expanded Pill
 
-    /// Restored original working structure with tight fit
+    /// Responsive pill that adapts to screen size while maintaining glove-friendly targets
     @ViewBuilder
-    private func expandedPill(orientation: PageIndicatorViewModel.Orientation) -> some View {
+    private func expandedPill(orientation: PageIndicatorViewModel.Orientation, availableSpace: CGFloat) -> some View {
         let edge = viewModel.currentEdge(for: orientation)
         let isVertical = edge.isHorizontal // Vertical pill when on horizontal edges
 
         Group {
             if isVertical {
-                // Landscape: Solo dots (sin handle)
-                dotsStack(isVertical: true)
+                // Landscape: Dots only (no handle)
+                dotsStack(isVertical: true, availableSpace: availableSpace)
             } else {
-                // Portrait: Handle + dots
-                VStack(spacing: 0) {
-                    if edge == .bottom {
-                        dragHandle(isVertical: false)
-                        dotsStack(isVertical: false)
-                    } else {
-                        dotsStack(isVertical: false)
-                        dragHandle(isVertical: false)
-                    }
-                }
+                // Portrait: Dots only (no handle)
+                dotsStack(isVertical: false, availableSpace: availableSpace)
             }
         }
         .padding(Layout.expandedPadding)
@@ -203,112 +200,92 @@ struct PageIndicatorView: View {
     // MARK: - Dots Stack
 
     @ViewBuilder
-    private func dotsStack(isVertical: Bool) -> some View {
-        let content = Group {
+    private func dotsStack(isVertical: Bool, availableSpace: CGFloat) -> some View {
+        // Calculate responsive item size that fits within available space
+        let itemSize = responsiveItemSize(availableSpace: availableSpace)
+        
+        Group {
             if isVertical {
                 VStack(spacing: Layout.Spacing.dots) {
                     ForEach(0..<totalPages, id: \.self) { index in
-                        dotItem(index: index, showLabel: false)
+                        dotItem(index: index, showLabel: false, itemSize: itemSize)
                     }
                 }
             } else {
                 HStack(spacing: Layout.Spacing.dots) {
                     ForEach(0..<totalPages, id: \.self) { index in
-                        dotItem(index: index, showLabel: true)
+                        // Portrait: icons only, no labels
+                        dotItem(index: index, showLabel: false, itemSize: itemSize)
                     }
                 }
             }
         }
         .coordinateSpace(name: "dotsContainer")
-        .highPriorityGesture(slidingGlassGesture(isVertical: isVertical))
-
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: Layout.Spacing.dots) {
-                content
-            }
-        } else {
-            content
-        }
+        .highPriorityGesture(slidingGlassGesture(isVertical: isVertical, itemSize: itemSize))
     }
 
     // MARK: - Dot Item
 
     @ViewBuilder
-    private func dotItem(index: Int, showLabel: Bool) -> some View {
-        let isHighlighted = index == activeHighlightIndex
+    private func dotItem(index: Int, showLabel: Bool, itemSize: CGFloat) -> some View {
         let isBeingDragged = hoveredIndex != nil
+        let shouldShowLens = isBeingDragged && index == activeHighlightIndex
 
-        ZStack {
-            // Glass lens layer (behind icons) - aparece/desaparece con transición suave
-            if isHighlighted {
-                slidingGlassLens()
-                    .zIndex(0)
-                    .transition(.scale.combined(with: .opacity))
-            }
-
-            // Content layer (icons/labels on top)
-            Group {
-                if showLabel {
-                    VStack(spacing: Layout.Spacing.iconLabel) {
+        // Base icon (gets distorted by lens when active)
+        iconView(for: index)
+        .frame(width: itemSize, height: itemSize)
+        .contentShape(Rectangle())
+            .overlay {
+                // Glass lens overlay - does NOT affect pill size
+                if shouldShowLens {
+                    ZStack {
+                        // Layer 1: Glass lens (distorts what's below)
+                        slidingGlassLens(itemSize: itemSize)
+                            .zIndex(1)
+                        
+                        // Layer 2: Sharp icon on top of lens (always crisp)
                         iconView(for: index)
-                        labelView(for: index)
+                            .zIndex(2)
                     }
-                } else {
-                    iconView(for: index)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    .allowsHitTesting(false)
                 }
             }
-            .zIndex(1)
-        }
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
-        .scaleEffect(isHighlighted && isBeingDragged ? 1.1 : 1.0)
-        .animation(
-            .spring(response: 0.25, dampingFraction: 0.7),
-            value: isHighlighted && isBeingDragged
-        )
     }
 
     // MARK: - Sliding Glass Lens
 
     /// Crystalline glass film that slides between icons during drag interaction.
-    /// On iOS 26+: uses Liquid Glass API for authentic glass material.
-    /// On older iOS: uses matched geometry with translucent fill as fallback.
+    /// CLEAN SOLUTION: Pure Circle with .clear glassEffect for sharp edge distortion.
+    /// The .clear mode provides minimal blur with maximum lensing/refraction at edges.
+    /// Size is responsive: 1.25x the item size for proper coverage
     @ViewBuilder
-    private func slidingGlassLens() -> some View {
+    private func slidingGlassLens(itemSize: CGFloat) -> some View {
+        let lensSize = itemSize * 1.25
+        
         if #available(iOS 26.0, *) {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.clear)
-                .frame(width: 48, height: 48)
-                .glassEffect(.regular.interactive())
+            // Pure glass lens: .clear mode creates sharp edge distortion with minimal blur
+            Circle()
+                .frame(width: lensSize, height: lensSize)
+                .glassEffect(.clear.interactive())
                 .matchedGeometryEffect(id: "slidingGlassLens", in: glassNamespace)
         } else {
-            // Fallback cristalino más brillante para iOS < 26
-            ZStack {
-                // Base muy sutil con blur
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.thinMaterial)
-                    .frame(width: 48, height: 48)
-                    .opacity(0.6)
-                
-                // Highlight brillante superior (refracción)
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(
-                        LinearGradient(
-                            colors: [.white.opacity(0.5), .white.opacity(0.1), .clear],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 48, height: 48)
-                
-                // Borde luminoso muy sutil
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(.white.opacity(0.7), lineWidth: 0.5)
-                    .frame(width: 48, height: 48)
-            }
-            .shadow(color: .white.opacity(0.2), radius: 6, x: 0, y: 0)
-            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
-            .matchedGeometryEffect(id: "slidingGlassLens", in: glassNamespace)
+            // Fallback: bright border stroke with higher contrast
+            Circle()
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            .white,
+                            .white.opacity(0.85),
+                            .white.opacity(0.6)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 3
+                )
+                .frame(width: lensSize, height: lensSize)
+                .matchedGeometryEffect(id: "slidingGlassLens", in: glassNamespace)
         }
     }
 
@@ -318,11 +295,11 @@ struct PageIndicatorView: View {
     /// - Touch and hold: glass lens appears on the touched icon
     /// - Drag across icons: lens slides to follow finger with haptic ticks
     /// - Release: activates the icon under the lens
-    private func slidingGlassGesture(isVertical: Bool) -> some Gesture {
+    private func slidingGlassGesture(isVertical: Bool, itemSize: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .named("dotsContainer"))
             .onChanged { value in
                 let newIndex = computeHoveredIndex(
-                    at: value.location, isVertical: isVertical
+                    at: value.location, isVertical: isVertical, itemSize: itemSize
                 )
 
                 if hoveredIndex != newIndex {
@@ -346,8 +323,7 @@ struct PageIndicatorView: View {
     }
 
     /// Computes which icon index the finger is hovering over based on touch position
-    private func computeHoveredIndex(at location: CGPoint, isVertical: Bool) -> Int {
-        let itemSize: CGFloat = 44
+    private func computeHoveredIndex(at location: CGPoint, isVertical: Bool, itemSize: CGFloat) -> Int {
         let spacing: CGFloat = Layout.Spacing.dots
         let slotSize = itemSize + spacing
         let pos = isVertical ? location.y : location.x
@@ -364,8 +340,8 @@ struct PageIndicatorView: View {
         let isActive = index == activeHighlightIndex
         Image(systemName: icons[index])
             .font(.system(size: Layout.IconSize.expanded,
-                         weight: isActive ? .bold : .regular))
-            .foregroundStyle(isActive ? Color.accentColor : Color.white.opacity(0.5))
+                         weight: isActive ? .heavy : .semibold))
+            .foregroundStyle(isActive ? Color.accentColor : Color.white.opacity(0.95))
             .animation(.easeInOut(duration: 0.2), value: isActive)
     }
 
@@ -374,8 +350,8 @@ struct PageIndicatorView: View {
         let isActive = index == activeHighlightIndex
         Text(labels[index])
             .font(.system(size: Layout.IconSize.label,
-                         weight: isActive ? .bold : .semibold))
-            .foregroundStyle(isActive ? .primary : .secondary)
+                         weight: isActive ? .heavy : .bold))
+            .foregroundStyle(isActive ? .primary : Color.white.opacity(0.9))
             .lineLimit(1)
             .animation(.easeInOut(duration: 0.2), value: isActive)
     }
@@ -414,6 +390,46 @@ struct PageIndicatorView: View {
 
     private enum GlassShape {
         case circle, capsule
+    }
+
+    // MARK: - Responsive Sizing
+
+    /// Calculates available space for the pill based on screen size and orientation
+    private func responsiveSpace(geometry: GeometryProxy, orientation: PageIndicatorViewModel.Orientation) -> CGFloat {
+        let edge = viewModel.currentEdge(for: orientation)
+        
+        // Subtract padding and margins from total available space
+        let totalPadding = (Layout.edgeMargin * 2) + (Layout.expandedPadding * 2)
+        
+        switch edge {
+        case .top, .bottom:
+            // Portrait: use screen width
+            return geometry.size.width - totalPadding
+        case .leading, .trailing:
+            // Landscape: use screen height
+            return geometry.size.height - totalPadding
+        }
+    }
+    
+    /// Calculates optimal item size that fits within available space while maintaining glove-friendly minimums
+    private func responsiveItemSize(availableSpace: CGFloat) -> CGFloat {
+        // Total spacing between items
+        let totalSpacing = Layout.Spacing.dots * CGFloat(totalPages - 1)
+        
+        // Space available for all items
+        let spaceForItems = availableSpace - totalSpacing
+        
+        // Divide equally among items
+        let calculatedSize = spaceForItems / CGFloat(totalPages)
+        
+        // Minimum size for glove-friendly interaction (60pt)
+        let minimumSize: CGFloat = 60
+        
+        // Maximum size to prevent oversized buttons
+        let maximumSize: CGFloat = NasqaTheme.recommendedTouchTarget
+        
+        // Clamp between min and max
+        return max(minimumSize, min(calculatedSize, maximumSize))
     }
 
     // MARK: - Positioning
