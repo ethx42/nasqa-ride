@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 4 complete (including gap closure) -- Ready for Phase 5 (Polish & Refinement)
+**Current focus:** Phase 4 complete (including gap closure + bug fixes) -- Ready for Phase 5 (Polish & Refinement)
 
 ## Current Position
 
 Phase: 4 of 5 (Media & Call Integration)
-Plan: 06 of 6 completed in Phase 4 (04-06 = gap closure)
+Plan: 07 of 7 completed in Phase 4 (04-07 = gap closure / bug fix)
 Status: Phase complete
-Last activity: 2026-02-09 -- Completed 04-06-PLAN.md (Universal Media Control Gap Closure)
+Last activity: 2026-02-09 -- Completed 04-07-PLAN.md (Call Management Bug Fixes)
 
-Progress: [████████████████████████] 19/19 (100%) + 1 quick task
+Progress: [████████████████████████] 20/20 (100%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 19
+- Total plans completed: 20
 - Average duration: 5min
-- Total execution time: 1.78 hours
+- Total execution time: 1.83 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [███████████████████████
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
-| 4. Media & Call Integration | 6/6 | 18min | 3min |
+| 4. Media & Call Integration | 7/7 | 21min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 04-02 (4min), 04-03 (4min), 04-04 (3min), 04-05 (<1min), 04-06 (2min)
-- Trend: Consistent 2-4min per plan; gap closure plans execute quickly
+- Last 5 plans: 04-03 (4min), 04-04 (3min), 04-05 (<1min), 04-06 (2min), 04-07 (3min)
+- Trend: Consistent 2-4min per plan; gap closure and bug fix plans execute quickly
 
 *Updated after each plan completion*
 
@@ -127,6 +127,10 @@ Recent decisions affecting current work:
 - [04-06]: MPNowPlayingInfoCenter polled every 2s for cross-app metadata (no notification API available)
 - [04-06]: systemMusicPlayer transport controls kept for play/pause/skip (cross-app dispatch built-in)
 - [04-06]: @ObservationIgnored nonisolated(unsafe) for pollTimer to satisfy deinit isolation and @Observable macro
+- [04-07]: onOutgoingCallConnected closure wired in NasqaRideApp.task block for deferred RecentCall creation
+- [04-07]: telprompt: URL scheme replaces tel: for smoother dialing and automatic return to app
+- [04-07]: hasSelected guard in ContactPickerWrapper prevents iOS duplicate-callback bug
+- [04-07]: hasEnded unconditionally resets ALL call state including activeCallUUID and pending data
 
 ### Quick Tasks Completed
 
@@ -148,7 +152,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 06:35 UTC
-Stopped at: Completed 04-06-PLAN.md (Universal Media Control Gap Closure) -- Phase 4 fully complete
+Last session: 2026-02-09 06:39 UTC
+Stopped at: Completed 04-07-PLAN.md (Call Management Bug Fixes) -- Phase 4 fully complete
 Next step: Phase 5 planning (Polish & Refinement)
 Resume file: None
