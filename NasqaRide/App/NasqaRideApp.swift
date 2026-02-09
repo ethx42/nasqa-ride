@@ -14,6 +14,7 @@ struct NasqaRideApp: App {
     @State private var contactsService = ContactsService()
     @State private var spotifyService = SpotifyService()
     @State private var screenLockService = ScreenLockService()
+    @State private var themeManager = ThemeManager()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -28,6 +29,8 @@ struct NasqaRideApp: App {
                     )
                 }
             }
+            .nightModeFilter(isEnabled: themeManager.isNightModeEnabled)
+            .environment(themeManager)
             .environment(locationService)
             .environment(routeService)
             .environment(searchService)
@@ -54,6 +57,8 @@ struct NasqaRideApp: App {
                 }
             }
             .task {
+                // Start brightness monitoring for auto high-contrast mode
+                themeManager.startMonitoring()
                 // Wire SpotifyService into MediaPlaybackService for dual-source routing
                 mediaPlaybackService.configureSpotify(spotifyService)
                 // Recover any interrupted recording from a previous session
