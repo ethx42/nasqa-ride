@@ -84,6 +84,12 @@ Recent decisions affecting current work:
 - [02-07]: 100pt drag threshold to trigger snap prevents accidental repositioning
 - [02-07]: Spring animations (.spring response:0.35, .bouncy duration:0.5) for natural motion
 - [quick-001]: SF Symbol icons replace Circle() dots in PageIndicatorView for distinct screen identity
+- [02-07-refactor]: MVVM architecture for PageIndicatorView -- PageIndicatorViewModel handles state/logic, View is pure UI
+- [02-07-refactor]: Enum-based state (PillEdge, PillState) instead of 4+ scattered booleans for type safety
+- [02-07-refactor]: .highPriorityGesture(TapGesture) + .simultaneousGesture(DragGesture) prevents gesture conflicts
+- [02-07-refactor]: PageIndicatorView zIndex:10 above edge zones (zIndex:1) to prevent gesture blocking
+- [02-07-refactor]: Layout constants extracted to nested enums for maintainability
+- [02-07-refactor]: Landscape pill shows icons only (no text labels) for compact design
 
 ### Quick Tasks Completed
 
@@ -105,7 +111,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 01:15 UTC
-Stopped at: Fixed collapsed circle gesture detection (tap-to-expand + omnidirectional snap)
-Next step: Run Phase 2 verification or continue with next quick task / Phase 3
+Last session: 2026-02-09 02:30 UTC
+Stopped at: Completed MVVM refactoring of PageIndicatorView (clean architecture, gesture conflicts fixed)
+Next step: Test new architecture in Simulator, then run Phase 2 verification
 Resume file: None
