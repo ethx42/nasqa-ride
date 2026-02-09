@@ -12,6 +12,7 @@ private func _dbg(_ msg: String, h: String, _ data: [String: Any] = [:]) {
 struct MainTabView: View {
     @State private var selectedScreen: Int = 0 // Start on Map
     @Environment(LocationService.self) private var locationService
+    @Environment(CallObserverService.self) private var callObserverService
 
     private let screenLabels = ["Map", "Music", "Calls", "Stats", "Settings"]
     private let screenIcons = ["map.fill", "music.note", "phone.fill", "chart.bar.fill", "gearshape.fill"]
@@ -24,7 +25,7 @@ struct MainTabView: View {
                 switch selectedScreen {
                 case 0: MapScreenView()
                 case 1: MusicView()
-                case 2: CallsPlaceholderView()
+                case 2: CallsView()
                 case 3: StatsView()
                 case 4: SettingsView()
                 default: MapScreenView()
@@ -102,6 +103,34 @@ struct MainTabView: View {
                 }
             )
             .zIndex(10) // Above all other gesture layers
+
+            // Active call banner (non-blocking, above content)
+            if callObserverService.hasActiveCall {
+                VStack {
+                    ActiveCallBanner(callStartTime: callObserverService.callStartTime)
+                    Spacer()
+                }
+                .zIndex(50) // Above page indicator, below incoming overlay
+                .transition(.move(edge: .top))
+                .animation(.easeInOut(duration: 0.2), value: callObserverService.hasActiveCall)
+            }
+
+            // Incoming call overlay (highest priority, all screens)
+            if callObserverService.hasIncomingCall {
+                IncomingCallOverlay(
+                    onAccept: {
+                        // System handles actual call acceptance
+                        // Overlay dismisses naturally when call state changes
+                    },
+                    onReject: {
+                        // System handles actual call rejection
+                        // Overlay dismisses naturally when call state changes
+                    }
+                )
+                .zIndex(100) // Above everything including page indicator (zIndex 10)
+                .transition(.opacity)
+                .animation(.easeInOut(duration: 0.3), value: callObserverService.hasIncomingCall)
+            }
         }
         .onChange(of: selectedScreen) { oldValue, newValue in
             // #region agent log
