@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Full music screen with glove-friendly transport controls for Apple Music.
-/// Replaces MusicPlaceholderView with now-playing info, play/pause/skip controls,
-/// and system volume slider.
+/// Full music screen with glove-friendly transport controls for any music app.
+/// Displays now-playing info, play/pause/skip controls, and system volume slider.
+/// Works with Spotify, YouTube Music, Apple Music, and any currently-playing audio source.
 struct MusicView: View {
     @Environment(MediaPlaybackService.self) private var mediaService
     @State private var viewModel = MusicViewModel()
@@ -29,13 +29,13 @@ struct MusicView: View {
 
             Spacer()
 
-            // MARK: - Apple Music Info Note
+            // MARK: - Music Info Note
 
-            appleMusicNote
+            musicInfoNote
         }
         .padding(NasqaTheme.screenEdgeMargin)
-        .sheet(isPresented: $viewModel.showingAppleMusicInfo) {
-            appleMusicInfoSheet
+        .sheet(isPresented: $viewModel.showingMusicInfo) {
+            musicInfoSheet
         }
     }
 
@@ -97,19 +97,19 @@ struct MusicView: View {
         }
     }
 
-    // MARK: - Apple Music Note
+    // MARK: - Music Info Note
 
-    private var appleMusicNote: some View {
-        Button(action: { viewModel.toggleAppleMusicInfo() }) {
-            Text("Controls Apple Music playback")
+    private var musicInfoNote: some View {
+        Button(action: { viewModel.toggleMusicInfo() }) {
+            Text("Controls current music playback")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }
     }
 
-    // MARK: - Apple Music Info Sheet
+    // MARK: - Music Info Sheet
 
-    private var appleMusicInfoSheet: some View {
+    private var musicInfoSheet: some View {
         NavigationStack {
             VStack(spacing: 16) {
                 Image(systemName: "music.note")
@@ -117,12 +117,12 @@ struct MusicView: View {
                     .foregroundStyle(.secondary)
                     .padding(.top, 32)
 
-                Text("Apple Music Controls")
+                Text("Music Controls")
                     .font(.title2)
                     .fontWeight(.bold)
 
                 Text(
-                    "The transport controls (play, pause, skip) work with Apple Music. For other music apps like Spotify or YouTube Music, use Control Center to manage playback."
+                    "The transport controls (play, pause, skip) work with any music app that is currently playing -- Spotify, YouTube Music, Apple Music, and more. The volume slider adjusts the system volume."
                 )
                 .font(.body)
                 .foregroundStyle(.secondary)
@@ -134,7 +134,7 @@ struct MusicView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
-                        viewModel.showingAppleMusicInfo = false
+                        viewModel.showingMusicInfo = false
                     }
                 }
             }

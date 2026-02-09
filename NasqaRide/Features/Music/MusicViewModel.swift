@@ -9,13 +9,13 @@ import Foundation
 class MusicViewModel {
     // MARK: - UI State
 
-    /// Controls the Apple Music info sheet presentation.
-    var showingAppleMusicInfo: Bool = false
+    /// Controls the music info sheet presentation.
+    var showingMusicInfo: Bool = false
 
     // MARK: - Actions
 
-    /// Toggles the Apple Music info sheet.
-    func toggleAppleMusicInfo() {
-        showingAppleMusicInfo.toggle()
+    /// Toggles the music info sheet.
+    func toggleMusicInfo() {
+        showingMusicInfo.toggle()
     }
 }
