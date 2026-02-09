@@ -64,6 +64,7 @@
 		A10042 /* IncomingCallOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10043 /* IncomingCallOverlay.swift */; };
 		A10043 /* ActiveCallBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10044 /* ActiveCallBanner.swift */; };
 		SP10001 /* SpotifyiOS in Frameworks */ = {isa = PBXBuildFile; productRef = SP10002 /* SpotifyiOS */; };
+		A10044 /* SpotifyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10045 /* SpotifyService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -125,6 +126,7 @@
 		B10042 /* CallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsView.swift; sourceTree = "<group>"; };
 		B10043 /* IncomingCallOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingCallOverlay.swift; sourceTree = "<group>"; };
 		B10044 /* ActiveCallBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveCallBanner.swift; sourceTree = "<group>"; };
+		B10045 /* SpotifyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -254,6 +256,7 @@
 				C15EABCAD563D532EDB337E3 /* GPXService.swift */,
 				B10037 /* CallObserverService.swift */,
 				B10038 /* ContactsService.swift */,
+				B10045 /* SpotifyService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -495,6 +498,7 @@
 				A10041 /* CallsView.swift in Sources */,
 				A10042 /* IncomingCallOverlay.swift in Sources */,
 				A10043 /* ActiveCallBanner.swift in Sources */,
+				A10044 /* SpotifyService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
