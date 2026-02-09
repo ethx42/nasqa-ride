@@ -10,6 +10,8 @@ struct NasqaRideApp: App {
     @State private var rideRecordingService = RideRecordingService()
     @State private var gpxService = GPXService()
     @State private var mediaPlaybackService = MediaPlaybackService()
+    @State private var callObserverService = CallObserverService()
+    @State private var contactsService = ContactsService()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some Scene {
@@ -31,6 +33,8 @@ struct NasqaRideApp: App {
             .environment(rideRecordingService)
             .environment(gpxService)
             .environment(mediaPlaybackService)
+            .environment(callObserverService)
+            .environment(contactsService)
             .task {
                 // Recover any interrupted recording from a previous session
                 if let recovered = rideRecordingService.recoverInterruptedRecording() {
