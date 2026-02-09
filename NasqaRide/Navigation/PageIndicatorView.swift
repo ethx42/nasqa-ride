@@ -53,39 +53,85 @@ struct PageIndicatorView: View {
 
     @ViewBuilder
     private func collapsedCircle(isLandscape: Bool) -> some View {
-        VStack(spacing: 0) {
-            if shouldShowHandleAbove(isLandscape: isLandscape) {
-                collapseHandle(isLandscape: isLandscape)
-            }
+        ZStack {
+            // Main icon centered (no glass effect here - background has it)
+            Image(systemName: icons[currentPage])
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
 
-            let circleContent = ZStack {
-                // Main icon centered (no glass effect here - background has it)
-                Image(systemName: icons[currentPage])
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
-
-                // Chevron indicator at bottom
-                VStack {
-                    Spacer()
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.6))
-                        .padding(.bottom, 6)
-                }
-            }
-            .frame(width: 60, height: 60)
-            .background(collapsedBackground)
-            .contentShape(Circle())
-            .onTapGesture {
-                expandPill()
-            }
-
-            circleContent
-
-            if !shouldShowHandleAbove(isLandscape: isLandscape) {
-                collapseHandle(isLandscape: isLandscape)
+            // Chevron indicator at bottom
+            VStack {
+                Spacer()
+                Image(systemName: "chevron.up")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .padding(.bottom, 6)
             }
         }
+        .frame(width: 60, height: 60)
+        .background(collapsedBackground)
+        .contentShape(Circle())
+        .gesture(
+            DragGesture(minimumDistance: 5)
+                .onChanged { value in
+                    // If not dragging, treat as potential expand tap
+                    if !isDraggingPill && abs(value.translation.width) < 10 && abs(value.translation.height) < 10 {
+                        return
+                    }
+
+                    // Start pill drag
+                    if !isDraggingPill {
+                        isDraggingPill = true
+                        let haptic = UIImpactFeedbackGenerator(style: .medium)
+                        haptic.impactOccurred()
+                        autoCollapseTask?.cancel()
+                    }
+
+                    pillDragOffset = value.translation
+                }
+                .onEnded { value in
+                    // If was just a tap (minimal movement), expand instead
+                    if !isDraggingPill {
+                        expandPill()
+                        return
+                    }
+
+                    isDraggingPill = false
+
+                    let threshold: CGFloat = 100
+                    let isLandscapeOrientation = value.translation.width != 0
+
+                    if isLandscapeOrientation {
+                        // Landscape: horizontal snap
+                        if abs(value.translation.width) > threshold {
+                            let newPosition = value.translation.width > 0
+
+                            if newPosition != isLandscapeRight {
+                                isLandscapeRight = newPosition
+
+                                let haptic = UIImpactFeedbackGenerator(style: .rigid)
+                                haptic.impactOccurred(intensity: 1.0)
+                            }
+                        }
+                    } else {
+                        // Portrait: vertical snap
+                        if abs(value.translation.height) > threshold {
+                            let newPosition = value.translation.height > 0
+
+                            if newPosition != isPortraitBottom {
+                                isPortraitBottom = newPosition
+
+                                let haptic = UIImpactFeedbackGenerator(style: .rigid)
+                                haptic.impactOccurred(intensity: 1.0)
+                            }
+                        }
+                    }
+
+                    withAnimation(.bouncy(duration: 0.5)) {
+                        pillDragOffset = .zero
+                    }
+                }
+        )
     }
 
     // MARK: - Expanded Pill
