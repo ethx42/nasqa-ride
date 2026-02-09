@@ -25,7 +25,6 @@ struct PageIndicatorView: View {
         enum IconSize {
             static let collapsed: CGFloat = 28
             static let expanded: CGFloat = 16
-            static let chevron: CGFloat = 10
             static let label: CGFloat = 11
         }
 
@@ -92,22 +91,11 @@ struct PageIndicatorView: View {
 
     @ViewBuilder
     private func collapsedPill() -> some View {
-        ZStack {
-            // Current page icon
-            Image(systemName: icons[currentPage])
-                .font(.system(size: Layout.IconSize.collapsed, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-
-            // Chevron indicator
-            VStack {
-                Spacer()
-                Image(systemName: "chevron.up")
-                    .font(.system(size: Layout.IconSize.chevron, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.6))
-                    .padding(.bottom, 6)
-            }
-        }
-        .frame(width: Layout.collapsedSize, height: Layout.collapsedSize)
+        // Current page icon (centered, no additional indicators)
+        Image(systemName: icons[currentPage])
+            .font(.system(size: Layout.IconSize.collapsed, weight: .semibold))
+            .foregroundStyle(Color.accentColor)
+            .frame(width: Layout.collapsedSize, height: Layout.collapsedSize)
         .background(glassBackground(shape: .circle))
         .contentShape(Circle())
         .highPriorityGesture(
@@ -140,16 +128,13 @@ struct PageIndicatorView: View {
 
         Group {
             if isVertical {
+                // Landscape: No visible handle, entire pill is draggable
                 VStack(spacing: 0) {
-                    if edge == .trailing {
-                        dragHandle(isVertical: true)
-                        dotsStack(isVertical: true)
-                    } else {
-                        dotsStack(isVertical: true)
-                        dragHandle(isVertical: true)
-                    }
+                    dotsStack(isVertical: true)
                 }
+                .highPriorityGesture(pillDragGesture(orientation: .landscape))
             } else {
+                // Portrait: Handle + dots, handle is primary drag surface
                 VStack(spacing: 0) {
                     if edge == .bottom {
                         dragHandle(isVertical: false)
@@ -177,17 +162,22 @@ struct PageIndicatorView: View {
             )
             .padding(isVertical ? .vertical : .horizontal, Layout.Handle.padding)
             .contentShape(Rectangle())
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 5)
-                    .onChanged { value in
-                        viewModel.startDrag()
-                        viewModel.updateDrag(translation: value.translation)
-                    }
-                    .onEnded { value in
-                        let orientation: PageIndicatorViewModel.Orientation = isVertical ? .landscape : .portrait
-                        viewModel.endDrag(translation: value.translation, orientation: orientation)
-                    }
-            )
+            .highPriorityGesture(pillDragGesture(orientation: isVertical ? .landscape : .portrait))
+    }
+
+    // MARK: - Gestures
+
+    /// Enterprise-level gesture handler following Single Responsibility Principle
+    /// Extracted for reusability and testability
+    private func pillDragGesture(orientation: PageIndicatorViewModel.Orientation) -> some Gesture {
+        DragGesture(minimumDistance: 5)
+            .onChanged { value in
+                viewModel.startDrag()
+                viewModel.updateDrag(translation: value.translation)
+            }
+            .onEnded { value in
+                viewModel.endDrag(translation: value.translation, orientation: orientation)
+            }
     }
 
     // MARK: - Dots Stack
