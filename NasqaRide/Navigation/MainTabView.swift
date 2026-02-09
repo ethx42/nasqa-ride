@@ -24,7 +24,7 @@ struct MainTabView: View {
                 case 0: MapScreenView()
                 case 1: MusicPlaceholderView()
                 case 2: CallsPlaceholderView()
-                case 3: StatsPlaceholderView()
+                case 3: StatsView()
                 case 4: SettingsView()
                 default: MapScreenView()
                 }
