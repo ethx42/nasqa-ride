@@ -1,0 +1,154 @@
+import SwiftUI
+
+/// View model for page indicator state management
+/// Follows MVVM pattern and Single Source of Truth principle
+@Observable
+final class PageIndicatorViewModel {
+
+    // MARK: - State
+
+    var state: PillState = .collapsed
+    var dragOffset: CGSize = .zero
+    private(set) var isDragging: Bool = false
+    private var autoCollapseTask: Task<Void, Never>?
+
+    // MARK: - Configuration
+
+    struct Configuration {
+        let totalPages: Int
+        let currentPage: Int
+        let labels: [String]
+        let icons: [String]
+        let onPageSelected: ((Int) -> Void)?
+    }
+
+    // MARK: - Types
+
+    enum PillState {
+        case collapsed
+        case expanded
+    }
+
+    enum PillEdge: String, Codable {
+        case top, bottom, leading, trailing
+
+        var axis: Axis {
+            switch self {
+            case .top, .bottom: return .vertical
+            case .leading, .trailing: return .horizontal
+            }
+        }
+
+        var isVertical: Bool { axis == .vertical }
+        var isHorizontal: Bool { axis == .horizontal }
+    }
+
+    // MARK: - Persistence
+
+    @ObservationIgnored
+    @AppStorage("pageIndicatorPortraitEdge")
+    var portraitEdge: PillEdge = .bottom
+
+    @ObservationIgnored
+    @AppStorage("pageIndicatorLandscapeEdge")
+    var landscapeEdge: PillEdge = .trailing
+
+    // MARK: - Computed Properties
+
+    func currentEdge(for orientation: Orientation) -> PillEdge {
+        orientation == .portrait ? portraitEdge : landscapeEdge
+    }
+
+    enum Orientation {
+        case portrait, landscape
+    }
+
+    // MARK: - Business Logic
+
+    func expand() {
+        let haptic = UIImpactFeedbackGenerator(style: .medium)
+        haptic.impactOccurred()
+
+        state = .expanded
+        scheduleAutoCollapse()
+    }
+
+    func collapse() {
+        state = .collapsed
+        autoCollapseTask?.cancel()
+        autoCollapseTask = nil
+    }
+
+    func startDrag() {
+        guard !isDragging else { return }
+
+        isDragging = true
+
+        let haptic = UIImpactFeedbackGenerator(style: .medium)
+        haptic.impactOccurred()
+
+        autoCollapseTask?.cancel()
+    }
+
+    func updateDrag(translation: CGSize) {
+        dragOffset = translation
+    }
+
+    func endDrag(translation: CGSize, orientation: Orientation) {
+        isDragging = false
+
+        let threshold: CGFloat = 100
+        let currentEdge = self.currentEdge(for: orientation)
+
+        // Determine if should snap to opposite edge
+        let shouldSnap: Bool
+        let newEdge: PillEdge
+
+        switch currentEdge {
+        case .leading:
+            shouldSnap = translation.width > threshold
+            newEdge = .trailing
+        case .trailing:
+            shouldSnap = translation.width < -threshold
+            newEdge = .leading
+        case .top:
+            shouldSnap = translation.height > threshold
+            newEdge = .bottom
+        case .bottom:
+            shouldSnap = translation.height < -threshold
+            newEdge = .top
+        }
+
+        if shouldSnap {
+            // Update edge based on orientation
+            if orientation == .portrait {
+                portraitEdge = newEdge
+            } else {
+                landscapeEdge = newEdge
+            }
+
+            let haptic = UIImpactFeedbackGenerator(style: .rigid)
+            haptic.impactOccurred(intensity: 1.0)
+        }
+
+        // Reset drag offset
+        dragOffset = .zero
+
+        // Resume auto-collapse if expanded
+        if state == .expanded {
+            scheduleAutoCollapse()
+        }
+    }
+
+    private func scheduleAutoCollapse() {
+        autoCollapseTask?.cancel()
+
+        autoCollapseTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+
+            if !Task.isCancelled {
+                collapse()
+            }
+        }
+    }
+}

@@ -64,22 +64,19 @@ struct MainTabView: View {
             .zIndex(1)
             .allowsHitTesting(true)
 
-            // Custom glove-visible page indicator at top
-            VStack {
-                PageIndicatorView(
-                    totalPages: 5,
-                    currentPage: selectedScreen,
-                    labels: screenLabels,
-                    icons: screenIcons,
-                    onPageSelected: { index in
-                        withAnimation {
-                            selectedScreen = index
-                        }
+            // Custom glove-visible page indicator (highest priority)
+            PageIndicatorView_v2(
+                totalPages: 5,
+                currentPage: selectedScreen,
+                labels: screenLabels,
+                icons: screenIcons,
+                onPageSelected: { index in
+                    withAnimation {
+                        selectedScreen = index
                     }
-                )
-                .padding(.top, 8)
-                Spacer()
-            }
+                }
+            )
+            .zIndex(10)  // Above all other gesture layers
         }
     }
 }
