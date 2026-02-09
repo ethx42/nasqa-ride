@@ -117,6 +117,6 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 |-------|---------------|--------|-----------|
 | 1. Foundation & Location | 3/3 | Complete | 2026-02-08 |
 | 2. Core Navigation | 5/7 | Gap closure | - |
-| 3. Ride Recording | 0/3 | Planned | - |
+| 3. Ride Recording | 3/3 | Human verification | - |
 | 4. Media & Call Integration | 0/TBD | Not started | - |
 | 5. Polish & Hardening | 0/TBD | Not started | - |
