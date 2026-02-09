@@ -9,6 +9,7 @@ struct MapScreenView: View {
     @Environment(VoiceNavigationService.self) private var voiceService
     @Environment(TileCacheService.self) private var tileCacheService
     @Environment(RideRecordingService.self) private var rideRecordingService
+    @Environment(ScreenLockService.self) private var screenLockService
 
     var body: some View {
         ZStack {
@@ -242,6 +243,9 @@ struct MapScreenView: View {
 
     /// Called on every location update. Drives the navigation loop when active.
     private func handleLocationUpdate(_ newLocation: CLLocation?) {
+        // Forward speed to ScreenLockService for auto-lock/unlock
+        screenLockService.handleSpeedUpdate(speedMps: newLocation?.speed ?? 0)
+
         // Breadcrumb recording (always, when recording is active)
         if let location = newLocation, rideRecordingService.isRecording {
             rideRecordingService.addBreadcrumb(from: location)

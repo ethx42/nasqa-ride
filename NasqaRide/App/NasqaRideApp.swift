@@ -13,6 +13,7 @@ struct NasqaRideApp: App {
     @State private var callObserverService = CallObserverService()
     @State private var contactsService = ContactsService()
     @State private var spotifyService = SpotifyService()
+    @State private var screenLockService = ScreenLockService()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -38,6 +39,7 @@ struct NasqaRideApp: App {
             .environment(callObserverService)
             .environment(contactsService)
             .environment(spotifyService)
+            .environment(screenLockService)
             .onOpenURL { url in
                 spotifyService.handleOpenURL(url)
             }

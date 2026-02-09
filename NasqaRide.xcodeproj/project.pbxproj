@@ -67,6 +67,8 @@
 		A10044 /* SpotifyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10045 /* SpotifyService.swift */; };
 		A10045 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10046 /* ThemeManager.swift */; };
 		A10046 /* NasqaColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10047 /* NasqaColors.swift */; };
+		A10047 /* ScreenLockService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10048 /* ScreenLockService.swift */; };
+		A10048 /* ScreenLockOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10049 /* ScreenLockOverlay.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -131,6 +133,8 @@
 		B10045 /* SpotifyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyService.swift; sourceTree = "<group>"; };
 		B10046 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		B10047 /* NasqaColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaColors.swift; sourceTree = "<group>"; };
+		B10048 /* ScreenLockService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLockService.swift; sourceTree = "<group>"; };
+		B10049 /* ScreenLockOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLockOverlay.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -262,6 +266,7 @@
 				B10038 /* ContactsService.swift */,
 				B10045 /* SpotifyService.swift */,
 				B10046 /* ThemeManager.swift */,
+				B10048 /* ScreenLockService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -292,6 +297,7 @@
 				B10005 /* GloveFriendlyModifier.swift */,
 				B10006 /* ScreenHeaderView.swift */,
 				0644B36DD5F226C5391058D9 /* RideRecordingButton.swift */,
+				B10049 /* ScreenLockOverlay.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -507,6 +513,8 @@
 				A10044 /* SpotifyService.swift in Sources */,
 				A10045 /* ThemeManager.swift in Sources */,
 				A10046 /* NasqaColors.swift in Sources */,
+				A10047 /* ScreenLockService.swift in Sources */,
+				A10048 /* ScreenLockOverlay.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
