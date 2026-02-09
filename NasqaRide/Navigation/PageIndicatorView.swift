@@ -17,6 +17,34 @@ struct PageIndicatorView: View {
     @State private var isExpanded: Bool = false
     @State private var autoCollapseTask: Task<Void, Never>?
 
+    // MARK: - Layout Constants
+
+    private enum Layout {
+        static let collapsedSize: CGFloat = 60
+        static let edgeMargin: CGFloat = 20
+        static let dragThreshold: CGFloat = 100
+        static let dragMinimumDistance: CGFloat = 5
+
+        enum IconSize {
+            static let collapsedIcon: CGFloat = 28
+            static let expandedIcon: CGFloat = 16
+            static let chevron: CGFloat = 10
+            static let label: CGFloat = 11
+        }
+
+        enum Spacing {
+            static let dots: CGFloat = 16
+            static let dotIcon: CGFloat = 8
+            static let dotLabel: CGFloat = 4
+        }
+
+        enum HandleSize {
+            static let width: CGFloat = 4
+            static let height: CGFloat = 36
+            static let cornerRadius: CGFloat = 2.5
+        }
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let isLandscape = geometry.size.width > geometry.size.height
@@ -56,19 +84,19 @@ struct PageIndicatorView: View {
         ZStack {
             // Main icon centered (no glass effect here - background has it)
             Image(systemName: icons[currentPage])
-                .font(.system(size: 28, weight: .semibold))
+                .font(.system(size: Layout.IconSize.collapsedIcon, weight: .semibold))
                 .foregroundStyle(Color.accentColor)
 
             // Chevron indicator at bottom
             VStack {
                 Spacer()
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.system(size: Layout.IconSize.chevron, weight: .bold))
                     .foregroundStyle(.white.opacity(0.6))
                     .padding(.bottom, 6)
             }
         }
-        .frame(width: 60, height: 60)
+        .frame(width: Layout.collapsedSize, height: Layout.collapsedSize)
         .background(collapsedBackground)
         .contentShape(Circle())
         .onTapGesture {
@@ -120,11 +148,11 @@ struct PageIndicatorView: View {
     // MARK: - Drag Handle (Grabber)
 
     private func dragHandle(isVertical: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 2.5)
+        RoundedRectangle(cornerRadius: Layout.HandleSize.cornerRadius)
             .fill(.white.opacity(0.5))
             .frame(
-                width: isVertical ? 4 : 36,
-                height: isVertical ? 36 : 4
+                width: isVertical ? Layout.HandleSize.width : Layout.HandleSize.height,
+                height: isVertical ? Layout.HandleSize.height : Layout.HandleSize.width
             )
             .padding(isVertical ? .vertical : .horizontal, 8)
             .contentShape(Rectangle())
@@ -137,14 +165,14 @@ struct PageIndicatorView: View {
     private func dotsContent(isLandscape: Bool) -> some View {
         if isLandscape {
             // Landscape: Vertical stack of dots
-            VStack(spacing: 16) {
+            VStack(spacing: Layout.Spacing.dots) {
                 ForEach(0..<totalPages, id: \.self) { index in
                     dotItem(index: index, isLandscape: true)
                 }
             }
         } else {
             // Portrait: Horizontal stack of dots
-            HStack(spacing: 16) {
+            HStack(spacing: Layout.Spacing.dots) {
                 ForEach(0..<totalPages, id: \.self) { index in
                     dotItem(index: index, isLandscape: false)
                 }
@@ -156,29 +184,29 @@ struct PageIndicatorView: View {
     private func dotItem(index: Int, isLandscape: Bool) -> some View {
         let dotContent = Group {
             if isLandscape {
-                HStack(spacing: 8) {
+                HStack(spacing: Layout.Spacing.dotIcon) {
                     Image(systemName: icons[index])
-                        .font(.system(size: 16, weight: index == currentPage ? .bold : .regular))
+                        .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
                         .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
 
                     Text(labels[index])
-                        .font(.system(size: 11, weight: index == currentPage ? .bold : .semibold))
+                        .font(.system(size: Layout.IconSize.label, weight: index == currentPage ? .bold : .semibold))
                         .foregroundStyle(index == currentPage ? .primary : .secondary)
                         .lineLimit(1)
                 }
-                .frame(minWidth: 60)
+                .frame(minWidth: Layout.collapsedSize)
             } else {
-                VStack(spacing: 4) {
+                VStack(spacing: Layout.Spacing.dotLabel) {
                     Image(systemName: icons[index])
-                        .font(.system(size: 16, weight: index == currentPage ? .bold : .regular))
+                        .font(.system(size: Layout.IconSize.expandedIcon, weight: index == currentPage ? .bold : .regular))
                         .foregroundStyle(index == currentPage ? Color.accentColor : Color.white.opacity(0.5))
 
                     Text(labels[index])
-                        .font(.system(size: 11, weight: index == currentPage ? .bold : .semibold))
+                        .font(.system(size: Layout.IconSize.label, weight: index == currentPage ? .bold : .semibold))
                         .foregroundStyle(index == currentPage ? .primary : .secondary)
                         .lineLimit(1)
                 }
-                .frame(minWidth: 60)
+                .frame(minWidth: Layout.collapsedSize)
             }
         }
         .frame(minWidth: NasqaTheme.minimumTouchTarget, minHeight: NasqaTheme.minimumTouchTarget)
@@ -235,13 +263,12 @@ struct PageIndicatorView: View {
     private func xPosition(in geometry: GeometryProxy, isLandscape: Bool) -> CGFloat {
         if isLandscape {
             // Landscape: left or right edge
-            let pillWidth: CGFloat = isExpanded ? 100 : 60
-            let edgeMargin: CGFloat = 20
+            let pillWidth: CGFloat = isExpanded ? 100 : Layout.collapsedSize
 
             if isLandscapeRight {
-                return geometry.size.width - edgeMargin - (pillWidth / 2)
+                return geometry.size.width - Layout.edgeMargin - (pillWidth / 2)
             } else {
-                return edgeMargin + (pillWidth / 2)
+                return Layout.edgeMargin + (pillWidth / 2)
             }
         } else {
             // Portrait: centered horizontally
@@ -256,12 +283,11 @@ struct PageIndicatorView: View {
         } else {
             // Portrait: top or bottom
             let pillHeight: CGFloat = isExpanded ? 140 : 80
-            let edgeMargin: CGFloat = 20
 
             if isPortraitBottom {
-                return geometry.size.height - edgeMargin - (pillHeight / 2)
+                return geometry.size.height - Layout.edgeMargin - (pillHeight / 2)
             } else {
-                return edgeMargin + (pillHeight / 2)
+                return Layout.edgeMargin + (pillHeight / 2)
             }
         }
     }
@@ -305,7 +331,7 @@ struct PageIndicatorView: View {
     // MARK: - Handle Drag Gesture
 
     private func handleDragGesture(isLandscape: Bool) -> some Gesture {
-        DragGesture(minimumDistance: 5)
+        DragGesture(minimumDistance: Layout.dragMinimumDistance)
             .onChanged { value in
                 if !isDraggingPill {
                     isDraggingPill = true
@@ -324,11 +350,10 @@ struct PageIndicatorView: View {
                 isDraggingPill = false
 
                 // Determine snap based on drag distance and direction
-                let threshold: CGFloat = 100
 
                 if isLandscape {
                     // Landscape: horizontal snap (left/right)
-                    if abs(value.translation.width) > threshold {
+                    if abs(value.translation.width) > Layout.dragThreshold {
                         let newPosition = value.translation.width > 0
 
                         if newPosition != isLandscapeRight {
@@ -341,7 +366,7 @@ struct PageIndicatorView: View {
                     }
                 } else {
                     // Portrait: vertical snap (top/bottom)
-                    if abs(value.translation.height) > threshold {
+                    if abs(value.translation.height) > Layout.dragThreshold {
                         let newPosition = value.translation.height > 0
 
                         if newPosition != isPortraitBottom {
