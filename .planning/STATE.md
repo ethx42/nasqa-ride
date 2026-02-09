@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 4 (Media & Call Integration) in progress
+**Current focus:** Phase 4 complete -- Ready for Phase 5 (Polish & Refinement)
 
 ## Current Position
 
 Phase: 4 of 5 (Media & Call Integration)
-Plan: 03 of 4 completed in Phase 4
-Status: In progress
-Last activity: 2026-02-09 -- Completed 04-03-PLAN.md (Calls UI)
+Plan: 04 of 4 completed in Phase 4
+Status: Phase complete
+Last activity: 2026-02-09 -- Completed 04-04-PLAN.md (App Wiring)
 
-Progress: [███████████████████████░] 16/17 (94%) + 1 quick task
+Progress: [████████████████████████] 17/17 (100%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 16
+- Total plans completed: 17
 - Average duration: 5min
-- Total execution time: 1.70 hours
+- Total execution time: 1.75 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [███████████████████████
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
-| 4. Media & Call Integration | 3/4 | 12min | 4min |
+| 4. Media & Call Integration | 4/4 | 15min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (4min), 03-03 (3min), 04-01 (4min), 04-02 (4min), 04-03 (4min)
-- Trend: Consistent 3-4min per plan -- clean UI layer execution
+- Last 5 plans: 03-03 (3min), 04-01 (4min), 04-02 (4min), 04-03 (4min), 04-04 (3min)
+- Trend: Consistent 3-4min per plan -- clean integration and UI execution
 
 *Updated after each plan completion*
 
@@ -120,6 +120,9 @@ Recent decisions affecting current work:
 - [04-03]: Generic "Incoming Call" text -- iOS CXCall cannot expose caller info for cellular calls
 - [04-03]: Plain Button for accept/reject (not GloveButton) -- custom 100pt circular styling required
 - [04-03]: UnevenRoundedRectangle for ActiveCallBanner bottom-only corners extending into status bar
+- [04-04]: MediaPlaybackService already injected by 04-01; only CallObserverService and ContactsService added in wiring
+- [04-04]: IncomingCallOverlay accept/reject closures are no-ops -- system handles cellular call accept/reject
+- [04-04]: zIndex hierarchy: edge-zones(1) < page-indicator(10) < active-call-banner(50) < incoming-call-overlay(100)
 
 ### Quick Tasks Completed
 
@@ -141,7 +144,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 05:47 UTC
-Stopped at: Completed 04-03-PLAN.md (Calls UI)
-Next step: Execute 04-04-PLAN.md (App Wiring)
+Last session: 2026-02-09 05:51 UTC
+Stopped at: Completed 04-04-PLAN.md (App Wiring) -- Phase 4 complete
+Next step: Phase 5 planning (Polish & Refinement)
 Resume file: None
