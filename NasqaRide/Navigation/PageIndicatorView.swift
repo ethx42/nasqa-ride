@@ -58,27 +58,29 @@ struct PageIndicatorView: View {
                 collapseHandle(isLandscape: isLandscape)
             }
 
-            let circleContent = VStack(spacing: 8) {
+            let circleContent = ZStack {
+                // Main icon centered
                 if #available(iOS 26.0, *) {
                     Image(systemName: icons[currentPage])
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 28, weight: .semibold))
                         .foregroundStyle(Color.accentColor)
                         .glassEffect(.regular.interactive())
                 } else {
                     Image(systemName: icons[currentPage])
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 28, weight: .semibold))
                         .foregroundStyle(Color.accentColor)
                 }
 
-                Text("\(currentPage + 1)/\(totalPages)")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.primary)
-
-                Image(systemName: "chevron.up.circle.fill")
-                    .font(.system(size: 16))
-                    .foregroundStyle(.white.opacity(0.7))
+                // Chevron indicator at bottom
+                VStack {
+                    Spacer()
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .padding(.bottom, 6)
+                }
             }
-            .padding(16)
+            .frame(width: 60, height: 60)
             .background(collapsedBackground)
             .contentShape(Circle())
             .onTapGesture {
