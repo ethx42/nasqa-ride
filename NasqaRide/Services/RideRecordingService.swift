@@ -54,8 +54,8 @@ class RideRecordingService {
         isRecording = true
         elapsedTime = 0
 
-        // Immediately flush to disk for crash recovery (don't wait 60s for first flush)
-        flushToDisk()
+        // Note: Initial flush happens after first breadcrumb is collected (see addBreadcrumb)
+        // This ensures we don't save empty recordings
 
         // Flush breadcrumbs to disk every 60 seconds for crash recovery
         flushTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
@@ -123,6 +123,14 @@ class RideRecordingService {
 
         let point = BreadcrumbPoint(from: location)
         currentRecording?.points.append(point)
+
+        let pointCount = currentRecording?.points.count ?? 0
+        print("[RideRecording] Added breadcrumb #\(pointCount) - accuracy: \(location.horizontalAccuracy)m")
+
+        // Flush immediately on first point for crash recovery
+        if pointCount == 1 {
+            flushToDisk()
+        }
     }
 
     // MARK: - Disk Persistence

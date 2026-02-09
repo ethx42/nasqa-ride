@@ -13,9 +13,8 @@ struct MapScreenView: View {
     var body: some View {
         ZStack {
             mapLayer
-            navigationOverlays
             controlsLayer
-                .zIndex(1) // Ensure controls (including recording button) appear above navigation HUD
+            navigationOverlays
         }
         .sheet(isPresented: $viewModel.showingSearch) {
             searchSheet
@@ -84,12 +83,15 @@ struct MapScreenView: View {
 
             HStack(alignment: .bottom) {
                 VStack(spacing: 12) {
-                    RideRecordingButton(
-                        isRecording: rideRecordingService.isRecording,
-                        elapsedTime: rideRecordingService.elapsedTime,
-                        onToggle: { toggleRecording() }
-                    )
-                    mapStylePicker
+                    // Hide recording button and map style during active navigation
+                    if !isNavigatingOrRerouting {
+                        RideRecordingButton(
+                            isRecording: rideRecordingService.isRecording,
+                            elapsedTime: rideRecordingService.elapsedTime,
+                            onToggle: { toggleRecording() }
+                        )
+                        mapStylePicker
+                    }
                 }
 
                 Spacer()

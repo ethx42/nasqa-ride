@@ -104,20 +104,15 @@ class GPXService {
 
         """
 
+        // Generate track points
         for point in ride.points {
             xml += "      <trkpt lat=\"\(point.latitude)\" lon=\"\(point.longitude)\">\n"
             xml += "        <ele>\(point.altitude)</ele>\n"
             xml += "        <time>\(isoFormatter.string(from: point.timestamp))</time>\n"
-
-            // Add speed extension for better app compatibility
-            if point.speed >= 0 {
-                xml += "        <extensions>\n"
-                xml += "          <speed>\(point.speed)</speed>\n"
-                xml += "        </extensions>\n"
-            }
-
             xml += "      </trkpt>\n"
         }
+
+        print("[GPXService] Generated GPX with \(ride.points.count) points")
 
         xml += """
             </trkseg>
@@ -253,7 +248,13 @@ class GPXXMLParser: NSObject, XMLParserDelegate {
             throw GPXParseError.malformedXML("XML parsing failed")
         }
 
+        print("[GPXService] Parsed GPX: found \(coordinates.count) coordinates")
+
         guard !coordinates.isEmpty else {
+            // Log GPX content for debugging
+            if let gpxString = String(data: data, encoding: .utf8) {
+                print("[GPXService] GPX with no coordinates:\n\(gpxString.prefix(500))")
+            }
             throw GPXParseError.noTrackPoints
         }
 
