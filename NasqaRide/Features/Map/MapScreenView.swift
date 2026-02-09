@@ -8,6 +8,7 @@ struct MapScreenView: View {
     @Environment(SearchService.self) private var searchService
     @Environment(VoiceNavigationService.self) private var voiceService
     @Environment(TileCacheService.self) private var tileCacheService
+    @Environment(RideRecordingService.self) private var rideRecordingService
 
     var body: some View {
         ZStack {
@@ -81,7 +82,14 @@ struct MapScreenView: View {
             Spacer()
 
             HStack(alignment: .bottom) {
-                mapStylePicker
+                VStack(spacing: 12) {
+                    RideRecordingButton(
+                        isRecording: rideRecordingService.isRecording,
+                        elapsedTime: rideRecordingService.elapsedTime,
+                        onToggle: { toggleRecording() }
+                    )
+                    mapStylePicker
+                }
 
                 Spacer()
 
@@ -206,10 +214,37 @@ struct MapScreenView: View {
         viewModel.isFollowingUser = viewModel.cameraPosition.followsUserLocation
     }
 
+    // MARK: - Recording
+
+    private func toggleRecording() {
+        if rideRecordingService.isRecording {
+            // Stop recording
+            let _ = rideRecordingService.stopRecording()
+            // Only stop recording mode if NOT currently navigating
+            if isIdle || isPreviewing {
+                locationService.stopRecordingMode()
+            }
+        } else {
+            // Start recording
+            rideRecordingService.startRecording()
+            // Only start recording mode if NOT already in navigation mode
+            // (navigation mode is higher accuracy, takes priority)
+            if !isNavigatingOrRerouting {
+                locationService.startRecordingMode()
+            }
+        }
+    }
+
     // MARK: - Navigation Loop
 
     /// Called on every location update. Drives the navigation loop when active.
     private func handleLocationUpdate(_ newLocation: CLLocation?) {
+        // Breadcrumb recording (always, when recording is active)
+        if let location = newLocation, rideRecordingService.isRecording {
+            rideRecordingService.addBreadcrumb(from: location)
+        }
+
+        // Navigation loop (only when navigating)
         guard let location = newLocation, isNavigatingOrRerouting else { return }
 
         Task { @MainActor in
@@ -228,6 +263,10 @@ struct MapScreenView: View {
             if case .arrived = routeService.navigationState {
                 voiceService.speak("You have arrived at your destination.")
                 locationService.stopNavigationMode()
+                // If still recording, switch to recording mode (lower accuracy than navigation)
+                if rideRecordingService.isRecording {
+                    locationService.startRecordingMode()
+                }
             }
         }
     }
@@ -270,6 +309,10 @@ struct MapScreenView: View {
                 NavigationHUDView(
                     cancelAction: {
                         locationService.stopNavigationMode()
+                        // If still recording, switch to recording mode
+                        if rideRecordingService.isRecording {
+                            locationService.startRecordingMode()
+                        }
                         voiceService.stopSpeaking()
                         routeService.cancelNavigation()
                         viewModel.destinationCoordinate = nil
