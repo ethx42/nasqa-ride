@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 2 & 3 complete - Ready for Phase 4 or 5 planning
+**Current focus:** Phase 4 (Media & Call Integration) in progress
 
 ## Current Position
 
-Phase: 2-3 of 5 (Core Navigation & Ride Recording)
-Plan: 13 of 13 completed
-Status: Verified complete
-Last activity: 2026-02-09 -- Phase 2 & 3 both verified and complete
+Phase: 4 of 5 (Media & Call Integration)
+Plan: 02 of 4 completed in Phase 4
+Status: In progress
+Last activity: 2026-02-09 -- Completed 04-02-PLAN.md (Calls Data Foundation)
 
-Progress: [█████████████████████░] 13/16 (81%) + 1 quick task
+Progress: [██████████████████████░░] 15/17 (88%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
+- Total plans completed: 15
 - Average duration: 5min
-- Total execution time: 1.54 hours
+- Total execution time: 1.63 hours
 
 **By Phase:**
 
@@ -30,10 +30,11 @@ Progress: [█████████████████████░] 1
 | 1. Foundation & Location | 3/3 | 18min | 6min |
 | 2. Core Navigation | 7/7 | 63min | 9min |
 | 3. Ride Recording | 3/3 | 11min | 4min |
+| 4. Media & Call Integration | 2/4 | 8min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 02-07 (45min iterative), quick-001, 03-01 (4min), 03-02 (4min), 03-03 (3min)
-- Trend: Phase 3 completed fast (3-4min per plan) -- clean service/UI separation, autonomous execution
+- Last 5 plans: 03-01 (4min), 03-02 (4min), 03-03 (3min), 04-01 (4min), 04-02 (4min)
+- Trend: Consistent 3-4min per plan -- clean service layer execution
 
 *Updated after each plan completion*
 
@@ -108,6 +109,12 @@ Recent decisions affecting current work:
 - [03-03]: toggleRecording() only calls stopRecordingMode when idle/previewing (navigation mode stays if navigating)
 - [03-03]: Navigation arrival and cancel handlers switch to recording mode if recording still active
 - [03-03]: Recording button in bottom-left VStack above map style picker for thumb reachability
+- [04-02]: FavoriteContact uses CNContact.identifier (String) as id for stability across app launches
+- [04-02]: RecentCall uses UUID for id (generated at creation time)
+- [04-02]: ContactsService inserts recent calls at index 0 (newest first)
+- [04-02]: Duplicate favorite prevention via id check before append
+- [04-02]: CXCallObserver stored as property to prevent deallocation
+- [04-02]: CXCallObserverDelegate: nonisolated func + Task @MainActor for thread-safe state updates
 
 ### Quick Tasks Completed
 
@@ -129,7 +136,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-09 04:15 UTC
-Stopped at: Phase 3 execution complete, verification passed (18/18 must-haves)
-Next step: Human verification on device (5 runtime checks) or continue to Phase 2 gap closure / Phase 4/5 planning
+Last session: 2026-02-09 05:40 UTC
+Stopped at: Completed 04-02-PLAN.md (Calls Data Foundation)
+Next step: Execute 04-03-PLAN.md (Calls UI) and 04-04-PLAN.md (App Wiring)
 Resume file: None
