@@ -51,6 +51,8 @@
 		AE78A1F93D012CF0C41551BF /* RideRecordingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0644B36DD5F226C5391058D9 /* RideRecordingButton.swift */; };
 		BC78AFA21FEA6BE3F344C5BE /* BreadcrumbPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA92A3D972C03DC2B1CED0A7 /* BreadcrumbPoint.swift */; };
 		FB7706DEA3568E47127D125A /* RecordedRide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B2CEA967C229A14EFE857D /* RecordedRide.swift */; };
+		A10032 /* MediaPlaybackService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10033 /* MediaPlaybackService.swift */; };
+		A10033 /* VolumeSliderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10034 /* VolumeSliderView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -100,6 +102,8 @@
 		CC6FB5B5C9383FC477F8B03F /* RideRecordingService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RideRecordingService.swift; sourceTree = "<group>"; };
 		D168EFB19DC6C8D38B1A90AD /* StatsViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
 		EA92A3D972C03DC2B1CED0A7 /* BreadcrumbPoint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreadcrumbPoint.swift; sourceTree = "<group>"; };
+		B10033 /* MediaPlaybackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPlaybackService.swift; sourceTree = "<group>"; };
+		B10034 /* VolumeSliderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeSliderView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -166,6 +170,7 @@
 			isa = PBXGroup;
 			children = (
 				E10006 /* Map */,
+				E10018 /* Music */,
 				E10016 /* Navigation */,
 				E10017 /* OfflineMaps */,
 				E10007 /* Placeholder */,
@@ -217,6 +222,7 @@
 			isa = PBXGroup;
 			children = (
 				B10007 /* LocationService.swift */,
+				B10033 /* MediaPlaybackService.swift */,
 				B10022 /* RouteService.swift */,
 				B10023 /* SearchService.swift */,
 				B10029 /* TileCacheService.swift */,
@@ -297,6 +303,14 @@
 				B10031 /* TileDownloadView.swift */,
 			);
 			path = OfflineMaps;
+			sourceTree = "<group>";
+		};
+		E10018 /* Music */ = {
+			isa = PBXGroup;
+			children = (
+				B10034 /* VolumeSliderView.swift */,
+			);
+			path = Music;
 			sourceTree = "<group>";
 		};
 		F6656066012475163459ED8F /* Stats */ = {
@@ -423,6 +437,8 @@
 				99AA26E836F1734476BFB1C4 /* StatsViewModel.swift in Sources */,
 				A3CAD14CD308EBA9679A433A /* RideDetailView.swift in Sources */,
 				09B8F0F19D137EE4F6C649CB /* GPXRouteDetailView.swift in Sources */,
+				A10032 /* MediaPlaybackService.swift in Sources */,
+				A10033 /* VolumeSliderView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
