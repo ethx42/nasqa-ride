@@ -10,6 +10,7 @@ import SwiftUI
 /// 3. Siri hands-free tip at the bottom
 struct CallsView: View {
     @Environment(ContactsService.self) private var contactsService
+    @Environment(CallObserverService.self) private var callObserverService
     @State private var viewModel = CallsViewModel()
 
     var body: some View {
@@ -109,7 +110,11 @@ struct CallsView: View {
 
     private func favoriteCard(for favorite: FavoriteContact) -> some View {
         Button(action: {
-            contactsService.initiateCall(phoneNumber: favorite.phoneNumber)
+            contactsService.initiateCall(
+                phoneNumber: favorite.phoneNumber,
+                contactName: favorite.displayName,
+                callObserver: callObserverService
+            )
         }) {
             VStack(spacing: 8) {
                 // Initials circle
@@ -205,7 +210,11 @@ struct CallsView: View {
 
             // Call-back button
             GloveButton(action: {
-                contactsService.initiateCall(phoneNumber: call.phoneNumber)
+                contactsService.initiateCall(
+                    phoneNumber: call.phoneNumber,
+                    contactName: call.contactName,
+                    callObserver: callObserverService
+                )
             }) {
                 Image(systemName: "phone.fill")
                     .font(.body)
@@ -267,12 +276,17 @@ struct ContactPickerWrapper: UIViewControllerRepresentable {
 
     class Coordinator: NSObject, CNContactPickerDelegate {
         let onContactSelected: (CNContact) -> Void
+        /// Guards against known iOS bug where CNContactPickerDelegate fires didSelect multiple times
+        /// for a single picker presentation. Prevents duplicate favorites.
+        private var hasSelected = false
 
         init(onContactSelected: @escaping (CNContact) -> Void) {
             self.onContactSelected = onContactSelected
         }
 
         func contactPicker(_: CNContactPickerViewController, didSelect contact: CNContact) {
+            guard !hasSelected else { return }
+            hasSelected = true
             onContactSelected(contact)
         }
 

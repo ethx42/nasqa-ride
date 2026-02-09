@@ -43,6 +43,15 @@ struct NasqaRideApp: App {
                 // Pre-load ride and GPX data
                 rideRecordingService.loadRides()
                 gpxService.loadImportedRoutes()
+
+                // Wire CallObserverService -> ContactsService for deferred outgoing call records.
+                // RecentCall entries are only created when a call actually connects, not when
+                // the user taps the call button.
+                callObserverService.onOutgoingCallConnected = { [contactsService] phoneNumber, contactName in
+                    Task { @MainActor in
+                        contactsService.recordOutgoingCall(phoneNumber: phoneNumber, contactName: contactName)
+                    }
+                }
             }
         }
     }

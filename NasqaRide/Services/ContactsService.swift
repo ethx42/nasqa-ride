@@ -111,17 +111,34 @@ class ContactsService {
 
     // MARK: - Call Initiation
 
-    /// Initiates a phone call via the tel: URL scheme.
-    /// Also records the call as an outgoing entry in recent calls.
-    func initiateCall(phoneNumber: String) {
+    /// Initiates a phone call via the telprompt: URL scheme.
+    ///
+    /// Uses `telprompt:` instead of `tel:` for a smoother iOS experience --
+    /// telprompt: returns the user to the app after the call ends.
+    /// Note: telprompt: is not officially documented by Apple but is widely used
+    /// and accepted by the App Store.
+    ///
+    /// Important: This method does NOT create a RecentCall entry. The record is
+    /// created only when CallObserverService detects the call has actually connected,
+    /// via the `onOutgoingCallConnected` callback wired in NasqaRideApp.
+    func initiateCall(phoneNumber: String, contactName: String = "", callObserver: CallObserverService) {
         let cleaned = phoneNumber.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-        guard !cleaned.isEmpty, let url = URL(string: "tel:\(cleaned)") else { return }
+        guard !cleaned.isEmpty, let url = URL(string: "telprompt:\(cleaned)") else { return }
+
+        // Tell CallObserverService about the pending call so it can notify us when connected
+        callObserver.pendingOutgoingNumber = phoneNumber
+        callObserver.pendingOutgoingName = contactName
 
         UIApplication.shared.open(url)
+        // NOTE: RecentCall is NOT created here. It will be created when
+        // CallObserverService.onOutgoingCallConnected fires (call actually connected).
+    }
 
-        // Record as outgoing call
+    /// Creates a RecentCall record for an outgoing call that has actually connected.
+    /// Called from the CallObserverService.onOutgoingCallConnected callback.
+    func recordOutgoingCall(phoneNumber: String, contactName: String) {
         let call = RecentCall(
-            contactName: "",
+            contactName: contactName,
             phoneNumber: phoneNumber,
             isOutgoing: true
         )
