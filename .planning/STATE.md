@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phases 1-4.1 complete - ready for Phase 5 (Polish & Hardening)
+**Current focus:** Phase 5 (Polish & Hardening) -- screen lock complete, settings/themes/final polish remaining
 
 ## Current Position
 
-Phase: 4.1 of 5 (Spotify SDK Integration - COMPLETE)
-Plan: 3 of 3 (All plans complete, physical device verification passed)
-Status: Complete
-Last activity: 2026-02-09 -- Phase 4.1 complete (Spotify integration verified on physical device)
+Phase: 5 of 5 (Polish & Hardening)
+Plan: 1 of 4 (Screen Lock Mode complete)
+Status: In progress
+Last activity: 2026-02-09 -- Completed 05-01-PLAN.md (Screen Lock Mode)
 
-Progress: [████████████████████████████] 23/23 (100%) + 1 quick task
+Progress: [████████████████████████████░░] 24/27 (89%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 23
+- Total plans completed: 24
 - Average duration: 5min
-- Total execution time: 1.97 hours (code execution only, excludes user verification)
+- Total execution time: 2.07 hours (code execution only, excludes user verification)
 
 **By Phase:**
 
@@ -32,10 +32,11 @@ Progress: [███████████████████████
 | 3. Ride Recording | 3/3 | 11min | 4min |
 | 4. Media & Call Integration | 7/7 | 21min | 3min |
 | 4.1. Spotify SDK Integration | 3/3 | 8min | 3min |
+| 5. Polish & Hardening | 1/4 | 6min | 6min |
 
 **Recent Trend:**
-- Last 5 plans: 04-07 (3min), 04.1-01 (5min), 04.1-02 (3min), 04.1-03 (verification)
-- Trend: Efficient execution with checkpoint pattern for hardware-dependent features
+- Last 5 plans: 04.1-01 (5min), 04.1-02 (3min), 04.1-03 (verification), 05-01 (6min)
+- Trend: Consistent execution speed maintained into Phase 5
 
 *Updated after each plan completion*
 
@@ -150,6 +151,12 @@ Recent decisions affecting current work:
 - [04.1-02]: SpotifyService injected via configureSpotify() not constructor (optional dependency, nil until configured)
 - [04.1-02]: MusicViewModel unchanged; SpotifyService state read directly via @Environment in MusicView
 - [04.1-02]: Connect button is secondary action (one-time setup) -- standard sizing, not 60pt glove minimum
+- [05-01]: DragGesture(minimumDistance: 0) for unlock progress tracking (more reliable than LongPressGesture for progress animation)
+- [05-01]: 2.5s unlock duration -- balances accidental-touch prevention with deliberate unlock speed
+- [05-01]: Auto-lock default 30 km/h threshold stored in UserDefaults (configurable via future settings UI)
+- [05-01]: zIndex hierarchy updated: lock-button(15) < lock-overlay(200), incoming-call dynamic (100/300 based on lock state)
+- [05-01]: Group wrapping all interactive content with .allowsHitTesting(!isLocked) for blanket touch blocking
+- [05-01]: Speed forwarded to ScreenLockService in MapScreenView.handleLocationUpdate before navigation guard
 
 ### Quick Tasks Completed
 
@@ -161,7 +168,7 @@ Recent decisions affecting current work:
 
 | Priority | Item | Phase | Details |
 |----------|------|-------|---------|
-| - | No pending todos | - | All phases 1-4.1 complete |
+| Low | Settings UI for screen lock config | 05 | autoLockEnabled, autoLockSpeedThreshold, hapticFeedbackEnabled toggles |
 
 ### Blockers/Concerns
 
@@ -174,6 +181,6 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: Phase 4.1 complete (Spotify SDK Integration verified on physical device)
-Next step: Phase 5 planning (Polish & Hardening)
+Stopped at: Completed 05-01-PLAN.md (Screen Lock Mode)
+Next step: 05-02-PLAN.md (next Phase 5 plan)
 Resume file: None
