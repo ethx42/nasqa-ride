@@ -3,7 +3,6 @@ import MapKit
 /// An MKTileOverlay subclass that serves tiles from a disk cache before falling back to network.
 /// Used by OfflineMapView for offline tile display with Stadia Maps.
 class CachedTileOverlay: MKTileOverlay {
-
     private let cacheDirectory: URL
     private let maxCacheSize: Int
 
@@ -16,7 +15,7 @@ class CachedTileOverlay: MKTileOverlay {
         self.cacheDirectory = cacheDirectory
         self.maxCacheSize = maxCacheSize
         super.init(urlTemplate: urlTemplate)
-        self.canReplaceMapContent = true
+        canReplaceMapContent = true
     }
 
     override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, Error?) -> Void) {

@@ -1,5 +1,5 @@
-import SwiftUI
 import MapKit
+import SwiftUI
 
 struct NavigationHUDView: View {
     @Environment(RouteService.self) private var routeService

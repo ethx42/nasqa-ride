@@ -4,13 +4,12 @@ import SwiftUI
 /// Follows MVVM pattern and Single Source of Truth principle
 @Observable
 final class PageIndicatorViewModel {
-
     // MARK: - State
 
     var state: PillState = .collapsed
     var dragOffset: CGSize = .zero
     private(set) var isDragging: Bool = false
-    var isDimmed: Bool = false  // Collapsed pill becomes translucent after inactivity
+    var isDimmed: Bool = false // Collapsed pill becomes translucent after inactivity
     private var autoCollapseTask: Task<Void, Never>?
     private var autoDimTask: Task<Void, Never>?
 
@@ -41,8 +40,13 @@ final class PageIndicatorViewModel {
             }
         }
 
-        var isVertical: Bool { axis == .vertical }
-        var isHorizontal: Bool { axis == .horizontal }
+        var isVertical: Bool {
+            axis == .vertical
+        }
+
+        var isHorizontal: Bool {
+            axis == .horizontal
+        }
     }
 
     // MARK: - Persistence
@@ -71,7 +75,7 @@ final class PageIndicatorViewModel {
         let haptic = UIImpactFeedbackGenerator(style: .medium)
         haptic.impactOccurred()
 
-        brighten()  // Cancel dimming when expanding
+        brighten() // Cancel dimming when expanding
         state = .expanded
         scheduleAutoCollapse()
     }
@@ -80,14 +84,14 @@ final class PageIndicatorViewModel {
         state = .collapsed
         autoCollapseTask?.cancel()
         autoCollapseTask = nil
-        scheduleDim()  // Start dimming timer after collapse
+        scheduleDim() // Start dimming timer after collapse
     }
 
     func startDrag() {
         guard !isDragging else { return }
 
         isDragging = true
-        brighten()  // Cancel dimming when user starts dragging
+        brighten() // Cancel dimming when user starts dragging
 
         let haptic = UIImpactFeedbackGenerator(style: .medium)
         haptic.impactOccurred()

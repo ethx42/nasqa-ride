@@ -12,15 +12,15 @@ struct MusicView: View {
         VStack(spacing: 24) {
             Spacer()
 
-            // MARK: - Spotify Status
-
-            spotifyStatusBar
-
             // MARK: - Now Playing Section
 
             nowPlayingSection
 
             Spacer()
+
+            // MARK: - Spotify Status
+
+            spotifyStatusBar
 
             // MARK: - Transport Controls
 
@@ -114,33 +114,42 @@ struct MusicView: View {
 
     // MARK: - Spotify Status Bar
 
-    @ViewBuilder
     private var spotifyStatusBar: some View {
-        if spotifyService.isSpotifyInstalled {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(spotifyService.isConnected ? Color.green : Color.gray)
-                    .frame(width: 10, height: 10)
+        HStack(spacing: 12) {
+            Circle()
+                .fill(spotifyService.isSpotifyInstalled ? (spotifyService.isConnected ? Color.green : Color.orange) : Color.red)
+                .frame(width: 12, height: 12)
+
+            if spotifyService.isSpotifyInstalled {
                 Text(spotifyService.isConnected ? "Spotify Connected" : "Spotify Available")
-                    .font(.caption)
+                    .font(.body)
+                    .fontWeight(.medium)
+            } else {
+                Text("Spotify Not Detected")
+                    .font(.body)
+                    .fontWeight(.medium)
                     .foregroundStyle(.secondary)
+            }
 
-                Spacer()
+            Spacer()
 
-                if !spotifyService.isConnected {
-                    Button(action: { spotifyService.authorize() }) {
-                        Text("Connect")
-                            .font(.caption)
-                            .fontWeight(.medium)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color.green.opacity(0.2))
-                            .clipShape(Capsule())
-                    }
+            if spotifyService.isSpotifyInstalled && !spotifyService.isConnected {
+                Button(action: { spotifyService.authorize() }) {
+                    Text("Connect")
+                        .font(.body)
+                        .fontWeight(.semibold)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Color.green.opacity(0.2))
+                        .clipShape(Capsule())
                 }
             }
-            .padding(.horizontal, NasqaTheme.screenEdgeMargin)
         }
+        .padding(.horizontal, NasqaTheme.screenEdgeMargin)
+        .padding(.vertical, 12)
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, NasqaTheme.screenEdgeMargin)
     }
 
     // MARK: - Music Info Sheet

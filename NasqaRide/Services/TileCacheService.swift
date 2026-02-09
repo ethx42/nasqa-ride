@@ -1,12 +1,11 @@
-import MapKit
 import CoreLocation
+import MapKit
 
 /// Manages offline map tile downloading, caching, and cache size tracking.
 /// Calculates the tile coordinates for a route corridor and downloads them from Stadia Maps.
 @Observable
 @MainActor
 class TileCacheService {
-
     // MARK: - Download State
 
     var isDownloading: Bool = false
@@ -47,7 +46,7 @@ class TileCacheService {
     ///   - zoomLevels: The zoom level range to download (default 10...15).
     func downloadTilesForRoute(
         coordinates: [CLLocationCoordinate2D],
-        zoomLevels: ClosedRange<Int> = 10...15
+        zoomLevels: ClosedRange<Int> = 10 ... 15
     ) {
         guard !coordinates.isEmpty else { return }
 
@@ -155,8 +154,8 @@ class TileCacheService {
                 let y = Int(floor((1.0 - log(tan(latRad) + 1.0 / cos(latRad)) / .pi) / 2.0 * n))
 
                 // Add tile and 1-tile buffer in each direction
-                for dx in -1...1 {
-                    for dy in -1...1 {
+                for dx in -1 ... 1 {
+                    for dy in -1 ... 1 {
                         let tileX = max(0, min(Int(n) - 1, x + dx))
                         let tileY = max(0, min(Int(n) - 1, y + dy))
                         tiles.insert(TileCoordinate(x: tileX, y: tileY, z: zoom))

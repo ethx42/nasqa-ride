@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ScreenHeaderView: View {
     let title: String
-    let icon: String  // SF Symbol name
+    let icon: String // SF Symbol name
 
     var body: some View {
         HStack(spacing: 12) {

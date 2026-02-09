@@ -22,8 +22,8 @@ struct GloveButtonStyle: ButtonStyle {
             .background(
                 RoundedRectangle(cornerRadius: NasqaTheme.primaryButtonCornerRadius)
                     .fill(configuration.isPressed
-                          ? Color.accentColor.opacity(0.3)
-                          : Color(.systemGray5))
+                        ? Color.accentColor.opacity(0.3)
+                        : Color(.systemGray5))
             )
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)

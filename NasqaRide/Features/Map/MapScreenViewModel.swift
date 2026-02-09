@@ -1,5 +1,5 @@
-import SwiftUI
 import MapKit
+import SwiftUI
 
 @Observable
 @MainActor
@@ -19,7 +19,9 @@ class MapScreenViewModel {
         case standard = "Standard"
         case satellite = "Satellite"
         case hybrid = "Hybrid"
-        var id: String { rawValue }
+        var id: String {
+            rawValue
+        }
     }
 
     var mapStyle: MapStyle {

@@ -1,5 +1,5 @@
-import SwiftUI
 import MapKit
+import SwiftUI
 
 /// A UIViewRepresentable wrapper around MKMapView for offline tile display.
 /// Required because SwiftUI's native Map does not support MKTileOverlay.
@@ -64,7 +64,7 @@ struct OfflineMapView: UIViewRepresentable {
     class Coordinator: NSObject, MKMapViewDelegate {
         var currentPolyline: MKPolyline?
 
-        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        func mapView(_: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let tileOverlay = overlay as? MKTileOverlay {
                 return MKTileOverlayRenderer(overlay: tileOverlay)
             }

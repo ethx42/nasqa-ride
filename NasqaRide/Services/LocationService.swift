@@ -130,18 +130,21 @@ class LocationService: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func locationManager(_ manager: CLLocationManager,
-                         didUpdateLocations locations: [CLLocation]) {
+    func locationManager(_: CLLocationManager,
+                         didUpdateLocations locations: [CLLocation])
+    {
         currentLocation = locations.last
     }
 
-    func locationManager(_ manager: CLLocationManager,
-                         didUpdateHeading newHeading: CLHeading) {
+    func locationManager(_: CLLocationManager,
+                         didUpdateHeading newHeading: CLHeading)
+    {
         currentHeading = newHeading
     }
 
-    func locationManager(_ manager: CLLocationManager,
-                         didFailWithError error: Error) {
+    func locationManager(_: CLLocationManager,
+                         didFailWithError error: Error)
+    {
         locationError = error
     }
 }

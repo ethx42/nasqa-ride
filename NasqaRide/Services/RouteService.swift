@@ -1,12 +1,11 @@
-import MapKit
 import CoreLocation
+import MapKit
 
 /// Provides route calculation, step tracking, off-route detection, and navigation state management.
 /// This is the core data layer that search, voice, map display, and offline features wire into.
 @Observable
 @MainActor
 class RouteService {
-
     // MARK: - Navigation State
 
     var navigationState: NavigationState = .idle
@@ -236,7 +235,7 @@ class RouteService {
 
         var minDistance: CLLocationDistance = .greatestFiniteMagnitude
 
-        for i in 0..<(coords.count - 1) {
+        for i in 0 ..< (coords.count - 1) {
             let segStart = coords[i]
             let segEnd = coords[i + 1]
             let distance = perpendicularDistance(

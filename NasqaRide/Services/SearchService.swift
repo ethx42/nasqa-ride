@@ -50,7 +50,7 @@ class SearchService: NSObject, MKLocalSearchCompleterDelegate {
         isSearching = false
     }
 
-    func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+    func completer(_: MKLocalSearchCompleter, didFailWithError error: Error) {
         completions = []
         searchError = error
         isSearching = false

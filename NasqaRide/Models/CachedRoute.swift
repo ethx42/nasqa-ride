@@ -22,8 +22,8 @@ struct CodableCoordinate: Codable {
     }
 
     init(from coordinate: CLLocationCoordinate2D) {
-        self.latitude = coordinate.latitude
-        self.longitude = coordinate.longitude
+        latitude = coordinate.latitude
+        longitude = coordinate.longitude
     }
 
     /// Converts back to a CLLocationCoordinate2D for MapKit usage.

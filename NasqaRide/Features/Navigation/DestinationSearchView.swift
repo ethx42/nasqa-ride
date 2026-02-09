@@ -1,5 +1,5 @@
-import SwiftUI
 import MapKit
+import SwiftUI
 
 struct DestinationSearchView: View {
     @Environment(SearchService.self) private var searchService
