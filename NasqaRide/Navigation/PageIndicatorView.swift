@@ -72,57 +72,11 @@ struct PageIndicatorView: View {
         .background(collapsedBackground)
         .contentShape(Circle())
         .onTapGesture {
-            expandPill()
+            if !isDraggingPill {
+                expandPill()
+            }
         }
-        .gesture(
-            DragGesture(minimumDistance: 10)
-                .onChanged { value in
-                    // Start pill drag
-                    if !isDraggingPill {
-                        isDraggingPill = true
-                        let haptic = UIImpactFeedbackGenerator(style: .medium)
-                        haptic.impactOccurred()
-                        autoCollapseTask?.cancel()
-                    }
-
-                    pillDragOffset = value.translation
-                }
-                .onEnded { value in
-                    isDraggingPill = false
-
-                    let threshold: CGFloat = 100
-
-                    if isLandscape {
-                        // Landscape: horizontal snap
-                        if abs(value.translation.width) > threshold {
-                            let newPosition = value.translation.width > 0
-
-                            if newPosition != isLandscapeRight {
-                                isLandscapeRight = newPosition
-
-                                let haptic = UIImpactFeedbackGenerator(style: .rigid)
-                                haptic.impactOccurred(intensity: 1.0)
-                            }
-                        }
-                    } else {
-                        // Portrait: vertical snap
-                        if abs(value.translation.height) > threshold {
-                            let newPosition = value.translation.height > 0
-
-                            if newPosition != isPortraitBottom {
-                                isPortraitBottom = newPosition
-
-                                let haptic = UIImpactFeedbackGenerator(style: .rigid)
-                                haptic.impactOccurred(intensity: 1.0)
-                            }
-                        }
-                    }
-
-                    withAnimation(.bouncy(duration: 0.5)) {
-                        pillDragOffset = .zero
-                    }
-                }
-        )
+        .gesture(handleDragGesture(isLandscape: isLandscape))
     }
 
     // MARK: - Expanded Pill
