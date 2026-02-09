@@ -23,7 +23,7 @@ struct MainTabView: View {
             Group {
                 switch selectedScreen {
                 case 0: MapScreenView()
-                case 1: MusicPlaceholderView()
+                case 1: MusicView()
                 case 2: CallsPlaceholderView()
                 case 3: StatsView()
                 case 4: SettingsView()

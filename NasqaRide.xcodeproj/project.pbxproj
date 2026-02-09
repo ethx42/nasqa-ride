@@ -57,6 +57,8 @@
 		A10035 /* RecentCall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10036 /* RecentCall.swift */; };
 		A10036 /* CallObserverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10037 /* CallObserverService.swift */; };
 		A10037 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10038 /* ContactsService.swift */; };
+		A10038 /* MusicViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10039 /* MusicViewModel.swift */; };
+		A10039 /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10040 /* MusicView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -112,6 +114,8 @@
 		B10036 /* RecentCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentCall.swift; sourceTree = "<group>"; };
 		B10037 /* CallObserverService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallObserverService.swift; sourceTree = "<group>"; };
 		B10038 /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
+		B10039 /* MusicViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicViewModel.swift; sourceTree = "<group>"; };
+		B10040 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -320,6 +324,8 @@
 		E10018 /* Music */ = {
 			isa = PBXGroup;
 			children = (
+				B10040 /* MusicView.swift */,
+				B10039 /* MusicViewModel.swift */,
 				B10034 /* VolumeSliderView.swift */,
 			);
 			path = Music;
@@ -455,6 +461,8 @@
 				A10035 /* RecentCall.swift in Sources */,
 				A10036 /* CallObserverService.swift in Sources */,
 				A10037 /* ContactsService.swift in Sources */,
+				A10038 /* MusicViewModel.swift in Sources */,
+				A10039 /* MusicView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
