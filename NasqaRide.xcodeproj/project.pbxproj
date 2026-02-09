@@ -61,6 +61,8 @@
 		A10039 /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10040 /* MusicView.swift */; };
 		A10040 /* CallsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10041 /* CallsViewModel.swift */; };
 		A10041 /* CallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10042 /* CallsView.swift */; };
+		A10042 /* IncomingCallOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10043 /* IncomingCallOverlay.swift */; };
+		A10043 /* ActiveCallBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10044 /* ActiveCallBanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -120,6 +122,8 @@
 		B10040 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
 		B10041 /* CallsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsViewModel.swift; sourceTree = "<group>"; };
 		B10042 /* CallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsView.swift; sourceTree = "<group>"; };
+		B10043 /* IncomingCallOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingCallOverlay.swift; sourceTree = "<group>"; };
+		B10044 /* ActiveCallBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveCallBanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -339,8 +343,10 @@
 		E10019 /* Calls */ = {
 			isa = PBXGroup;
 			children = (
+				B10044 /* ActiveCallBanner.swift */,
 				B10042 /* CallsView.swift */,
 				B10041 /* CallsViewModel.swift */,
+				B10043 /* IncomingCallOverlay.swift */,
 			);
 			path = Calls;
 			sourceTree = "<group>";
@@ -479,6 +485,8 @@
 				A10039 /* MusicView.swift in Sources */,
 				A10040 /* CallsViewModel.swift in Sources */,
 				A10041 /* CallsView.swift in Sources */,
+				A10042 /* IncomingCallOverlay.swift in Sources */,
+				A10043 /* ActiveCallBanner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
