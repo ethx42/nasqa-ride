@@ -37,8 +37,8 @@ class SpotifyService: NSObject {
     var spotifyArtistName: String = ""
     /// Artwork image fetched via SPTAppRemote.imageAPI.
     var spotifyArtworkImage: UIImage?
-    /// Whether the Spotify app is installed on this device.
-    var isSpotifyInstalled: Bool = false
+    /// Error message if Spotify authorization fails (e.g., Spotify not installed).
+    var spotifyError: String?
 
     // MARK: - Private
 
@@ -109,26 +109,29 @@ class SpotifyService: NSObject {
 
     override init() {
         super.init()
-        // Check if Spotify app is installed on the device.
-        // Requires LSApplicationQueriesSchemes to include "spotify" in Info.plist.
-        if let spotifyURL = URL(string: "spotify:") {
-            let canOpen = UIApplication.shared.canOpenURL(spotifyURL)
-            isSpotifyInstalled = canOpen
-            print("🎵 SpotifyService init: canOpenURL(spotify:) = \(canOpen)")
-            print("🎵 SpotifyService init: isSpotifyInstalled = \(isSpotifyInstalled)")
-        } else {
-            print("⚠️ SpotifyService init: Failed to create spotify: URL")
-        }
+        print("🎵 SpotifyService initialized")
     }
 
     // MARK: - Authentication
 
     /// Opens the Spotify app for user authorization via app-to-app OAuth.
-    /// Passes an empty URI to avoid replacing the user's current playback.
+    /// Passes an empty URI to resume user's last track or play a random track.
     /// The actual access token arrives via the URL callback (handleOpenURL).
+    ///
+    /// The completion handler indicates whether Spotify is installed. If not installed,
+    /// spotifyError will be set with a user-friendly message.
     func authorize() {
-        appRemote.authorizeAndPlayURI("", asRadio: false) { _ in
-            // Token arrives via URL callback, not this completion handler
+        spotifyError = nil // Clear any previous error
+        appRemote.authorizeAndPlayURI("", asRadio: false) { [weak self] spotifyInstalled in
+            guard let self else { return }
+            Task { @MainActor in
+                if !spotifyInstalled {
+                    self.spotifyError = "Spotify app not installed. Please install Spotify from the App Store to use this feature."
+                    print("⚠️ SpotifyService: Spotify app not installed")
+                } else {
+                    print("✅ SpotifyService: Spotify app detected, waiting for OAuth callback...")
+                }
+            }
         }
     }
 

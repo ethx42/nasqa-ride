@@ -7,6 +7,7 @@ struct MusicView: View {
     @Environment(MediaPlaybackService.self) private var mediaService
     @Environment(SpotifyService.self) private var spotifyService
     @State private var viewModel = MusicViewModel()
+    @State private var showingSpotifyError = false
 
     var body: some View {
         VStack(spacing: 24) {
@@ -41,6 +42,14 @@ struct MusicView: View {
         .padding(NasqaTheme.screenEdgeMargin)
         .sheet(isPresented: $viewModel.showingMusicInfo) {
             musicInfoSheet
+        }
+        .alert("Spotify Not Available", isPresented: $showingSpotifyError) {
+            Button("OK") { showingSpotifyError = false }
+        } message: {
+            Text(spotifyService.spotifyError ?? "")
+        }
+        .onChange(of: spotifyService.spotifyError) { _, newError in
+            showingSpotifyError = (newError != nil)
         }
     }
 
@@ -117,28 +126,16 @@ struct MusicView: View {
     private var spotifyStatusBar: some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(spotifyService.isSpotifyInstalled ? (spotifyService.isConnected ? Color.green : Color.orange) : Color.red)
+                .fill(spotifyService.isConnected ? Color.green : Color.orange)
                 .frame(width: 12, height: 12)
 
-            if spotifyService.isSpotifyInstalled {
-                Text(spotifyService.isConnected ? "Spotify Connected" : "Spotify Available")
-                    .font(.body)
-                    .fontWeight(.medium)
-            } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Spotify Not Detected")
-                        .font(.body)
-                        .fontWeight(.medium)
-                        .foregroundStyle(.secondary)
-                    Text("Check Xcode console for debug info")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-            }
+            Text(spotifyService.isConnected ? "Spotify Connected" : "Spotify")
+                .font(.body)
+                .fontWeight(.medium)
 
             Spacer()
 
-            if spotifyService.isSpotifyInstalled && !spotifyService.isConnected {
+            if !spotifyService.isConnected {
                 Button(action: { spotifyService.authorize() }) {
                     Text("Connect")
                         .font(.body)
