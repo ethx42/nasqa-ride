@@ -77,7 +77,7 @@ struct PageIndicatorView: View {
         Group {
             switch viewModel.state {
             case .collapsed:
-                collapsedPill()
+                collapsedPill(orientation: orientation)
                     .transition(.scale.combined(with: .opacity))
             case .expanded:
                 expandedPill(orientation: orientation)
@@ -89,8 +89,9 @@ struct PageIndicatorView: View {
 
     // MARK: - Collapsed Pill
 
+    /// Collapsed pill with proper orientation dependency injection (SOLID: Dependency Inversion)
     @ViewBuilder
-    private func collapsedPill() -> some View {
+    private func collapsedPill(orientation: PageIndicatorViewModel.Orientation) -> some View {
         // Current page icon (centered, no additional indicators)
         Image(systemName: icons[currentPage])
             .font(.system(size: Layout.IconSize.collapsed, weight: .semibold))
@@ -105,18 +106,7 @@ struct PageIndicatorView: View {
                     viewModel.expand()
                 }
         )
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 5)
-                .onChanged { value in
-                    viewModel.startDrag()
-                    viewModel.updateDrag(translation: value.translation)
-                }
-                .onEnded { value in
-                    let orientation: PageIndicatorViewModel.Orientation =
-                        abs(value.translation.width) > abs(value.translation.height) ? .landscape : .portrait
-                    viewModel.endDrag(translation: value.translation, orientation: orientation)
-                }
-        )
+        .simultaneousGesture(pillDragGesture(orientation: orientation))
     }
 
     // MARK: - Expanded Pill
