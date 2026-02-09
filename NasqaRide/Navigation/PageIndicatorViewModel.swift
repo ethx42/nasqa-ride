@@ -10,7 +10,9 @@ final class PageIndicatorViewModel {
     var state: PillState = .collapsed
     var dragOffset: CGSize = .zero
     private(set) var isDragging: Bool = false
+    var isDimmed: Bool = false  // Collapsed pill becomes translucent after inactivity
     private var autoCollapseTask: Task<Void, Never>?
+    private var autoDimTask: Task<Void, Never>?
 
     // MARK: - Configuration
 
@@ -69,6 +71,7 @@ final class PageIndicatorViewModel {
         let haptic = UIImpactFeedbackGenerator(style: .medium)
         haptic.impactOccurred()
 
+        brighten()  // Cancel dimming when expanding
         state = .expanded
         scheduleAutoCollapse()
     }
@@ -77,12 +80,14 @@ final class PageIndicatorViewModel {
         state = .collapsed
         autoCollapseTask?.cancel()
         autoCollapseTask = nil
+        scheduleDim()  // Start dimming timer after collapse
     }
 
     func startDrag() {
         guard !isDragging else { return }
 
         isDragging = true
+        brighten()  // Cancel dimming when user starts dragging
 
         let haptic = UIImpactFeedbackGenerator(style: .medium)
         haptic.impactOccurred()
@@ -134,9 +139,11 @@ final class PageIndicatorViewModel {
         // Reset drag offset
         dragOffset = .zero
 
-        // Resume auto-collapse if expanded
+        // Resume auto-collapse if expanded, or schedule dimming if collapsed
         if state == .expanded {
             scheduleAutoCollapse()
+        } else {
+            scheduleDim()
         }
     }
 
@@ -155,6 +162,37 @@ final class PageIndicatorViewModel {
 
             if !Task.isCancelled {
                 collapse()
+            }
+        }
+    }
+
+    // MARK: - Dimming (Transparency)
+
+    /// Dims the collapsed pill after inactivity to reduce visual obstruction
+    func scheduleDim() {
+        guard state == .collapsed else { return }
+
+        autoDimTask?.cancel()
+
+        autoDimTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+
+            if !Task.isCancelled {
+                withAnimation(.easeInOut(duration: 0.5)) {
+                    isDimmed = true
+                }
+            }
+        }
+    }
+
+    /// Brightens the pill on any user interaction
+    func brighten() {
+        autoDimTask?.cancel()
+        autoDimTask = nil
+
+        if isDimmed {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                isDimmed = false
             }
         }
     }

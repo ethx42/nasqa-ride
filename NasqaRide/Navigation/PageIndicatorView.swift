@@ -89,6 +89,9 @@ struct PageIndicatorView: View {
                         "availableSpace": Double(availableSpace)
                     ])
                     // #endregion
+                    
+                    // Schedule initial dimming after inactivity
+                    viewModel.scheduleDim()
                 }
                 .offset(viewModel.dragOffset)
                 .animation(
@@ -133,6 +136,7 @@ struct PageIndicatorView: View {
             .frame(width: Layout.collapsedSize, height: Layout.collapsedSize)
         .background(glassBackground(shape: .circle))
         .contentShape(Circle())
+        .opacity(viewModel.isDimmed ? 0.4 : 1.0)
         .highPriorityGesture(
             TapGesture()
                 .onEnded { _ in
@@ -140,6 +144,7 @@ struct PageIndicatorView: View {
                     _dbg("collapsed-pill-TAP", h: "H3", ["isDragging": viewModel.isDragging])
                     // #endregion
                     guard !viewModel.isDragging else { return }
+                    viewModel.brighten()
                     viewModel.expand()
                 }
         )
