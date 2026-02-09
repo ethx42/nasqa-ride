@@ -59,6 +59,8 @@
 		A10037 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10038 /* ContactsService.swift */; };
 		A10038 /* MusicViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10039 /* MusicViewModel.swift */; };
 		A10039 /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10040 /* MusicView.swift */; };
+		A10040 /* CallsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10041 /* CallsViewModel.swift */; };
+		A10041 /* CallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10042 /* CallsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -116,6 +118,8 @@
 		B10038 /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
 		B10039 /* MusicViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicViewModel.swift; sourceTree = "<group>"; };
 		B10040 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
+		B10041 /* CallsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsViewModel.swift; sourceTree = "<group>"; };
+		B10042 /* CallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -181,6 +185,7 @@
 		E10005 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				E10019 /* Calls */,
 				E10006 /* Map */,
 				E10018 /* Music */,
 				E10016 /* Navigation */,
@@ -331,6 +336,15 @@
 			path = Music;
 			sourceTree = "<group>";
 		};
+		E10019 /* Calls */ = {
+			isa = PBXGroup;
+			children = (
+				B10042 /* CallsView.swift */,
+				B10041 /* CallsViewModel.swift */,
+			);
+			path = Calls;
+			sourceTree = "<group>";
+		};
 		F6656066012475163459ED8F /* Stats */ = {
 			isa = PBXGroup;
 			children = (
@@ -463,6 +477,8 @@
 				A10037 /* ContactsService.swift in Sources */,
 				A10038 /* MusicViewModel.swift in Sources */,
 				A10039 /* MusicView.swift in Sources */,
+				A10040 /* CallsViewModel.swift in Sources */,
+				A10041 /* CallsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
