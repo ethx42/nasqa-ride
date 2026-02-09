@@ -68,12 +68,12 @@ Plans:
   3. User can tap a recorded ride to see its breadcrumb trail displayed on the map
   4. User can export any recorded ride as a GPX file and import GPX files from the Files app to view and follow as routes on the map
   5. User can delete recorded rides and imported GPX routes, and the app handles malformed GPX files gracefully with error messages
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md -- Data foundation: models (BreadcrumbPoint, RecordedRide, ImportedGPXRoute, GPXDocument), services (RideRecordingService, GPXService), LocationService recording mode, GPX UTType and Info.plist
+- [ ] 03-02-PLAN.md -- Stats screen UI: ride list with stats, GPX route list, ride detail map view, GPX route detail map view, import/export/delete
+- [ ] 03-03-PLAN.md -- App wiring: service environment injection, crash recovery on launch, recording button on map, breadcrumb collection, MainTabView StatsView swap
 
 ### Phase 4: Media & Call Integration
 **Goal**: User can control music playback and manage phone calls entirely through giant glove-friendly controls without leaving the app
@@ -117,6 +117,6 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 |-------|---------------|--------|-----------|
 | 1. Foundation & Location | 3/3 | Complete | 2026-02-08 |
 | 2. Core Navigation | 5/7 | Gap closure | - |
-| 3. Ride Recording | 0/TBD | Not started | - |
+| 3. Ride Recording | 0/3 | Planned | - |
 | 4. Media & Call Integration | 0/TBD | Not started | - |
 | 5. Polish & Hardening | 0/TBD | Not started | - |
