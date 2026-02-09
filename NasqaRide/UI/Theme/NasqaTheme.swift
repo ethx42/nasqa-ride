@@ -15,4 +15,7 @@ enum NasqaTheme {
     // Page indicator
     static let pageDotSize: CGFloat = 12
     static let pageDotSpacing: CGFloat = 16
+
+    /// Lock button
+    static let lockButtonSize: CGFloat = 60
 }

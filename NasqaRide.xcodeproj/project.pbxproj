@@ -65,6 +65,8 @@
 		A10043 /* ActiveCallBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10044 /* ActiveCallBanner.swift */; };
 		SP10001 /* SpotifyiOS in Frameworks */ = {isa = PBXBuildFile; productRef = SP10002 /* SpotifyiOS */; };
 		A10044 /* SpotifyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10045 /* SpotifyService.swift */; };
+		A10045 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10046 /* ThemeManager.swift */; };
+		A10046 /* NasqaColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10047 /* NasqaColors.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -127,6 +129,8 @@
 		B10043 /* IncomingCallOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingCallOverlay.swift; sourceTree = "<group>"; };
 		B10044 /* ActiveCallBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveCallBanner.swift; sourceTree = "<group>"; };
 		B10045 /* SpotifyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyService.swift; sourceTree = "<group>"; };
+		B10046 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		B10047 /* NasqaColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NasqaColors.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -257,6 +261,7 @@
 				B10037 /* CallObserverService.swift */,
 				B10038 /* ContactsService.swift */,
 				B10045 /* SpotifyService.swift */,
+				B10046 /* ThemeManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -296,6 +301,7 @@
 			children = (
 				B10002 /* NasqaTheme.swift */,
 				B10003 /* Typography.swift */,
+				B10047 /* NasqaColors.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -499,6 +505,8 @@
 				A10042 /* IncomingCallOverlay.swift in Sources */,
 				A10043 /* ActiveCallBanner.swift in Sources */,
 				A10044 /* SpotifyService.swift in Sources */,
+				A10045 /* ThemeManager.swift in Sources */,
+				A10046 /* NasqaColors.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
