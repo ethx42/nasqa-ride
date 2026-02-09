@@ -119,16 +119,19 @@ struct PageIndicatorView: View {
         ZStack {
             // Background layer - visual only
             glassBackground(shape: .capsule)
-                .padding(Layout.expandedPadding)
 
             // Content layer - interactive (dots + handle)
+            // Enterprise: Complete gesture separation (no simultaneousGesture)
             Group {
                 if isVertical {
-                    // Landscape: Dots with individual tap+drag gestures
+                    // Landscape: Dedicated drag zones + tappable dots (zero overlap)
                     VStack(spacing: 0) {
+                        invisibleDragZone(orientation: .landscape)
+                            .frame(height: 16)
                         dotsStack(isVertical: true)
+                        invisibleDragZone(orientation: .landscape)
+                            .frame(height: 16)
                     }
-                    .simultaneousGesture(pillDragGesture(orientation: .landscape))
                 } else {
                     // Portrait: Handle + dots
                     VStack(spacing: 0) {
@@ -142,11 +145,19 @@ struct PageIndicatorView: View {
                     }
                 }
             }
-            .padding(Layout.expandedPadding)
         }
+        .padding(Layout.expandedPadding)
     }
 
-    // MARK: - Drag Handle
+    // MARK: - Drag Handle & Zones
+
+    /// Invisible drag zone for landscape mode (zero overlap with dots)
+    @ViewBuilder
+    private func invisibleDragZone(orientation: PageIndicatorViewModel.Orientation) -> some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .gesture(pillDragGesture(orientation: orientation))
+    }
 
     @ViewBuilder
     private func dragHandle(isVertical: Bool) -> some View {
