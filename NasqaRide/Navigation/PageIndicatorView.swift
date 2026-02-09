@@ -118,11 +118,10 @@ struct PageIndicatorView: View {
 
         Group {
             if isVertical {
-                // Landscape: No visible handle, entire pill is draggable
+                // Landscape: No visible handle, background is draggable (doesn't block dot taps)
                 VStack(spacing: 0) {
                     dotsStack(isVertical: true)
                 }
-                .highPriorityGesture(pillDragGesture(orientation: .landscape))
             } else {
                 // Portrait: Handle + dots, handle is primary drag surface
                 VStack(spacing: 0) {
@@ -137,7 +136,18 @@ struct PageIndicatorView: View {
             }
         }
         .padding(Layout.expandedPadding)
-        .background(glassBackground(shape: .capsule))
+        .background(
+            ZStack {
+                glassBackground(shape: .capsule)
+
+                // Invisible drag surface (landscape only) - doesn't block dot taps
+                if isVertical {
+                    Color.clear
+                        .contentShape(Capsule())
+                        .gesture(pillDragGesture(orientation: .landscape))
+                }
+            }
+        )
     }
 
     // MARK: - Drag Handle
