@@ -1,361 +1,662 @@
-# Pitfalls Research
+# Domain Pitfalls: Adding Theming + i18n to Existing SwiftUI App
 
-**Domain:** iOS Motorcycle Navigation App (Nasqa Ride)
-**Researched:** 2026-02-07
-**Confidence:** HIGH (majority verified with Apple documentation and multiple credible sources)
+**Domain:** UI Refactor (Theming + Internationalization)
+**Context:** NasqaRide - 5 existing screens, migration from hardcoded colors/strings
+**Researched:** 2026-02-09
+**Confidence:** HIGH (verified with official SwiftUI docs, WCAG standards, real-world migration experiences)
+
+## Executive Summary
+
+Adding theming and i18n to existing SwiftUI apps introduces specific migration challenges beyond greenfield implementation. The three highest-risk areas are:
+
+1. **Incomplete migration** - Mixed hardcoded/themed values creating inconsistent UI and blocking theme switching
+2. **Environment propagation failures** - Sheets/modals not receiving theme updates, especially on iOS 14/15
+3. **Layout breakage** - Fixed layouts breaking with long translations, requiring layout refactors
+
+Success requires systematic conversion, comprehensive testing across theme×language combinations, and careful attention to SwiftUI's environment propagation quirks.
 
 ---
 
 ## Critical Pitfalls
 
-Mistakes that cause rewrites, App Store rejection, or fundamental product failure.
+Mistakes that cause rewrites, major rework, or complete feature blockage.
 
-### Pitfall 1: Background GPS Draining Battery in Hours, Not Days
+### Pitfall 1: Incomplete Theme Migration (Mixed Hardcoded/Themed Values)
 
-**What goes wrong:**
-The app uses continuous high-accuracy GPS updates (`kCLLocationAccuracyBest` or `kCLLocationAccuracyBestForNavigation`) in the background without any power management strategy. Users report battery going from 100% to dead in 4-6 hours. Negative App Store reviews pile up. Users uninstall.
+**What goes wrong:**  
+Team partially migrates colors to theme system but leaves hardcoded `Color(.systemGreen)`, `.red`, or `Color(red:green:blue:)` scattered throughout codebase. Result: theme switching works for some UI elements but not others, creating Frankenstein UI where buttons are themed but backgrounds are hardcoded.
 
-**Why it happens:**
-First-time iOS developers set `desiredAccuracy = kCLLocationAccuracyBestForNavigation` and `allowsBackgroundLocationUpdates = true` and never adjust these during the ride lifecycle. They treat GPS as binary (on/off) rather than as a spectrum of accuracy/power tradeoffs. The developer tests with the phone plugged in during development and never notices the drain.
+**Why it happens:**  
+- Search-and-replace misses edge cases (inline Color() initializers, computed properties returning colors)
+- Components in separate files overlooked during migration
+- Conditional colors (`condition ? .green : .red`) missed by grep
+- Third-party component wrappers still use hardcoded colors
 
-**How to avoid:**
-1. Use `CLLocationUpdate.liveUpdates()` (the modern async/await API from WWDC 2023) which handles automatic pause/resume when stationary via the `isStationary` property.
-2. Dynamically adjust `desiredAccuracy` based on ride state: use `kCLLocationAccuracyBestForNavigation` only during active turn-by-turn approach (within ~500m of a maneuver), downgrade to `kCLLocationAccuracyHundredMeters` on long straight stretches.
-3. Set `pausesLocationUpdatesAutomatically = true` and configure `activityType = .automotiveNavigation` so iOS can intelligently pause updates.
-4. Set `allowsBackgroundLocationUpdates = true` ONLY when actively navigating, set it back to `false` when navigation ends.
-5. Test battery impact on a real device while riding (not plugged in, not in simulator).
+**Consequences:**  
+- Theme switching partially works, making it obvious to users something is broken
+- Impossible to validate contrast ratios for all themes (hardcoded values bypass theme constraints)
+- Must re-audit entire codebase to find stragglers, doubling migration time
+- Users report "theme doesn't work" → trust erosion
 
-**Warning signs:**
-- Energy gauge in Xcode Organizer shows "High" location energy impact
-- `CLLocationUpdate.isStationary` never returns `true` during testing (indicates pause logic is not configured)
-- Battery usage in Settings shows your app using >30% for a 1-hour session
-- Users report hot phone in pocket or on mount
+**Prevention:**  
+1. **Before migration starts:** Audit codebase with multi-pattern grep:
+   ```bash
+   # Find all color references (SwiftUI + UIKit)
+   rg "Color\(|\.foregroundColor|\.background\(|UIColor\."
+   ```
+2. **Create migration inventory:** Spreadsheet of every file with color references, mark as migrated when done
+3. **Linter rule:** Add SwiftLint custom rule forbidding raw `Color(...)` except in theme definition files
+4. **Atomic migration:** Migrate entire screen + all subcomponents together, not piecemeal
+5. **Visual diffing:** Screenshot before/after with same theme to catch visual regressions
 
-**Phase to address:**
-Early (Architecture) -- The location manager abstraction layer must be designed from the start with power states in mind. Retrofitting power management into a naive "always on best accuracy" architecture requires significant refactoring.
+**Detection (Warning Signs):**  
+- grep shows >5 Color references outside theme definition file after "migration complete"
+- Theme switching causes some views to partially update (e.g., text changes color but background doesn't)
+- QA reports "Settings button is still green on dark theme"
 
-**Confidence:** HIGH -- Verified with Apple Energy Efficiency Guide, Apple `allowsBackgroundLocationUpdates` documentation, WWDC 2023 CLLocationUpdate session, and multiple developer experience reports.
-
----
-
-### Pitfall 2: Location Permission Denial Cascade
-
-**What goes wrong:**
-The app requests "Always Allow" location permission on first launch with no context. The user sees a scary system dialog, selects "Don't Allow" or "Allow Once." The app is now permanently stuck without location access. The developer doesn't handle the denied state gracefully, leading to crashes, blank map screens, or confused users who don't know how to fix it.
-
-**Why it happens:**
-iOS has a progressive permission model that first-time developers don't understand. Since iOS 13, you cannot request "Always" permission directly -- the system shows "When In Use" first. If the user denies, you cannot re-prompt; the only path is sending them to Settings. Many developers also don't realize that requesting "Always" upfront shows a stripped-down prompt without the "Always" option visible. The user must first grant "When In Use," then the app can request upgrade to "Always," and even then the user gets a second system prompt or a Settings redirect.
-
-**How to avoid:**
-1. Show a custom pre-permission screen explaining WHY location is needed ("We need your precise location to navigate you on your motorcycle ride") BEFORE calling `requestWhenInUseAuthorization()`.
-2. Start with `requestWhenInUseAuthorization()` only. Get the app working with "When In Use" first.
-3. Request upgrade to `requestAlwaysAuthorization()` only AFTER the user has experienced value from navigation (e.g., after they start their first ride), not on first launch.
-4. Handle ALL authorization states gracefully: `.notDetermined`, `.restricted`, `.denied`, `.authorizedWhenInUse`, `.authorizedAlways`.
-5. If denied, show a clear in-app screen with a button that opens Settings via `UIApplication.openSettingsURLString`.
-6. Handle "approximate location" (reduced accuracy) with `requestTemporaryFullAccuracyAuthorization(withPurposeKey:)` -- a navigation app is non-functional with approximate location (accurate only to 1-20km, updated ~4 times/hour).
-7. Include a `NSLocationTemporaryUsageDescriptionDictionary` in Info.plist with a clear purpose key explaining why precise location is needed for navigation.
-
-**Warning signs:**
-- No custom pre-permission screen in the design
-- Location permission requested in `AppDelegate` / `App.init` before user sees any UI
-- No handling for `.denied` or `.authorizedWhenInUse` states
-- Crash logs from force-unwrapping `CLLocation` that is `nil`
-
-**Phase to address:**
-Early (Architecture) -- Permission flow is part of onboarding UX and must be designed into the navigation state machine from the beginning. The app must function in a degraded mode (show map without navigation) until permissions are granted.
-
-**Confidence:** HIGH -- Verified with Apple CLLocationManager documentation, WWDC 2020/2024 location authorization sessions, and iOS 14+ approximate location documentation.
+**Which phase addresses this:** Foundation phase (establish theme system, create inventory) + Migration phase (systematic conversion with verification)
 
 ---
 
-### Pitfall 3: MapKit Cannot Do Offline Routing
+### Pitfall 2: Environment Propagation to Sheets/Modals Fails
 
-**What goes wrong:**
-The developer assumes MapKit's `MKDirections` API works offline because Apple Maps on iPhone supports offline maps. They build the entire navigation stack on `MKDirections`, then discover it requires a network connection for every route calculation. When the rider enters a dead zone (mountain pass, tunnel, rural area), navigation silently fails -- no rerouting, no ETA updates, potentially no route display at all.
+**What goes wrong:**  
+User changes theme from light to dark, main app updates correctly, but sheet views (settings screen, confirmation modals) stay in light theme OR update to dark but refuse to switch back to light. Sheets inherit environment on initial presentation but don't receive live updates when environment changes.
 
-**Why it happens:**
-Apple Maps (the consumer app) added offline maps in iOS 17, but the MapKit developer framework does NOT expose this capability to third-party apps. `MKDirections.calculate()` makes a server request. There is no local routing engine in MapKit. Apple's developer forums confirm this limitation, and it has NOT changed as of WWDC 2025 (which added geocoding integration and cycling directions, but not offline routing for third-party apps).
+**Why it happens:**  
+- SwiftUI's `@Environment` propagation to sheets varies by iOS version:
+  - **iOS 15+**: Sheets inherit environment initially, but don't always update when parent environment changes
+  - **iOS 14**: Sheets may inherit but lose environment when dismissing/re-presenting
+  - **iOS 13**: Sheets don't inherit environment at all
+- `.sheet()` modifier captures environment at presentation time, not continuously
+- Theme changes after sheet is presented don't trigger sheet re-render
 
-**How to avoid:**
-1. Accept that MapKit is for map display only in offline scenarios. Use `MKTileOverlay` for custom offline tile rendering if needed.
-2. For offline routing, use a dedicated routing engine: consider OSRM (Open Source Routing Machine) compiled for iOS, or Mapbox Navigation SDK which bundles offline routing.
-3. Pre-calculate and cache the full route polyline and maneuver list before the ride starts (while still online). Store this as structured data (waypoints, turn instructions, distances) not just as a rendered polyline.
-4. Implement "route following" logic that tracks the rider's GPS position against the cached route, rather than repeatedly calling `MKDirections` for re-routing.
-5. If using MapKit for display, pre-cache map tiles for the route corridor before the ride begins (within the corridor of the planned route, plus a buffer for detours).
-6. Design the route pre-caching UX: show download progress, estimated storage, and allow the user to trigger download over WiFi before a ride.
+**Consequences:**  
+- Users see theme mismatch between main app and sheets (confusing, looks broken)
+- Workaround (close and reopen sheet) is poor UX
+- Bug reports: "Theme doesn't work in Settings"
+- If undetected until production, requires hotfix
 
-**Warning signs:**
-- Architecture has no concept of "offline mode" or "cached route"
-- `MKDirections.calculate()` calls happen during active navigation (not just route planning)
-- No error handling for `MKError.Code.loadingThrottled` or network failures during routing
-- App tested only in areas with strong cellular coverage
+**Prevention:**  
+1. **Explicit environment injection:** Pass theme explicitly to sheet views instead of relying on inheritance:
+   ```swift
+   .sheet(isPresented: $showingSettings) {
+       SettingsView()
+           .environment(\.theme, theme) // Explicit, not inherited
+           .environmentObject(themeManager) // For @EnvironmentObject
+   }
+   ```
+2. **UIKit fallback for iOS 14/13:** If supporting older iOS, apply theme at UIWindow level:
+   ```swift
+   UIApplication.shared.windows.forEach { window in
+       window.overrideUserInterfaceStyle = theme.isDark ? .dark : .light
+   }
+   ```
+3. **Test matrix:** Test every sheet/modal with theme switching on oldest supported iOS version
+4. **Force refresh workaround:** If necessary, close and reopen sheet when theme changes (non-ideal but functional)
 
-**Phase to address:**
-Early (Architecture) -- This is a FOUNDATIONAL decision. The entire navigation data layer depends on whether you use MapKit routing (online only) or bring your own routing engine. This cannot be deferred. The route caching strategy must be designed before any navigation UI work begins.
+**Detection (Warning Signs):**  
+- Sheet view doesn't update when theme toggle is pressed
+- Sheet updates to dark but won't switch back to light
+- `.environment(\.theme, ...)` missing from `.sheet()` modifiers
+- QA reports theme works "sometimes" but inconsistently
 
-**Confidence:** HIGH -- Verified via Apple Developer Forums threads confirming MapKit has no offline routing API, Apple MapKit documentation (MKDirections requires network), and WWDC 2025 MapKit session notes which did not mention offline routing for third-party apps.
-
----
-
-### Pitfall 4: App Store Rejection for Background Mode Abuse
-
-**What goes wrong:**
-The app declares `UIBackgroundModes` for `location` and `audio` in Info.plist but the reviewer determines the app doesn't justify persistent use of these modes. The app is rejected with a message like: "Your app declares support for audio in the UIBackgroundModes key in your Info.plist, but we were unable to find features that require persistent audio." Same rejection pattern for location background mode if the app doesn't demonstrate active navigation requiring background location.
-
-**Why it happens:**
-Apple App Review enforces that every declared background mode must have a visible, justified feature. First-time developers add background modes "just in case" or for convenience. They don't realize the reviewer will actively test whether background audio plays audible content and whether background location is used for real-time navigation. Apple rejected 12% of submissions in Q1 2025 for privacy-related issues, and background mode abuse is a common trigger.
-
-**How to avoid:**
-1. Only declare `UIBackgroundModes: location` if the app performs active turn-by-turn navigation in the background. The reviewer will verify this.
-2. Only declare `UIBackgroundModes: audio` if the app plays audible content (voice directions) in the background. Silent audio sessions don't count.
-3. Write detailed Review Notes explaining: "This app provides turn-by-turn motorcycle navigation. Background location is required to track the rider's position and provide upcoming turn alerts while the screen is off or the app is backgrounded. Background audio is required to speak turn-by-turn directions via the device speaker or Bluetooth headset."
-4. Include a demo video or step-by-step instructions showing the reviewer exactly how to trigger background navigation.
-5. Every `NSLocation*UsageDescription` string must specifically explain the motorcycle navigation use case. Generic strings like "This app uses your location" will be flagged.
-6. Include `NSLocationWhenInUseUsageDescription` AND `NSLocationAlwaysAndWhenInUseUsageDescription` (the old `NSLocationAlwaysUsageDescription` is deprecated).
-7. Ensure your Privacy Manifest (`PrivacyInfo.xcprivacy`) is complete and accurate -- Apple mandated this starting 2024 and enforces it strictly.
-
-**Warning signs:**
-- Background modes declared but no code path that actually uses them in background
-- Usage description strings are generic or copied from a template
-- No Review Notes prepared for submission
-- No Privacy Manifest file in the project
-- App doesn't actually function when backgrounded (crashes or stops)
-
-**Phase to address:**
-Middle (Feature Implementation) -- You need working background navigation before you can justify the background modes. But plan the Info.plist entries and usage descriptions early so you don't forget them at submission time.
-
-**Confidence:** HIGH -- Verified with Apple App Store Review Guidelines (section 2.5.4 on background modes), Apple Developer Forums rejection threads, and multiple App Store review checklist articles from 2025-2026.
+**Which phase addresses this:** Foundation phase (establish environment injection pattern) + Testing phase (verify all sheets across iOS versions)
 
 ---
 
-### Pitfall 5: Audio Session Conflicts Killing User's Music
+### Pitfall 3: Layout Breakage with Long Translations
 
-**What goes wrong:**
-The navigation app activates its `AVAudioSession` with `.playback` category and no mixing options. This immediately interrupts and silences the user's music (Spotify, Apple Music, podcasts). When the navigation voice prompt finishes, the user's music does not resume. The rider is now riding in silence. Alternatively, the app uses `.mixWithOthers` incorrectly, causing the lock screen Now Playing controls to break or permanently stopping the other app's audio stream.
+**What goes wrong:**  
+English strings fit perfectly in 60pt buttons, but Spanish translations overflow, truncate with "...", or cause buttons to expand beyond screen width. German translations wrap to 3+ lines, making buttons 180pt tall and breaking glove-friendly 60pt minimum touch target. Fixed `.frame(width: 200)` constraints clip text in verbose languages.
 
-**Why it happens:**
-`AVAudioSession` categories are non-mixable by default. If you set category `.playback` without options, your session interrupts all other audio. The correct approach for navigation is nuanced: you need to duck music (lower its volume) during voice prompts, interrupt spoken audio (pause podcasts), and then deactivate your session so music resumes. Most developers don't understand the difference between `.duckOthers`, `.mixWithOthers`, and `.interruptSpokenAudioAndMixWithOthers`, or they leave the session active between prompts.
+**Why it happens:**  
+- English is typically shortest language; Spanish/German/Greek are 30-50% longer
+- Hardcoded `.frame(width: ...)` constraints don't account for translation expansion
+- Developer tests only in English, never sees layout issues
+- SwiftUI's automatic sizing works for plain `Text` but fails with complex layouts (HStack with spacer, fixed-width containers)
 
-**How to avoid:**
-1. Use `AVAudioSession` category `.playback` with options: `.duckOthers` AND `.interruptSpokenAudioAndMixWithOthers`. This is Apple's official recommendation for navigation apps.
-2. Do NOT activate the audio session until a voice prompt needs to play. Keep it inactive between prompts.
-3. After each voice prompt finishes playing, deactivate the session with `setActive(false, options: .notifyOthersOnDeactivation)`. The `.notifyOthersOnDeactivation` flag tells the music app it can resume.
-4. Do NOT register for `MPRemoteCommandCenter` or set `MPNowPlayingInfoCenter` -- navigation prompts are transient, not "now playing" content. Registering these will make your app the "now playing" app and can permanently silence other apps.
-5. Test with Spotify, Apple Music, and a podcast app simultaneously. Verify: music ducks during prompts, podcasts pause during prompts, both resume after prompts finish.
+**Consequences:**  
+- App is unusable in Spanish (buttons truncated, can't read full text)
+- Glove-friendly constraints violated (buttons too tall or too narrow)
+- Layout shifts between languages break muscle memory for power users
+- Spanish-speaking users feel like second-class citizens
 
-**Warning signs:**
-- Audio session is activated in `viewDidLoad` or app launch and never deactivated
-- Using `.mixWithOthers` alone (breaks lock screen controls for other apps)
-- Music app shows as paused after navigation prompt plays
-- No call to `setActive(false, options: .notifyOthersOnDeactivation)` anywhere in codebase
-- Lock screen shows your app as "Now Playing" instead of the user's music app
+**Prevention:**  
+1. **Test with Double-Length Pseudolanguage:** Xcode's built-in pseudo-localization doubles string length to stress-test layouts:
+   - Go to **Product > Scheme > Edit Scheme > Options > App Language > Double-Length Pseudolanguage**
+   - Run app, verify all text visible and buttons still 60pt+ touch targets
+2. **Avoid fixed widths:** Replace `.frame(width: 200)` with flexible constraints:
+   ```swift
+   // ❌ BAD: Fixed width clips long translations
+   .frame(width: 200)
+   
+   // ✅ GOOD: Min width with flexibility
+   .frame(minWidth: 200)
+   
+   // ✅ GOOD: Max width with wrapping
+   .frame(maxWidth: .infinity)
+   .lineLimit(nil) // Allow text wrapping
+   ```
+3. **Concise string keys:** Provide context to translators so they can write concise translations:
+   ```swift
+   // ❌ BAD: No context, translator might write verbose phrase
+   String(localized: "start")
+   
+   // ✅ GOOD: Context helps translator stay concise
+   String(localized: "button.start.ride", comment: "Button label - keep short, shown on 60pt button")
+   ```
+4. **Minimum touch target enforcement:** Use `.frame(minHeight: 60, minWidth: 60)` on all interactive elements, allow expansion but never shrinkage
+5. **Test in Spanish:** Before marking migration complete, switch device language to Spanish and navigate entire app
 
-**Phase to address:**
-Middle (Feature Implementation) -- Audio session management must be implemented when voice directions are added. But the architecture should plan for transient audio sessions from the start.
+**Detection (Warning Signs):**  
+- `.frame(width: ...)` without `minWidth`/`maxWidth` flexibility
+- No pseudo-localization testing in test plan
+- String catalog comments missing context for translators
+- Text truncation ("...") appears in Spanish builds
 
-**Confidence:** HIGH -- Verified with Apple's official "Audio Guidelines By App Type" documentation (navigation/transit app section), Apple `interruptSpokenAudioAndMixWithOthers` documentation, and multiple developer forum threads.
-
----
-
-### Pitfall 6: iPhone Camera Damage from Motorcycle Vibration
-
-**What goes wrong:**
-This is a product/UX pitfall, not a code pitfall. Users mount their iPhone on motorcycle handlebars for navigation. High-frequency vibrations from the engine permanently damage the iPhone's optical image stabilization (OIS) and closed-loop autofocus (AF) camera systems. Users blame your app for encouraging them to mount their phone. Apple has published an official support article warning about this.
-
-**Why it happens:**
-Motorcycle engines (especially high-power/high-volume engines) transmit vibrations through the chassis and handlebars at frequencies that degrade the camera's gyroscopic stabilization hardware. This is physical damage that cannot be fixed with software. Apple's official recommendation is to NOT attach iPhones to motorcycles with high-power engines, and to use a vibration-dampening mount for lower-power vehicles (mopeds, scooters), noting that even dampening mounts reduce but don't eliminate risk.
-
-**How to avoid:**
-1. Include an in-app warning during onboarding about mounting risks, citing Apple's support article (https://support.apple.com/en-us/102175).
-2. Recommend vibration-dampening mounts specifically. Consider partnering with or recommending specific mount brands.
-3. Design the app to work primarily via audio directions and Bluetooth headset, reducing reliance on screen viewing while riding.
-4. Consider a "pocket mode" where the screen stays off and all navigation is audio-only, minimizing the incentive to mount the phone.
-5. Include this warning in App Store description and support documentation to limit liability.
-
-**Warning signs:**
-- App marketing shows iPhone mounted directly on motorcycle handlebars without a dampening mount
-- No in-app warning about vibration risk
-- UI design assumes the rider is constantly looking at the screen (encourages mounting)
-
-**Phase to address:**
-Early (Architecture/UX Design) -- The fundamental UX decision of "audio-first vs. screen-first" navigation affects the entire UI architecture. If the app is designed audio-first (which it should be for safety AND hardware protection), the UI architecture is fundamentally different from a screen-first design.
-
-**Confidence:** HIGH -- Verified with Apple Support article (https://support.apple.com/en-us/102175), iFixit investigation, and multiple motorcycle forum discussions confirming real-world camera damage.
+**Which phase addresses this:** Migration phase (refactor fixed layouts to flexible) + Testing phase (pseudo-localization, Spanish device testing)
 
 ---
 
-## Technical Debt Patterns
+### Pitfall 4: String Type Confusion (String vs LocalizedStringKey)
 
-Shortcuts that seem reasonable but create long-term problems.
+**What goes wrong:**  
+Developer converts all visible strings to `String(localized: "key")` but Xcode's String Catalog doesn't automatically extract them. Or developer uses plain `String` types for variables/parameters, blocking localization even though strings are passed to `Text()` views. Result: Strings appear in English-only build, String Catalog is empty or incomplete.
 
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Using `CLLocationManager` delegate pattern instead of `CLLocationUpdate` async API | Familiar pattern, more tutorials available | Misses automatic pause/resume, harder to integrate with Swift concurrency, more boilerplate code | Never for new iOS 17+ projects. The async API is simpler and more power-efficient. |
-| Storing cached routes as JSON files instead of structured database | Quick to implement, easy to debug | No query capability, no partial updates, no storage management, slow for large route collections | MVP only. Migrate to SwiftData before v1.0 release. |
-| Hardcoding map tile URLs instead of using a configuration system | Faster initial setup | Cannot switch tile providers, cannot update URLs without app update, breaks if provider changes endpoints | Never. Use a configuration file or remote config from day one. |
-| Skipping the pre-permission screen | Fewer screens to build, faster to first navigation | 25% lower permission grant rate (industry data), users deny and can't easily recover | Never. The 10 minutes to build this screen pays for itself in user retention. |
-| Using `Timer` for periodic location checks instead of native location services | Simple mental model | Terrible battery life, doesn't work reliably in background, fights iOS power management | Never. iOS has purpose-built APIs for every location monitoring pattern. |
-| Testing only in simulator for GPS features | Faster iteration, no physical device needed | Simulator GPS is fake -- no battery impact, no real accuracy variation, no background suspension behavior, no thermal throttling | Development iteration only. Must test on real device weekly minimum. |
+**Why it happens:**  
+- SwiftUI `Text()` accepts `LocalizedStringKey`, which auto-localizes, but also accepts plain `String`, which doesn't
+- When passing strings through variables/parameters, type inference chooses `String` over `LocalizedStringKey`
+- String Catalog auto-extraction requires `SWIFT_EMIT_LOC_STRINGS` build setting enabled (off by default in older projects)
+- Developers assume all strings in `Text()` are automatically localized (not true for variables)
 
-## Integration Gotchas
+**Consequences:**  
+- App compiles successfully but strings don't localize
+- String Catalog appears empty or has gaps
+- Manual string file editing required (error-prone, defeats String Catalog purpose)
+- Discovered late in testing, requires refactor of variable types across codebase
 
-Common mistakes when connecting to external services and iOS subsystems.
+**Prevention:**  
+1. **Enable String Catalog extraction:** Verify build settings:
+   - `SWIFT_EMIT_LOC_STRINGS = YES`
+   - "Use Compiler to Extract Swift Strings" enabled in Build Settings
+2. **Use `LocalizedStringKey` for parameters:**
+   ```swift
+   // ❌ BAD: Plain String won't localize
+   struct CustomButton: View {
+       let label: String
+       var body: some View { Text(label) } // Won't localize
+   }
+   
+   // ✅ GOOD: LocalizedStringKey enables localization
+   struct CustomButton: View {
+       let label: LocalizedStringKey
+       var body: some View { Text(label) } // Will localize
+   }
+   ```
+3. **Explicit `String(localized:)` for computed properties:**
+   ```swift
+   // ❌ BAD: Enum raw value is plain String
+   enum Tab: String { case home, settings }
+   
+   // ✅ GOOD: Explicit localization
+   enum Tab {
+       case home, settings
+       var label: String {
+           switch self {
+           case .home: String(localized: "tab.home")
+           case .settings: String(localized: "tab.settings")
+           }
+       }
+   }
+   ```
+4. **Post-build verification:** After each build, check String Catalog auto-extraction added expected strings
 
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| Bluetooth Audio (HFP/A2DP) | Assuming Bluetooth audio is always stereo A2DP. When ANY audio input is active, Bluetooth switches to mono HFP (~8kHz). If you use `.playAndRecord` category, all Bluetooth audio drops to phone-call quality. | Use `.playback` category (output only). Navigation apps speak directions -- they don't record. Only use `.playAndRecord` if you add a voice-command feature, and document the audio quality tradeoff. |
-| MapKit Tile Server | Making rapid successive `MKDirections.calculate()` calls (e.g., re-routing every GPS update). Apple throttles requests and returns `MKError.loadingThrottled`. No published rate limit -- Apple says "user speed." | Cache the last calculated route. Only re-route when the rider deviates beyond a threshold (e.g., >200m from route). Implement exponential backoff on throttle errors. Practical limit appears to be ~50 rapid calculations. |
-| `MKMapView` Overlays | Adding/removing overlays on every location update, causing map flicker and CPU spikes. | Batch overlay updates. Use `MKPolylineRenderer` for the route and update the rendered portion, not the overlay itself. Only recreate overlays when the route actually changes. |
-| `AVSpeechSynthesizer` | Creating a new synthesizer instance for each direction prompt. The synthesizer has startup latency and may clip the first syllable. | Create ONE `AVSpeechSynthesizer` instance at navigation start. Reuse it for all prompts. Pre-warm it with a silent utterance if needed. |
-| CarPlay | Assuming you can just add CarPlay support later. CarPlay requires a special entitlement from Apple, uses a separate UI framework (`CPTemplate`), and has strict UX requirements for navigation apps (must show turn-by-turn maneuvers). | Apply for the CarPlay navigation entitlement early (Apple approval takes days to weeks). Design the navigation data model to be UI-agnostic from the start so the same route/maneuver data can drive both the phone UI and CarPlay templates. |
-| `ProcessInfo.ThermalState` | Ignoring thermal state entirely. iPhone mounted in direct sunlight on a motorcycle gets extremely hot. iOS throttles GPS accuracy and CPU when thermal state reaches `.serious` or `.critical`. | Monitor `ProcessInfo.processInfo.thermalState` via `ProcessInfo.thermalStateDidChangeNotification`. When thermal state is `.serious`, reduce location accuracy, dim the screen, and warn the user. When `.critical`, consider switching to audio-only mode. |
+**Detection (Warning Signs):**  
+- String Catalog file exists but has <40 entries when app has 40-50 strings
+- Variables typed as `String` passed to `Text()` views
+- Build setting `SWIFT_EMIT_LOC_STRINGS` is `NO`
+- Spanish build shows English strings (they aren't being looked up)
 
-## Performance Traps
+**Which phase addresses this:** Foundation phase (configure build settings, establish `LocalizedStringKey` pattern) + Migration phase (convert variable types)
 
-Patterns that work during development but fail during real rides.
+---
 
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| Rendering full route polyline with thousands of points on every frame | Map scrolling becomes jerky, CPU spikes during zoom, battery drains faster | Use Douglas-Peucker line simplification. Render only the visible portion of the route. Use `MKPolyline` with reduced point count for zoomed-out views. | Routes >50km with detailed waypoints |
-| Storing all cached map tiles in memory (no disk cache eviction) | App memory grows continuously, iOS kills the app in background, re-launch loses navigation state | Implement LRU disk cache with a configurable size cap (e.g., 500MB). Use `NSCache` for in-memory layer with automatic eviction. Monitor memory warnings via `didReceiveMemoryWarning`. | After caching tiles for 3-4 routes (~200MB+ of tiles) |
-| Geocoding every GPS coordinate for display ("You are on Main Street") | API throttled after rapid calls, UI shows stale street names, unnecessary network usage | Geocode only at significant position changes (>100m) or when the rider requests it. Cache recent geocoding results. Use the new MapKit geocoding API (WWDC 2025) which replaced `CLGeocoder`. | Continuous navigation at highway speeds |
-| Re-calculating ETA on every GPS update | Server requests pile up, MKDirections throttled, ETA display flickers | Calculate ETA at route start, then estimate remaining time locally based on distance remaining and current speed. Re-calculate via server only on re-route events. | Any ride longer than 10 minutes |
-| `MKMapView` not reusing annotation views | Scroll performance degrades with many POIs, memory grows unbounded | Use `MKMapView.dequeueReusableAnnotationView(withIdentifier:)`. Register annotation view classes with `register(_:forAnnotationViewWithReuseIdentifier:)`. | Map view with >50 visible annotations |
+## Moderate Pitfalls
 
-## Security Mistakes
+Mistakes that cause delays, technical debt, or require rework but don't block launch.
 
-Domain-specific security issues beyond general iOS security.
+### Pitfall 5: Performance Issues with @Environment Closures
 
-| Mistake | Risk | Prevention |
-|---------|------|------------|
-| Storing full ride history with GPS coordinates in plaintext on device | If device is stolen or backup is accessed, reveals rider's home address, workplace, and daily patterns. Motorcycle riders are high-value theft targets. | Encrypt ride history at rest using iOS Data Protection (file protection level `.completeUnlessOpen` at minimum). Consider not storing start/end points at full precision. Offer a "delete ride history" feature. |
-| Transmitting GPS coordinates to a server without TLS certificate pinning | Man-in-the-middle attacks can track rider location in real time. Relevant for riders in high-risk areas. | Use App Transport Security (ATS) defaults. If connecting to your own backend, implement certificate pinning. Minimize server-side location data retention. |
-| Caching map tiles from authenticated tile servers without securing the cache | Tile cache could reveal which areas the user has navigated to, even after ride history is deleted. | Store tile cache in the app's `Caches` directory (automatically excluded from backups). Implement cache expiry. Offer "clear map cache" in settings. |
-| Not implementing App Tracking Transparency (ATT) when using analytics | App Store rejection and potential fine. Apple requires ATT prompt for any form of user tracking, including analytics that link to advertising identifiers. | If using any analytics beyond Apple's own frameworks, implement `ATTrackingManager.requestTrackingAuthorization()`. If you only use Apple's analytics, you may not need ATT -- but verify with current guidelines. |
+**What goes wrong:**  
+Theme manager exposes functions via `@Environment`, causing views to re-render excessively. Simple button re-evaluates 6+ times on initial presentation instead of once. App feels sluggish when switching themes due to whole view hierarchy re-rendering instead of just affected views.
 
-## UX Pitfalls
+**Why it happens:**  
+- Passing closures through `@Environment` causes SwiftUI to consider environment "changed" on every view update, even when closure is identical
+- SwiftUI can't compare closures for equality, so assumes they always changed
+- Theme manager with `@Published var currentTheme` triggers all observers, even views not using theme
 
-Common user experience mistakes in motorcycle navigation apps.
+**Consequences:**  
+- Theme switching feels slow (200-500ms delay instead of instant)
+- Battery drain from excessive re-renders
+- Scrolling performance degrades in lists with themed cells
+- Instruments shows excessive view body evaluations
 
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| Small touch targets that require precise taps | Rider wearing gloves cannot operate the app. This is THE core differentiator of Nasqa Ride -- getting this wrong defeats the purpose. | Minimum touch target: 1cm x 1cm (44x44 points is Apple minimum; go larger: 60x60 or 80x80 points). Use swipe gestures instead of button taps where possible. Test with actual motorcycle gloves on a real device. |
-| Requiring text input for destination entry while riding | Dangerous and impossible with gloves. Rider must stop, remove gloves, type, re-glove, continue. | Voice-based destination entry (Siri Shortcuts integration), pre-planned routes (set up before riding), and recent/favorite destinations with one-tap access. |
-| Bright white UI in daytime or dark UI at night without auto-switching | Screen unreadable in direct sunlight, or blinding at night. Motorcycle riders are outdoors in varying conditions constantly. | Implement automatic day/night mode based on ambient light sensor AND time of day. Use high-contrast colors visible in direct sunlight. Support system Dynamic Type for readability. |
-| Showing detailed map information while riding | Rider looks at screen for too long trying to read details. Safety hazard. | Simplified "ride mode" with only essential info: next turn direction, distance to turn, current speed. Large, glanceable graphics. Voice guidance as primary navigation channel. |
-| No haptic/audio confirmation for button presses | Rider wearing gloves can't feel if they successfully tapped a button. | Use `UIImpactFeedbackGenerator` (heavy style) for button confirmations. Add short audio feedback tones. Note: haptic feedback may be reduced by a phone case or mount. |
-| Asking rider to interact with the app while moving | Dangerous distraction. Potential legal liability. | Lock the UI during active navigation. Only show essential info. All interactions happen before ride starts or after it ends. Emergency stop/cancel via single large button or physical button (volume button via `MPRemoteCommandCenter`). |
+**Prevention:**  
+1. **Use `@EnvironmentObject` instead of closures:**
+   ```swift
+   // ❌ BAD: Closure in environment causes excessive invalidation
+   struct ThemeEnvironmentKey: EnvironmentKey {
+       static var defaultValue: () -> Theme = { .light }
+   }
+   
+   // ✅ GOOD: Observable object with granular updates
+   @Observable class ThemeManager {
+       var currentTheme: Theme
+   }
+   ```
+2. **Granular `@Published` properties:** Instead of single `@Published var theme: Theme`, expose individual properties:
+   ```swift
+   // ❌ BAD: Any theme property change notifies all observers
+   @Published var theme: Theme
+   
+   // ✅ GOOD: Only observers of specific property get notified
+   @Published var primaryColor: Color
+   @Published var backgroundColor: Color
+   ```
+3. **Use computed properties instead of stored:** For derived theme values, use computed properties so they're recalculated only when accessed:
+   ```swift
+   var buttonColor: Color {
+       currentTheme == .dark ? .white : .black // Computed, not stored
+   }
+   ```
+4. **Profile with Instruments:** Use Xcode's SwiftUI Instrument (WWDC25) to visualize view invalidation, identify unnecessary re-renders
 
-## "Looks Done But Isn't" Checklist
+**Detection (Warning Signs):**  
+- Theme switching takes >100ms to update UI
+- Instruments shows view body re-evaluated 5+ times for single theme change
+- `@Environment` holds closure type `() -> SomeValue`
+- Scrolling frame rate drops in themed list views
 
-Things that appear complete but are missing critical pieces.
+**Which phase addresses this:** Foundation phase (choose `@EnvironmentObject` over closures) + Polish phase (profile with Instruments, optimize granularity)
 
-- [ ] **Background Location:** Works in simulator but not on real device -- verify background location works when the app is actually backgrounded on a physical device (not just "simulated" background in Xcode). Test by locking the phone for 5 minutes during a drive.
-- [ ] **Voice Directions:** Play through the device speaker but not through Bluetooth -- verify `AVAudioSession` route is correctly configured for Bluetooth output. Test with AirPods, motorcycle Bluetooth headset (e.g., Cardo/Sena), and car Bluetooth.
-- [ ] **Offline Maps:** Tiles cached but route not cached -- verify the actual turn-by-turn maneuver list and route polyline are stored locally, not just the visual map tiles. Put the phone in Airplane Mode and try to navigate a cached route.
-- [ ] **Permission Handling:** Works when permissions are granted but crashes when denied -- test every combination: no permission, When In Use only, Always, approximate location, denied after previously allowed. Use Settings to revoke permissions mid-ride.
-- [ ] **Re-routing:** Works online but fails silently offline -- verify the app detects route deviation and either re-routes locally or clearly tells the rider it cannot re-route without connectivity.
-- [ ] **Audio Ducking:** Works with Apple Music but not with Spotify -- test with at least 3 audio apps. Third-party apps may handle interruptions differently.
-- [ ] **Screen Keep-Alive:** `isIdleTimerDisabled` set but not working after iOS 13 scene support -- if using `UIScene`, set `isIdleTimerDisabled` on BOTH `UIApplication.shared` and the scene's connected `UIWindow`. Test by not touching the screen for 2 minutes during navigation.
-- [ ] **Night Mode:** Auto-switches theme but doesn't dim the map -- `MKMapView` has separate styling. Use `overrideUserInterfaceStyle` on the map view or switch to a dark map style at night.
-- [ ] **Memory Under Pressure:** App works for short rides but crashes on long ones -- test a 2+ hour simulated ride. Monitor memory in Instruments. Verify tile cache eviction works under memory pressure.
-- [ ] **Thermal Handling:** App works in cool weather but fails in summer heat with mounted phone in direct sunlight -- test with phone in a warm environment. Monitor `ProcessInfo.thermalState` changes.
+---
 
-## Recovery Strategies
+### Pitfall 6: Contrast Validation Missing from Theme System
 
-When pitfalls occur despite prevention, how to recover.
+**What goes wrong:**  
+Designer creates new theme with aesthetically pleasing low-contrast colors (e.g., light gray text on white background). App ships with beautiful but inaccessible theme that violates WCAG AA (4.5:1 minimum). Users with low vision can't read text. App fails accessibility audits, blocked from enterprise sales.
 
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| Battery drain architecture (always-on GPS) | MEDIUM | Introduce a location manager abstraction layer that wraps CLLocationManager/CLLocationUpdate. Implement power states. Does not require UI changes but requires touching every call site. |
-| Permission denial (no graceful handling) | LOW | Add permission state checks and recovery UI. Can be patched without architectural changes. |
-| MapKit offline routing dependency | HIGH | Fundamental data layer rewrite. Must introduce a separate routing engine (OSRM/Mapbox), route caching system, and offline detection. This is why getting it right initially matters. |
-| App Store rejection for background modes | LOW | Fix usage descriptions, add Review Notes, resubmit. Typically resolved in 1-2 resubmission cycles. |
-| Audio session killing user's music | MEDIUM | Refactor audio session lifecycle to activate/deactivate per prompt. Requires understanding the nuanced options but the code changes are localized to the audio manager. |
-| Camera damage complaints | LOW (technical) / HIGH (reputation) | Add in-app warning, update marketing materials. No code fix exists for physical damage. Reputation damage from angry users is harder to recover from. |
+**Why it happens:**  
+- Designers prioritize aesthetics over accessibility
+- No automated contrast checking in theme definition
+- Manual validation with contrast checker tools forgotten or skipped
+- PRD specifies 4.5:1 minimum but no enforcement mechanism
 
-## Pitfall-to-Phase Mapping
+**Consequences:**  
+- WCAG compliance failure (legal risk under ADA, European Accessibility Act)
+- Users with low vision cannot use app
+- Negative App Store reviews citing accessibility issues
+- Enterprise sales blocked by accessibility audit failures
+- Must redesign themes post-launch (expensive, embarrassing)
 
-How roadmap phases should address these pitfalls.
+**Prevention:**  
+1. **Contrast validation in theme definition:** Add compile-time or runtime assertions:
+   ```swift
+   struct Theme {
+       let foreground: Color
+       let background: Color
+       
+       init(foreground: Color, background: Color) {
+           self.foreground = foreground
+           self.background = background
+           
+           #if DEBUG
+           // Validate contrast ratio ≥ 4.5:1
+           let ratio = contrastRatio(foreground, background)
+           assert(ratio >= 4.5, "Theme fails WCAG AA: \(ratio):1 contrast")
+           #endif
+       }
+   }
+   ```
+2. **Use SwiftUI dynamic colors:** `.primary`, `.secondary` automatically adapt to light/dark mode with sufficient contrast
+3. **Test with Accessibility Inspector:** Xcode's Accessibility Inspector can verify contrast ratios for selected UI elements
+4. **Automated testing:** Include contrast validation in UI test suite:
+   ```swift
+   func testThemeContrastRatios() {
+       for theme in Theme.allCases {
+           XCTAssertGreaterThanOrEqual(theme.contrastRatio, 4.5)
+       }
+   }
+   ```
+5. **Use external tools:** WebAIM Contrast Checker or Contrasts.app (macOS) for manual verification during design phase
 
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| Battery drain from GPS | Phase 1 (Core Architecture) | Instrument a 1-hour ride on real device. Battery usage must be <15% per hour with screen off. |
-| Location permission cascade | Phase 1 (Core Architecture) | Test all 6 permission states manually. App must be functional (show map, allow route planning) even with only "When In Use" permission. |
-| MapKit offline routing gap | Phase 1 (Core Architecture) | Navigate a previously cached route in Airplane Mode. All turns and maneuvers must still display/speak. |
-| App Store rejection risk | Phase 2-3 (Feature Implementation) | Pre-review checklist: all Info.plist keys present, usage descriptions specific to motorcycle navigation, Privacy Manifest complete, Review Notes drafted. |
-| Audio session conflicts | Phase 2 (Voice Directions) | Play Spotify, start navigation, hear voice prompt duck music, music resumes at full volume after prompt. Test with podcast app (should pause, not duck). |
-| Camera vibration damage | Phase 1 (Onboarding/UX) | Onboarding flow includes vibration warning screen. App defaults to audio-first navigation mode. |
-| Bluetooth audio quality drop | Phase 2 (Audio Integration) | Voice direction plays at full quality through Bluetooth headset while music is also playing. Verify `.playback` category (not `.playAndRecord`) is used. |
-| OLED screen burn-in | Phase 3 (Polish) | Screen dims after 30 seconds of no interaction. Map elements shift periodically. Dark mode uses true black background. |
-| Thermal throttling on mount | Phase 3 (Polish) | Monitor thermal state during 1-hour summer ride test. App reduces power consumption when thermal state reaches `.serious`. |
-| Memory leaks during long rides | Phase 2-3 (Integration Testing) | Run Instruments Leaks tool during a 2-hour simulated ride. Zero growth in retained objects over time. Tile cache stays within bounds. |
-| SwiftUI re-render performance | Phase 2 (UI Implementation) | Profile map view with Instruments. No unnecessary SwiftUI body re-evaluations during steady-state navigation. Use `@Observable` (not `ObservableObject`) for iOS 17+. |
-| MKDirections rate throttling | Phase 2 (Route Calculation) | Simulate rapid route deviation. App handles `MKError.loadingThrottled` gracefully with exponential backoff. No error shown to user unless re-route fails 3 times. |
+**Detection (Warning Signs):**  
+- Theme definition has no contrast validation code
+- Light-colored text on light backgrounds (or dark on dark)
+- Designer chooses colors purely by aesthetics without contrast checker
+- No accessibility audit in test plan
 
-## First-Time iOS Developer Specific Warnings
+**Which phase addresses this:** Foundation phase (add contrast validation to theme definition) + Testing phase (automated contrast tests)
 
-These pitfalls are especially relevant for an experienced engineer new to iOS.
+---
 
-### Swift/SwiftUI Gotchas
+### Pitfall 7: 8-Bit Design Constraints Conflict with Accessibility
 
-1. **Retain cycles with closures:** Every closure that captures `self` in a class-based context must use `[weak self]`. CLLocationManager delegates, NotificationCenter observers, and Timer callbacks are common leak sources. Use Xcode's Memory Graph debugger regularly.
+**What goes wrong:**  
+8-bit design mandate (no gradients, solid colors, sharp corners, minimalist aesthetic) creates accessibility issues. Flat, low-contrast UI elements hard to distinguish. No shadows/depth cues make buttons indistinguishable from backgrounds. Users can't tell what's interactive.
 
-2. **`@State` vs `@Binding` vs `@Observable`:** For iOS 17+, prefer the new `@Observable` macro over `ObservableObject`/`@Published`. It's more performant and causes fewer unnecessary re-renders. `@State` is for view-local state only.
+**Why it happens:**  
+- Aesthetic goals (8-bit retro look) conflict with accessibility requirements (clear affordances, depth cues)
+- Minimalist design removes visual hierarchy (shadows, gradients, borders) that guide users
+- High-contrast requirement conflicts with "solid colors only" if not carefully implemented
 
-3. **Main thread violations:** All UI updates must happen on `@MainActor`. CLLocationManager delegate callbacks are NOT guaranteed to be on the main thread (the new `CLLocationUpdate` async API delivers on the calling task's executor, which is better). Use `@MainActor` on your view models.
+**Consequences:**  
+- Users can't identify interactive elements (buttons look like labels)
+- Glanceability suffers without depth cues (everything looks flat)
+- Accessibility users struggle to navigate (no clear visual hierarchy)
+- Violates iOS Human Interface Guidelines for clarity and discoverability
 
-4. **Xcode build settings maze:** Capabilities (Background Modes, Push Notifications) are configured in Xcode's Signing & Capabilities tab, NOT just in Info.plist. Missing the Xcode capability setting is a common first-timer mistake that causes silent failures.
+**Prevention:**  
+1. **Use borders for affordance:** Instead of shadows/gradients, use high-contrast borders:
+   ```swift
+   // Flat button with clear affordance via border
+   Button("Start Ride") { }
+       .frame(minHeight: 60)
+       .background(theme.primaryColor)
+       .overlay(
+           RoundedRectangle(cornerRadius: 0) // Sharp corners (8-bit)
+               .stroke(theme.borderColor, lineWidth: 2) // High-contrast border
+       )
+   ```
+2. **Semantic color naming:** Define interactive vs non-interactive colors in theme:
+   - `buttonBackground` (high-contrast, clearly distinct from screen background)
+   - `surfaceBackground` (lower-contrast, recedes)
+3. **Sufficient luminance difference:** Ensure button colors have ≥20% luminance difference from backgrounds (not just hue difference)
+4. **User testing:** Test with real users (especially those with low vision) to verify affordances are clear
+5. **Document tradeoffs:** Acknowledge in PRD that 8-bit aesthetic requires extra care for accessibility, not "aesthetic at all costs"
 
-5. **Simulator limitations:** The iOS Simulator does not simulate: real GPS hardware, battery drain, Bluetooth connections, thermal states, actual background app suspension, or camera hardware. Test on a real device for ALL of these.
+**Detection (Warning Signs):**  
+- User testing reveals "I can't tell which items are buttons"
+- All UI elements same luminance (only hue differs)
+- No borders, shadows, or depth cues to distinguish interactive elements
+- Accessibility Inspector flags insufficient contrast on buttons
 
-### iOS Platform Gotchas
+**Which phase addresses this:** Foundation phase (establish 8-bit + accessible pattern with borders) + Testing phase (user testing for affordance clarity)
 
-1. **Background execution is not guaranteed:** iOS can and will suspend or terminate your app in the background at any time, even with background modes declared. Save navigation state frequently so you can restore it if the app is killed and relaunched.
+---
 
-2. **`UserDefaults` is not for large data:** Do not store cached routes or tile data in `UserDefaults`. It's loaded entirely into memory at launch. Use the file system or SwiftData for anything over a few KB.
+### Pitfall 8: Theme State Management Race Conditions
 
-3. **App lifecycle is complex:** iOS 13+ has both `UIApplicationDelegate` and `UISceneDelegate` lifecycles. SwiftUI's `@main` App protocol adds another layer. Understand which lifecycle callbacks fire when (especially for `sceneDidEnterBackground` vs `applicationDidEnterBackground`).
+**What goes wrong:**  
+User rapidly toggles theme switch multiple times. App crashes or displays corrupted UI (half light, half dark). Or theme switches successfully but UserDefaults doesn't persist, so next launch reverts to default theme.
 
-4. **Provisioning profiles and signing:** The most frustrating part of iOS development for newcomers. Use automatic signing in Xcode. For CarPlay entitlements, you'll need manual provisioning profiles -- get the entitlement approved BEFORE you need it.
+**Why it happens:**  
+- Theme changes trigger async view updates, rapid toggling causes state corruption
+- Multiple views observe theme, some update before others (race condition)
+- Theme persistence (UserDefaults.set) happens asynchronously, rapid changes overwrite each other
+- SwiftUI's `@AppStorage` doesn't support custom types (Theme enum), requires manual encoding
 
-5. **iOS version targeting:** Target iOS 17 minimum to get `CLLocationUpdate` async API, `@Observable` macro, and modern SwiftUI Map APIs. Targeting lower versions forces you into older, more complex APIs. As of Feb 2026, iOS 17+ covers the vast majority of active iPhones.
+**Consequences:**  
+- App crashes with "Index out of range" or similar when theme state corrupts
+- UI flickers or shows mixed themes during switch
+- Theme selection not persisted, frustrating users who must re-select every launch
+- Bug reports: "App crashes when I toggle theme quickly"
+
+**Prevention:**  
+1. **Debounce theme changes:** Prevent rapid toggling from corrupting state:
+   ```swift
+   @Observable class ThemeManager {
+       var currentTheme: Theme {
+           didSet {
+               // Debounce persistence to avoid race conditions
+               Task { @MainActor in
+                   try? await Task.sleep(for: .milliseconds(100))
+                   persistTheme()
+               }
+           }
+       }
+   }
+   ```
+2. **Use `@AppStorage` with Codable:** Encode theme enum to string for automatic persistence:
+   ```swift
+   enum Theme: String, Codable, CaseIterable {
+       case light, dark, system
+   }
+   
+   @AppStorage("selectedTheme") var theme: Theme = .system // Auto-persists
+   ```
+3. **Single source of truth:** Ensure all views observe same `@EnvironmentObject`, not separate copies
+4. **Test rapid toggling:** Add UI test that toggles theme 10 times in quick succession, verify no crash
+
+**Detection (Warning Signs):**  
+- Theme persistence uses manual UserDefaults.set without debouncing
+- Multiple views create separate theme manager instances
+- Crash logs show "Publishing changes from background threads" warnings
+- Theme toggle feels laggy or flickers
+
+**Which phase addresses this:** Foundation phase (establish debounced persistence pattern) + Testing phase (rapid toggle stress test)
+
+---
+
+## Minor Pitfalls
+
+Mistakes that cause annoyance but are easily fixable.
+
+### Pitfall 9: Missing Translator Context in String Catalog
+
+**What goes wrong:**  
+String key is "start" with no context comment. Translator doesn't know if it's "Start" (button), "Start time" (label), or "Start your engines!" (headline). Translator guesses wrong, Spanish build has verbose "Comenzar el viaje" (11 characters) where concise "Inicio" (6 characters) was intended.
+
+**Why it happens:**  
+- Developers don't provide `comment:` parameter in `String(localized:comment:)`
+- String keys are vague ("start", "stop", "settings") without context
+- Translator has no access to UI screenshots or usage context
+
+**Consequences:**  
+- Translations are verbose when concise needed (breaks layout)
+- Translations are informal when formal needed (wrong tone)
+- Translations are ambiguous (user confused)
+- Must re-translate and re-test layouts (delays launch)
+
+**Prevention:**  
+1. **Always provide comments:**
+   ```swift
+   // ❌ BAD: No context
+   String(localized: "start")
+   
+   // ✅ GOOD: Clear context helps translator
+   String(localized: "button.start.ride", comment: "Button label - keep short, starts GPS recording")
+   ```
+2. **Include constraints in comments:** Specify character limits, tone, context:
+   - "Button label - max 10 chars, informal tone"
+   - "Error message - formal, explain GPS permission needed"
+3. **Use descriptive keys:** `"button.start.ride"` clearer than `"start"`
+4. **Provide screenshots:** Include UI screenshots in String Catalog notes for visual context
+
+**Detection (Warning Signs):**  
+- String Catalog entries have empty comment fields
+- Keys are single words ("start", "stop") without namespace
+- Translator asks questions during translation phase
+
+**Which phase addresses this:** Migration phase (add comments to all `String(localized:)` calls)
+
+---
+
+### Pitfall 10: Forgetting to Test Theme in Different Size Classes
+
+**What goes wrong:**  
+Theme looks perfect in portrait iPhone, but landscape layout breaks because developer used absolute spacing values that don't scale. Or iPad split-screen mode shows clipped buttons because theme assumes full-width screen.
+
+**Why it happens:**  
+- Developer tests only in portrait on primary device (iPhone 15)
+- Theme spacing values are absolute (`.padding(20)`) instead of adaptive
+- Size class environment (`horizontalSizeClass`, `verticalSizeClass`) ignored
+
+**Consequences:**  
+- Landscape mode has awkward spacing or clipped UI
+- iPad users see broken layouts
+- Must refactor spacing after launch when users complain
+
+**Prevention:**  
+1. **Test both orientations:** Rotate device in simulator for every screen
+2. **Use adaptive spacing:**
+   ```swift
+   @Environment(\.horizontalSizeClass) var sizeClass
+   
+   var spacing: CGFloat {
+       sizeClass == .regular ? 32 : 20 // iPad vs iPhone
+   }
+   ```
+3. **Test size class combinations:** Portrait iPhone, landscape iPhone, iPad portrait, iPad landscape, iPad split-screen
+4. **Use GeometryReader for critical layouts:**
+   ```swift
+   GeometryReader { geometry in
+       HStack(spacing: geometry.size.width * 0.05) { // 5% of width
+           // Adaptive spacing based on available width
+       }
+   }
+   ```
+
+**Detection (Warning Signs):**  
+- Theme definition has hardcoded spacing values
+- No landscape screenshots in testing evidence
+- `@Environment(\.horizontalSizeClass)` never used
+- PRD says "iPhone SE → 15 Pro Max" but doesn't mention orientations
+
+**Which phase addresses this:** Testing phase (test matrix includes all orientations + size classes)
+
+---
+
+### Pitfall 11: String Interpolation Breaks Localization
+
+**What goes wrong:**  
+Developer uses string interpolation like `"Distance: \(distance) km"` assuming it will localize. Spanish build shows "Distance: 5,5 km" instead of "Distancia: 5,5 km" because interpolation creates hardcoded string, not localized.
+
+**Why it happens:**  
+- String interpolation in Swift creates plain `String`, not `LocalizedStringKey`
+- Developer assumes interpolation is automatically localized (not true)
+- Number formatting not locale-aware (uses US format for decimals)
+
+**Consequences:**  
+- Partial English in Spanish build (mixed languages look unprofessional)
+- Numbers formatted wrong for locale (comma vs period for decimals)
+- Must refactor to use `String(localized:)` with format arguments
+
+**Prevention:**  
+1. **Use `String(localized:)` with arguments:**
+   ```swift
+   // ❌ BAD: Interpolation not localized
+   "Distance: \(distance) km"
+   
+   // ✅ GOOD: Localized with placeholder
+   String(localized: "distance.value", arguments: [distance])
+   // String Catalog entry: "Distance: %@ km"
+   ```
+2. **Locale-aware number formatting:**
+   ```swift
+   let formatted = distance.formatted(.number.locale(Locale.current))
+   String(localized: "distance.value", arguments: [formatted])
+   ```
+3. **Use `Text()` interpolation (SwiftUI only):**
+   ```swift
+   // SwiftUI Text automatically localizes interpolation
+   Text("Distance: \(distance) km") // Works if key exists in catalog
+   ```
+
+**Detection (Warning Signs):**  
+- Inline string interpolation `"\(variable)"` used in UI strings
+- Spanish build shows partial English
+- Numbers use US formatting (period for decimal) in Spanish locale
+
+**Which phase addresses this:** Migration phase (convert interpolation to `String(localized:)`)
+
+---
+
+## Phase-Specific Warnings
+
+Pitfalls organized by which phase is most vulnerable.
+
+| Phase Topic | Likely Pitfall | Mitigation | Priority |
+|-------------|---------------|------------|----------|
+| **Foundation** | Mixed hardcoded/themed values (Pitfall 1) | Create migration inventory, linter rule forbidding raw Color() | CRITICAL |
+| **Foundation** | String type confusion (Pitfall 4) | Enable `SWIFT_EMIT_LOC_STRINGS`, use `LocalizedStringKey` for parameters | CRITICAL |
+| **Foundation** | @Environment closure performance (Pitfall 5) | Use `@EnvironmentObject` instead of closures | MODERATE |
+| **Foundation** | Contrast validation missing (Pitfall 6) | Add assert to theme init, automated tests | MODERATE |
+| **Foundation** | 8-bit design vs accessibility (Pitfall 7) | Use borders for affordance, test with real users | MODERATE |
+| **Migration** | Layout breakage with long strings (Pitfall 3) | Test with Double-Length Pseudolanguage, avoid fixed widths | CRITICAL |
+| **Migration** | Missing translator context (Pitfall 9) | Add `comment:` to all `String(localized:)` calls | MINOR |
+| **Migration** | String interpolation breaks i18n (Pitfall 11) | Convert to `String(localized:)` with arguments | MINOR |
+| **Testing** | Environment propagation to sheets (Pitfall 2) | Test all sheets with theme switching on iOS 15 | CRITICAL |
+| **Testing** | Theme state race conditions (Pitfall 8) | Test rapid theme toggling, debounce persistence | MODERATE |
+| **Testing** | Forgetting size class testing (Pitfall 10) | Test portrait + landscape + iPad | MINOR |
+
+---
+
+## Detection Checklist
+
+Before marking phase complete, verify these anti-patterns are absent:
+
+**Foundation Phase:**
+- [ ] No `Color(red:green:blue:)` or `.systemGreen` outside theme definition files
+- [ ] `SWIFT_EMIT_LOC_STRINGS = YES` in build settings
+- [ ] All custom view parameters use `LocalizedStringKey` instead of `String`
+- [ ] Theme manager uses `@Observable`/`@EnvironmentObject`, not closures in `@Environment`
+- [ ] Theme definition includes contrast validation (assert or runtime check)
+- [ ] 8-bit design patterns use high-contrast borders for affordance
+
+**Migration Phase:**
+- [ ] No `.frame(width: ...)` without `minWidth`/`maxWidth` flexibility
+- [ ] All `String(localized:)` calls include `comment:` parameter
+- [ ] No string interpolation `"\(variable)"` in UI strings (use `String(localized:arguments:)`)
+- [ ] Migration inventory shows 100% of color references converted
+- [ ] Double-Length Pseudolanguage tested, all text visible
+
+**Testing Phase:**
+- [ ] All sheets/modals tested with theme switching
+- [ ] Rapid theme toggle tested (10+ toggles in quick succession, no crash)
+- [ ] Spanish device language tested (full app walkthrough)
+- [ ] Both portrait and landscape orientations tested
+- [ ] Automated contrast tests pass for all themes
+
+---
 
 ## Sources
 
-### Apple Official Documentation
-- [Apple Energy Efficiency Guide - Location Best Practices](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/EnergyGuide-iOS/LocationBestPractices.html)
-- [Apple: Handling Location Updates in the Background](https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background)
-- [Apple: allowsBackgroundLocationUpdates](https://developer.apple.com/documentation/corelocation/cllocationmanager/allowsbackgroundlocationupdates)
-- [Apple: Audio Guidelines By App Type](https://developer.apple.com/library/archive/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/AudioGuidelinesByAppType/AudioGuidelinesByAppType.html)
-- [Apple: interruptSpokenAudioAndMixWithOthers](https://developer.apple.com/documentation/avfoundation/avaudiosession/categoryoptions/1616534-interruptspokenaudioandmixwithot)
-- [Apple: Responding to Audio Route Changes](https://developer.apple.com/documentation/avfoundation/avaudiosession/responding_to_audio_session_route_changes)
-- [Apple: isIdleTimerDisabled](https://developer.apple.com/documentation/uikit/uiapplication/isidletimerdisabled)
-- [Apple: UIBackgroundModes](https://developer.apple.com/documentation/bundleresources/information-property-list/uibackgroundmodes)
-- [Apple: NSLocationAlwaysAndWhenInUseUsageDescription](https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationalwaysandwheninuseusagedescription)
-- [Apple: App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
-- [Apple: iPhone Vibration Camera Damage Warning](https://support.apple.com/en-us/102175)
-- [Apple: Requesting CarPlay Entitlements](https://developer.apple.com/documentation/carplay/requesting-carplay-entitlements)
-- [Apple: MKDirections](https://developer.apple.com/documentation/mapkit/mkdirections)
-- [Apple: Discover Streamlined Location Updates - WWDC23](https://developer.apple.com/videos/play/wwdc2023/10180/)
-- [Apple: What's New in Location Authorization - WWDC24](https://developer.apple.com/videos/play/wwdc2024/10212/)
-- [Apple: Go Further with MapKit - WWDC25](https://developer.apple.com/videos/play/wwdc2025/204/)
+**SwiftUI Theming:**
+- [Effortless SwiftUI Theming](https://alexanderweiss.dev/blog/2025-01-19-effortless-swiftui-theming) (MEDIUM confidence - community guide, verified patterns)
+- [SwiftUI Environment Sheet Propagation](https://oleb.net/2020/sheet-environment/) (HIGH confidence - Ole Begemann, authoritative iOS developer)
+- [Apple Developer Forums: Theme Switching](https://developer.apple.com/forums/thread/675661) (HIGH confidence - official Apple forums)
 
-### Community and Developer Resources
-- [Bumble Tech: iOS Location Tracking Caveats](https://medium.com/bumble-tech/ios-location-tracking-aac4e2323629)
-- [Atomic Object: Handling Audio Sessions with Bluetooth in Swift](https://spin.atomicobject.com/bluetooth-audio-sessions-swift/)
-- [Mehdi Samadi: Understanding AVAudioSession Routes](https://medium.com/@mehsamadi/understanding-avaudiosession-routes-on-ios-7718d934d0c0)
-- [Notificare: Deep Dive into iOS Location Permission](https://notificare.com/blog/2023/05/19/deep-dive-into-ios-location-permission/)
-- [Rangle: Optimizing iOS Location Services](https://rangle.io/blog/optimizing-ios-location-services)
-- [Hacking with Swift: Common SwiftUI Mistakes](https://www.hackingwithswift.com/articles/224/common-swiftui-mistakes-and-how-to-fix-them)
-- [iFixit: iPhone Camera Motorcycle Damage Investigation](https://www.ifixit.com/News/55673/iphone-smartphone-motorcycle-cameras-ois-focus-damage)
-- [Scenic Motorcycle Navigation App](https://scenic.app/)
-- [Apple Developer Forums: Offline Maps via MapKit](https://developer.apple.com/forums/thread/765857)
-- [Apple Developer Forums: MKDirections Rate Limits](https://forums.developer.apple.com/thread/90152)
-- [Apple Developer Forums: App Rejected for UIBackgroundModes](https://developer.apple.com/forums/thread/658732)
-- [Apple Developer Forums: App Review - Background Audio Rejection](https://developer.apple.com/forums/thread/91872)
-- [Google Developers: Optimize Power Consumption for Navigation SDK](https://developers.google.com/maps/documentation/navigation/ios-sdk/optimize-power)
+**SwiftUI i18n:**
+- [String Catalogs 101](https://blog.stackademic.com/xcode-string-catalogs-101-5c3f223e916b) (MEDIUM confidence - verified with Xcode docs)
+- [Swiftjective-C: Localized Strings](https://www.swiftjectivec.com/using-localized-string-for-easy-localization-refactoring/) (HIGH confidence - Jordan Morgan, established iOS blogger)
+- [Sarunw: Pseudolanguages](https://sarunw.com/posts/how-to-test-ui-layout-for-different-languages-with-pseudolanguages/) (HIGH confidence - verified with Xcode tooling)
+
+**Performance:**
+- [Closures in SwiftUI Environment Performance](https://philz.blog/closures-in-swiftui-environment-are-killing-your-apps-performance/) (HIGH confidence - documented performance issue with examples)
+
+**Accessibility:**
+- [WCAG 2.2 Contrast Requirements](https://webaim.org/articles/contrast/) (HIGH confidence - official WebAIM/W3C standards)
+- [W3C Understanding SC 1.4.3](https://w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) (HIGH confidence - official WCAG documentation)
+
+**Migration:**
+- [iOS 26 Navigation Modernization](https://code-examples.net/en/q/4c110fd/modernizing-navigation-moving-from-accentcolor-to-tint-in-ios-26) (MEDIUM confidence - community guide, iOS 26 specifics)
+- [Designing Scalable SwiftUI Theming](https://www.sagarunagar.com/blog/app-wide-theming-swiftui) (MEDIUM confidence - verified architectural patterns)
 
 ---
-*Pitfalls research for: iOS Motorcycle Navigation App (Nasqa Ride)*
-*Researched: 2026-02-07*
+
+## Confidence Assessment
+
+| Area | Confidence | Reason |
+|------|------------|--------|
+| Theme propagation issues | HIGH | Verified with Ole Begemann's documentation + Apple forums |
+| i18n layout breakage | HIGH | Verified with official Xcode pseudolanguage tools |
+| Contrast validation | HIGH | Official WCAG 2.2 standards |
+| Performance pitfalls | HIGH | Documented issue with repro steps |
+| Migration strategies | MEDIUM | Community best practices, not official Apple guidance |
+| iOS 26 specifics | MEDIUM | Forward-looking, not yet released (Feb 2026) |
+
+**Overall confidence:** HIGH - Core pitfalls verified with authoritative sources (Apple, WCAG, established iOS developers)
+
+**Gaps:** No specific NasqaRide codebase analysis (would upgrade confidence to VERY HIGH if audited actual Color/String usage patterns in existing 5 screens).

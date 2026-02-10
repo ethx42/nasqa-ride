@@ -1,660 +1,860 @@
-# Architecture Research
+# Architecture Research: Theming + i18n Integration
 
-**Domain:** iOS motorcycle navigation app with offline maps, background GPS, media controls
-**Researched:** 2026-02-07
-**Confidence:** MEDIUM (iOS-specific patterns well-documented; some areas like offline tile caching have fewer authoritative sources)
+**Domain:** SwiftUI theming and internationalization with @Observable architecture
+**Researched:** 2026-02-09
+**Confidence:** HIGH
+
+## Executive Summary
+
+Theming and i18n integration with SwiftUI's @Observable architecture follows well-established patterns that align perfectly with NasqaRide's existing service-based environment injection. The recommended approach uses:
+
+- **ThemeManager** as @Observable service (SSOT for theme state)
+- **String Catalogs** (.xcstrings) for type-safe localization
+- **Environment injection** for app-wide theme and locale access
+- **@AppStorage** for persistent user preferences (theme, language)
+- **Incremental migration** to avoid big-bang rewrites
+
+This architecture maintains the existing SSOT principle while adding minimal complexity.
 
 ## Standard Architecture
 
 ### System Overview
 
 ```
-+-----------------------------------------------------------------------+
-|                          UI Layer (SwiftUI)                            |
-|  +------------+  +------------+  +------------+  +------------+       |
-|  |  Map View  |  |  Ride View |  | Media View |  |Settings    |       |
-|  |  Screen    |  |  Screen    |  |  Screen    |  |  Screen    |       |
-|  +-----+------+  +-----+------+  +-----+------+  +-----+------+      |
-|        |               |               |               |              |
-+--------+---------------+---------------+---------------+--------------+
-|                     ViewModel Layer                                    |
-|  +------------+  +------------+  +------------+  +------------+       |
-|  |  MapVM     |  |  RideVM    |  |  MediaVM   |  | SettingsVM |       |
-|  +-----+------+  +-----+------+  +-----+------+  +-----+------+      |
-|        |               |               |               |              |
-+--------+---------------+---------------+---------------+--------------+
-|                     Service Layer (Managers)                           |
-|  +--------------+  +-----------+  +------------+  +-------------+     |
-|  | Location     |  | Map/Tile  |  | Audio      |  | Route       |     |
-|  | Service      |  | Service   |  | Service    |  | Service     |     |
-|  +--------------+  +-----------+  +------------+  +-------------+     |
-|                                                                       |
-+-----------------------------------------------------------------------+
-|                     Data Layer                                         |
-|  +----------------+  +----------------+  +------------------+         |
-|  | SwiftData      |  | File-Based     |  | UserDefaults     |        |
-|  | (Rides, Routes)|  | Tile Cache     |  | (Settings)       |        |
-|  +----------------+  +----------------+  +------------------+         |
-+-----------------------------------------------------------------------+
-|                     iOS System Frameworks                              |
-|  CoreLocation  |  MapKit  |  AVFoundation  |  MediaPlayer             |
-+-----------------------------------------------------------------------+
+┌─────────────────────────────────────────────────────────────────┐
+│                      Presentation Layer                          │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌────────────┐  ┌──────────────┐  ┌────────────────────────┐   │
+│  │  MainTab   │  │  MapView     │  │  RecordingView         │   │
+│  │  View      │  │              │  │                        │   │
+│  └─────┬──────┘  └──────┬───────┘  └──────────┬─────────────┘   │
+│        │                │                     │                 │
+│        └────────────────┴─────────────────────┘                 │
+│                         │                                       │
+│              @Environment(ThemeManager.self)                    │
+│              @Environment(\.locale)                             │
+│                         │                                       │
+├─────────────────────────┴───────────────────────────────────────┤
+│                      Service Layer                               │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌──────────────────┐  ┌────────────────────────────────────┐   │
+│  │  ThemeManager    │  │  Existing Services                 │   │
+│  │  @Observable     │  │  (Location, Navigation, Media)     │   │
+│  │                  │  │  @Observable                       │   │
+│  │  - activeTheme   │  │                                    │   │
+│  │  - @AppStorage   │  │                                    │   │
+│  └──────────────────┘  └────────────────────────────────────┘   │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                      Data Layer                                  │
+├──────────────────────────────────────────────────────────────────┤
+│  ┌────────────────┐  ┌────────────────┐  ┌──────────────────┐   │
+│  │  Theme         │  │  String        │  │  UserDefaults    │   │
+│  │  Protocol      │  │  Catalog       │  │                  │   │
+│  │                │  │  (.xcstrings)  │  │  - theme ID      │   │
+│  │  - colors      │  │                │  │  - language      │   │
+│  │  - spacing     │  │  LocalizedKey  │  │                  │   │
+│  └────────────────┘  └────────────────┘  └──────────────────┘   │
+└──────────────────────────────────────────────────────────────────┘
 ```
-
-### Architecture Pattern: MVVM with Service Layer
-
-**Recommendation:** Use MVVM (Model-View-ViewModel) with a thin Service layer beneath the ViewModels. This is the dominant pattern for SwiftUI apps and the best fit for a first-time iOS developer.
-
-**Why MVVM for this project:**
-- SwiftUI is designed around MVVM. The `@Observable` macro (iOS 17+) and `@State` property wrapper directly support it.
-- It keeps Views declarative and thin -- Views describe what to show, ViewModels decide what data to expose.
-- Service classes encapsulate iOS framework complexity (CoreLocation delegates, AVAudioSession configuration) away from UI logic.
-- It is well-documented with abundant tutorials, unlike more advanced patterns (TCA, VIPER) that would slow down a first-time developer.
-
-**Why NOT more complex patterns:**
-- **TCA (The Composable Architecture):** Excellent for large teams and complex state, but steep learning curve. Overkill for a solo developer learning iOS. Consider later if the app grows significantly.
-- **VIPER/Clean Architecture:** Too many layers and protocols for a solo beginner project. Adds ceremony without proportional benefit at this scale.
-- **Coordinator Pattern for navigation:** Not needed here. The app uses a paged/swipeable layout, not deep hierarchical navigation stacks. SwiftUI's `TabView` with `.page` style handles the primary navigation natively.
-
-**Confidence:** HIGH -- MVVM for SwiftUI is universally recommended across Apple documentation, Hacking with Swift, SwiftLee, Kodeco, and community consensus.
 
 ### Component Responsibilities
 
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| **Views** (SwiftUI structs) | Render UI, capture gestures, display state | SwiftUI `View` structs. Thin -- no business logic. Read from ViewModel. |
-| **ViewModels** (@Observable classes) | Prepare data for display, handle user actions, coordinate services | `@Observable` class held in `@State` by the owning View. Calls into Services. |
-| **LocationService** | Manage CLLocationManager, permissions, background tracking, GPS breadcrumbs | Singleton-like service. Wraps CoreLocation delegates. Publishes location stream. |
-| **MapTileService** | Manage offline tile cache, tile overlay rendering, cache eviction | Wraps MKTileOverlay subclass. Manages disk-based tile storage. |
-| **AudioService** | AVAudioSession configuration, Bluetooth routing, audio interruption handling | Singleton. Configures audio category/mode. Observes route changes. |
-| **MediaControlService** | MPNowPlayingInfoCenter, MPRemoteCommandCenter integration | Updates Now Playing info. Registers command handlers (play/pause/skip). |
-| **RouteService** | Route calculation, rerouting logic, turn-by-turn directions | Uses MKDirections API. Monitors deviation from route. Triggers reroute. |
-| **RideRecordingService** | Start/stop ride, record GPS breadcrumbs, compute ride statistics | Consumes LocationService stream. Writes to SwiftData. Computes distance/speed. |
-| **Data Models** (SwiftData @Model) | Ride, Route, Waypoint, TileCacheEntry persistence | SwiftData `@Model` classes for offline storage. |
-| **Settings** | User preferences (units, map style, audio preferences) | `@AppStorage` for simple key-value preferences. |
+| Component | Responsibility | Integration Point |
+|-----------|----------------|-------------------|
+| **ThemeManager** | SSOT for active theme, persistence, theme switching | Injected via `.environment(themeManager)` at app root |
+| **Theme Protocol** | Defines color palettes, spacing constants | Implemented by concrete theme structs (NasqaClassicTheme, etc.) |
+| **String Catalog** | Stores all localized strings (EN, ES) | Accessed via `Text("key")` or `String(localized:)` |
+| **LocalizationManager** | SSOT for language override, locale state | Injected via `.environment(localizationManager)` at app root |
+| **L10n Enum** | Type-safe string keys | Generated from String Catalog (optional but recommended) |
+| **Themed Components** | UI components accepting theme colors | Modified GloveButton, PageIndicatorView, new ThemePicker |
 
 ## Recommended Project Structure
 
 ```
 NasqaRide/
-+-- App/
-|   +-- NasqaRideApp.swift          # @main entry point, app lifecycle
-|   +-- AppState.swift              # Shared app-level state (if needed)
-|
-+-- Features/
-|   +-- Map/
-|   |   +-- MapView.swift           # Map screen with MKMapView
-|   |   +-- MapViewModel.swift      # Map state, annotations, user location
-|   |   +-- MapOverlayView.swift    # HUD overlay on map (speed, heading)
-|   |
-|   +-- Ride/
-|   |   +-- RideView.swift          # Active ride dashboard screen
-|   |   +-- RideViewModel.swift     # Ride recording state, stats
-|   |   +-- RideHistoryView.swift   # Past rides list
-|   |   +-- RideDetailView.swift    # Single ride detail
-|   |
-|   +-- Media/
-|   |   +-- MediaView.swift         # Media control screen
-|   |   +-- MediaViewModel.swift    # Now Playing state, controls
-|   |
-|   +-- Settings/
-|       +-- SettingsView.swift      # Settings screen
-|       +-- SettingsViewModel.swift # Preferences management
-|
-+-- Services/
-|   +-- LocationService.swift       # CoreLocation wrapper
-|   +-- MapTileService.swift        # Offline tile caching
-|   +-- AudioService.swift          # AVAudioSession + Bluetooth
-|   +-- MediaControlService.swift   # MPRemoteCommandCenter
-|   +-- RouteService.swift          # MKDirections + rerouting
-|   +-- RideRecordingService.swift  # Breadcrumb recording + stats
-|
-+-- Models/
-|   +-- Ride.swift                  # SwiftData @Model
-|   +-- Route.swift                 # SwiftData @Model
-|   +-- Waypoint.swift              # SwiftData @Model (GPS breadcrumb)
-|   +-- LocationUpdate.swift        # Lightweight struct for live data
-|
-+-- UI/
-|   +-- Components/
-|   |   +-- GloveButton.swift       # Large touch target button
-|   |   +-- SpeedDisplay.swift      # Speed readout component
-|   |   +-- DirectionArrow.swift    # Navigation arrow component
-|   |   +-- SwipePageContainer.swift# Paged TabView wrapper
-|   |
-|   +-- Theme/
-|       +-- Colors.swift            # App color palette
-|       +-- Fonts.swift             # Typography scale
-|       +-- Spacing.swift           # Touch target sizes, padding
-|
-+-- Resources/
-|   +-- Assets.xcassets             # Images, colors
-|   +-- Info.plist                  # Permissions, background modes
-|
-+-- Extensions/
-    +-- CLLocation+Extensions.swift # Distance, bearing helpers
-    +-- MKMapView+Extensions.swift  # Map convenience methods
+├── Services/
+│   ├── ThemeManager.swift          # @Observable theme service (NEW)
+│   ├── LocalizationManager.swift   # @Observable locale service (NEW)
+│   ├── LocationService.swift       # (existing)
+│   ├── NavigationService.swift     # (existing)
+│   └── MediaPlaybackService.swift  # (existing)
+├── Models/
+│   ├── Theme.swift                 # Theme protocol + concrete themes (NEW)
+│   └── L10n.swift                  # Type-safe localization enum (NEW, optional)
+├── Theme/
+│   ├── NasqaClassicTheme.swift     # Default 8-bit theme (NEW)
+│   ├── NasqaDarkTheme.swift        # Dark variant (NEW, future)
+│   └── NasqaTheme.swift            # Constants (EXISTING, modified)
+├── Components/
+│   ├── GloveButton.swift           # Modified to accept theme colors
+│   ├── PageIndicatorView.swift     # Modified to accept theme colors
+│   └── ThemePicker.swift           # New component for Settings (NEW)
+├── Views/
+│   ├── Settings/
+│   │   ├── SettingsView.swift      # Modified to add theme/language settings
+│   │   ├── ThemePreviewView.swift  # Theme preview cards (NEW)
+│   │   └── LanguagePickerView.swift # Language selector (NEW)
+│   ├── MainTabView.swift           # Modified to use theme colors
+│   └── [other views]               # Incrementally migrated
+├── Resources/
+│   └── Localizable.xcstrings       # String Catalog (NEW)
+└── Supporting Files/
+    └── NasqaRideApp.swift          # App root with environment injection
 ```
 
 ### Structure Rationale
 
-- **Features/:** Feature-based grouping keeps related View + ViewModel together. When working on the Map feature, everything needed is in one folder. This is the recommended modern approach for SwiftUI projects (multiple 2025-2026 sources agree).
-- **Services/:** Separate from Features because services are shared across features. LocationService feeds both MapViewModel and RideViewModel. AudioService feeds MediaViewModel but also affects ride recording.
-- **Models/:** Shared data models used by multiple features and services. Kept separate to avoid circular dependencies between features.
-- **UI/Components/:** Reusable view components shared across features. The glove-friendly button component will be used on every screen.
-- **Extensions/:** Swift extensions on framework types. Keeps framework augmentations discoverable and separate from app logic.
+- **Services/**: ThemeManager and LocalizationManager colocated with existing services, follows established pattern
+- **Models/**: Theme protocol and L10n enum are domain models, not services (stateless contracts)
+- **Theme/**: Dedicated folder for theme implementations (keeps concrete themes organized)
+- **Components/**: Reusable UI components modified to accept theme parameters
+- **Resources/**: String Catalog lives here (Xcode convention)
 
 ## Architectural Patterns
 
-### Pattern 1: @Observable ViewModel with @State Ownership
+### Pattern 1: Environment Injection with @Observable
 
-**What:** Each screen has an `@Observable` class ViewModel that the View owns via `@State`. The ViewModel exposes published properties that the View reads, and methods the View calls for user actions.
+**What:** ThemeManager and LocalizationManager are @Observable classes injected at app root via `.environment()`, accessible to all descendant views via `@Environment` property wrapper.
 
-**When to use:** Every screen in the app. This is the fundamental building block.
+**When to use:** For app-wide shared state that multiple views need to observe (theme, locale, location, etc.)
 
 **Trade-offs:**
-- Pro: SwiftUI only re-renders when properties the View actually reads change (fine-grained reactivity)
-- Pro: Clean separation -- View is declarative, ViewModel is imperative
-- Con: Requires iOS 17+ (uses `@Observable` macro). Falls back to `ObservableObject` + `@Published` for iOS 16.
+- ✅ Eliminates prop drilling (no passing theme through 5 view layers)
+- ✅ Automatic UI updates when observable properties change
+- ✅ Maintains SSOT principle (one ThemeManager instance)
+- ❌ Less explicit than passing dependencies (can't see environment dependencies from function signature)
+- ❌ Requires iOS 17+ for @Observable macro (acceptable for NasqaRide)
 
 **Example:**
+
 ```swift
-// ViewModel
+// Services/ThemeManager.swift
+import SwiftUI
+import Observation
+
 @Observable
-@MainActor
-class RideViewModel {
-    var isRecording = false
-    var currentSpeed: Double = 0.0
-    var totalDistance: Double = 0.0
-    var elapsedTime: TimeInterval = 0
-
-    private let locationService: LocationService
-    private let rideRecordingService: RideRecordingService
-
-    init(locationService: LocationService, rideRecordingService: RideRecordingService) {
-        self.locationService = locationService
-        self.rideRecordingService = rideRecordingService
+final class ThemeManager {
+    // SSOT for active theme
+    var activeTheme: any Theme
+    
+    // Persistence via @AppStorage (UserDefaults bridge)
+    @AppStorage("selectedThemeID") private var themeID: String = "classic"
+    
+    init() {
+        self.activeTheme = Self.theme(for: themeID)
     }
-
-    func startRide() {
-        isRecording = true
-        rideRecordingService.startRecording()
+    
+    func setTheme(_ theme: any Theme) {
+        activeTheme = theme
+        themeID = theme.id
     }
-
-    func stopRide() {
-        isRecording = false
-        rideRecordingService.stopRecording()
-    }
-}
-
-// View
-struct RideView: View {
-    @State private var viewModel: RideViewModel
-
-    init(locationService: LocationService, rideRecordingService: RideRecordingService) {
-        _viewModel = State(initialValue: RideViewModel(
-            locationService: locationService,
-            rideRecordingService: rideRecordingService
-        ))
-    }
-
-    var body: some View {
-        VStack(spacing: 24) {
-            SpeedDisplay(speed: viewModel.currentSpeed)
-
-            GloveButton(action: {
-                if viewModel.isRecording {
-                    viewModel.stopRide()
-                } else {
-                    viewModel.startRide()
-                }
-            }) {
-                Text(viewModel.isRecording ? "Stop Ride" : "Start Ride")
-            }
+    
+    private static func theme(for id: String) -> any Theme {
+        switch id {
+        case "classic": return NasqaClassicTheme()
+        default: return NasqaClassicTheme()
         }
     }
 }
-```
 
-**Confidence:** HIGH -- Apple documentation explicitly recommends `@Observable` + `@State` for iOS 17+ ViewModels. Multiple authoritative sources (Apple migration guide, SwiftLee, Hacking with Swift) confirm this pattern.
-
-### Pattern 2: Service as Long-Lived @Observable Singleton
-
-**What:** Services that manage iOS framework state (location, audio) are long-lived `@Observable` objects created at app launch and injected into ViewModels via initializer injection or SwiftUI Environment.
-
-**When to use:** For services that must outlive any single screen: LocationService, AudioService, RideRecordingService.
-
-**Trade-offs:**
-- Pro: Single source of truth for framework state (one CLLocationManager, one AVAudioSession configuration)
-- Pro: Services survive screen transitions and continue in background
-- Con: Singleton-like lifecycle -- but this is appropriate here because iOS frameworks (CLLocationManager, AVAudioSession) are inherently single-instance
-
-**Example:**
-```swift
-@Observable
-class LocationService {
-    var currentLocation: CLLocation?
-    var authorizationStatus: CLAuthorizationStatus = .notDetermined
-    var isTrackingInBackground = false
-
-    private let manager = CLLocationManager()
-    private var delegate: LocationDelegate?
-
-    init() {
-        delegate = LocationDelegate(service: self)
-        manager.delegate = delegate
-    }
-
-    func requestPermission() {
-        manager.requestWhenInUseAuthorization()
-    }
-
-    func startTracking() {
-        manager.desiredAccuracy = kCLLocationAccuracyBest
-        manager.distanceFilter = 10 // meters
-        manager.allowsBackgroundLocationUpdates = true
-        manager.showsBackgroundLocationIndicator = true
-        manager.startUpdatingLocation()
-    }
-}
-
-// In App entry point
+// NasqaRideApp.swift
 @main
 struct NasqaRideApp: App {
-    @State private var locationService = LocationService()
-    @State private var audioService = AudioService()
-
+    @State private var themeManager = ThemeManager()
+    @State private var localizationManager = LocalizationManager()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(locationService)
-                .environment(audioService)
+            MainTabView()
+                .environment(themeManager)
+                .environment(localizationManager)
+                .environment(\.locale, localizationManager.currentLocale)
         }
     }
 }
 
-// In a ViewModel or View that needs it
+// Views/MapView.swift
 struct MapView: View {
-    @Environment(LocationService.self) private var locationService
-
+    @Environment(ThemeManager.self) private var themeManager
+    
     var body: some View {
-        // Use locationService.currentLocation
-    }
-}
-```
-
-**Confidence:** HIGH -- SwiftUI's `@Environment` with `@Observable` is Apple's recommended DI mechanism for shared services. Documented in Apple's migration guide and widely adopted.
-
-### Pattern 3: CLLocationManager Delegate Bridge
-
-**What:** CoreLocation uses the delegate pattern (Objective-C era). Wrap it in a Swift class that bridges delegate callbacks into observable properties or async streams for consumption by SwiftUI ViewModels.
-
-**When to use:** LocationService must bridge CLLocationManagerDelegate callbacks into the reactive SwiftUI world.
-
-**Trade-offs:**
-- Pro: Isolates all delegate complexity in one place
-- Pro: Rest of the app works with clean observable properties
-- Con: The delegate class must be a separate `NSObject` subclass (Swift limitation)
-- Con: The modern async `CLLocationUpdate.liveUpdates()` API (iOS 17+) avoids this, but has known bugs prior to iOS 18
-
-**Critical decision -- delegate vs async API:**
-
-| Aspect | CLLocationManagerDelegate (Recommended) | CLLocationUpdate.liveUpdates() |
-|--------|----------------------------------------|-------------------------------|
-| iOS version | iOS 2+ | iOS 17+ (stable on iOS 18+) |
-| Background support | Well-established, reliable | Requires CLBackgroundActivitySession (iOS 18+) |
-| Control | distanceFilter, desiredAccuracy built in | No built-in filtering |
-| Stability | Battle-tested for 15+ years | Known bugs on iOS 17 (full accuracy returns no results) |
-| Code style | Callback-based (more code) | Async/await (cleaner code) |
-
-**Recommendation:** Use the **delegate-based approach** for this project. It works on all target iOS versions, is battle-tested for background location, and every tutorial and Stack Overflow answer covers it. The async API is elegant but too new and has documented bugs. A first-time developer needs reliability over elegance.
-
-**Confidence:** HIGH -- The twocentstudios.com deep-dive (Dec 2024) explicitly recommends preferring CLLocationManager delegates and documents specific bugs in the async APIs on iOS 17. Apple's own documentation still primarily covers the delegate approach.
-
-### Pattern 4: UIKit Bridge for MapKit (UIViewRepresentable)
-
-**What:** MapKit's `MKMapView` is a UIKit component. SwiftUI requires wrapping it in `UIViewRepresentable` to use it. This is necessary because SwiftUI's native `Map` view has limited functionality -- it does not support tile overlays, custom annotation clustering, or the fine-grained control needed for a navigation app.
-
-**When to use:** The Map screen. This is the most complex integration point in the app.
-
-**Trade-offs:**
-- Pro: Full access to MKMapView APIs (overlays, annotations, camera control, user tracking)
-- Pro: MKTileOverlay for offline tile caching works with MKMapView, not SwiftUI Map
-- Con: UIViewRepresentable has a learning curve (Coordinator pattern for delegates, makeUIView/updateUIView lifecycle)
-- Con: Bridging state between SwiftUI and UIKit requires careful design
-
-**Example structure:**
-```swift
-struct MapViewRepresentable: UIViewRepresentable {
-    let region: MKCoordinateRegion
-    let tileOverlay: MKTileOverlay?
-    let routeOverlay: MKPolyline?
-    let userTrackingMode: MKUserTrackingMode
-
-    func makeUIView(context: Context) -> MKMapView {
-        let mapView = MKMapView()
-        mapView.delegate = context.coordinator
-        mapView.showsUserLocation = true
-        if let overlay = tileOverlay {
-            mapView.addOverlay(overlay, level: .aboveLabels)
-        }
-        return mapView
-    }
-
-    func updateUIView(_ mapView: MKMapView, context: Context) {
-        // Update overlays, region, tracking mode
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
-
-    class Coordinator: NSObject, MKMapViewDelegate {
-        var parent: MapViewRepresentable
-
-        init(_ parent: MapViewRepresentable) {
-            self.parent = parent
-        }
-
-        func mapView(_ mapView: MKMapView,
-                     rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-            if let tileOverlay = overlay as? MKTileOverlay {
-                return MKTileOverlayRenderer(overlay: tileOverlay)
-            }
-            if let polyline = overlay as? MKPolyline {
-                let renderer = MKPolylineRenderer(polyline: polyline)
-                renderer.strokeColor = .systemBlue
-                renderer.lineWidth = 5
-                return renderer
-            }
-            return MKOverlayRenderer(overlay: overlay)
+        ZStack {
+            // Use theme colors
+            Color(themeManager.activeTheme.colors.background)
+                .ignoresSafeArea()
+            
+            GloveButton(
+                title: L10n.startRecording,
+                backgroundColor: themeManager.activeTheme.colors.primary,
+                foregroundColor: themeManager.activeTheme.colors.onPrimary,
+                action: { /* ... */ }
+            )
         }
     }
 }
 ```
 
-**Confidence:** HIGH -- UIViewRepresentable for MKMapView is a well-documented, standard pattern. SwiftUI's native Map view is confirmed to lack tile overlay support across Apple documentation and community sources.
+### Pattern 2: Protocol-Based Theme Abstraction
 
-### Pattern 5: Swipeable Page Navigation with TabView
+**What:** Define `Theme` protocol with required color/spacing properties. Concrete theme structs (NasqaClassicTheme, NasqaDarkTheme) conform to protocol.
 
-**What:** Use SwiftUI `TabView` with `.tabViewStyle(.page)` to create the primary swipeable multi-screen interface. Each "page" is a full-screen view (Map, Ride Dashboard, Media Controls).
-
-**When to use:** The root navigation of the app. Motorcycle riders swipe between screens with gloved hands rather than tapping small tab bar icons.
+**When to use:** When supporting multiple themes (classic, dark, high-contrast) or when design system may evolve
 
 **Trade-offs:**
-- Pro: Built into SwiftUI -- no third-party library needed
-- Pro: Natural swipe gesture fits gloved hands perfectly
-- Pro: Smooth, physics-based paging out of the box
-- Con: Limited customization of page indicators
-- Con: All pages are kept in memory (fine for 3-4 screens)
+- ✅ Easy to add new themes (just conform to protocol)
+- ✅ Type-safe access to theme properties
+- ✅ Protocol extensions can provide shared functionality
+- ❌ Slight indirection (accessing `theme.colors.primary` vs `Color.primary`)
 
 **Example:**
+
 ```swift
-struct ContentView: View {
-    @State private var selectedPage = 1 // Start on map
+// Models/Theme.swift
+protocol Theme {
+    var id: String { get }
+    var displayName: String { get }
+    var colors: ThemeColors { get }
+    var spacing: ThemeSpacing { get }
+}
 
-    var body: some View {
-        TabView(selection: $selectedPage) {
-            RideView()
-                .tag(0)
+struct ThemeColors {
+    let primary: Color
+    let onPrimary: Color
+    let background: Color
+    let surface: Color
+    let onSurface: Color
+    let error: Color
+    let onError: Color
+    // Semantic, not raw colors
+}
 
-            MapView()
-                .tag(1)
+struct ThemeSpacing {
+    let small: CGFloat = 8
+    let medium: CGFloat = 16
+    let large: CGFloat = 24
+    let minimumTouchTarget: CGFloat = 60 // From NasqaTheme
+}
 
-            MediaView()
-                .tag(2)
+// Theme/NasqaClassicTheme.swift
+struct NasqaClassicTheme: Theme {
+    let id = "classic"
+    let displayName = "Nasqa Classic"
+    
+    let colors = ThemeColors(
+        primary: Color(hex: "#FF6B35"),
+        onPrimary: Color.white,
+        background: Color(hex: "#FFF8F0"),
+        surface: Color.white,
+        onSurface: Color.black,
+        error: Color(hex: "#D32F2F"),
+        onError: Color.white
+    )
+    
+    let spacing = ThemeSpacing()
+}
+```
+
+### Pattern 3: String Catalog with Type-Safe L10n Enum
+
+**What:** Store localized strings in String Catalog (.xcstrings), generate type-safe L10n enum for compile-time safety.
+
+**When to use:** Always for modern SwiftUI apps (Xcode 15+). String Catalogs are the current standard.
+
+**Trade-offs:**
+- ✅ Type-safe localization (autocomplete, compile errors for missing keys)
+- ✅ Automatic string extraction by Xcode (no manual NSLocalizedString calls)
+- ✅ Single file for all languages (EN, ES in one .xcstrings)
+- ✅ Visual editor in Xcode
+- ❌ Requires Xcode 15+ (acceptable for NasqaRide)
+- ❌ L10n enum generation requires build script or manual maintenance
+
+**Example:**
+
+```swift
+// Models/L10n.swift (type-safe wrapper, optional but recommended)
+enum L10n {
+    // Map view
+    static let startRecording = String(localized: "map.start_recording")
+    static let stopRecording = String(localized: "map.stop_recording")
+    
+    // Settings view
+    static let settingsTitle = String(localized: "settings.title")
+    static let themeSection = String(localized: "settings.theme_section")
+    static let languageSection = String(localized: "settings.language_section")
+    
+    // Themes
+    static let themeClassic = String(localized: "theme.classic")
+    static let themeDark = String(localized: "theme.dark")
+    
+    // Languages
+    static let languageEnglish = String(localized: "language.english")
+    static let languageSpanish = String(localized: "language.spanish")
+}
+
+// Resources/Localizable.xcstrings (JSON structure, edited via Xcode UI)
+// {
+//   "sourceLanguage": "en",
+//   "strings": {
+//     "map.start_recording": {
+//       "extractionState": "manual",
+//       "localizations": {
+//         "en": { "stringUnit": { "value": "Start Recording" }},
+//         "es": { "stringUnit": { "value": "Iniciar Grabación" }}
+//       }
+//     }
+//   }
+// }
+
+// Usage in views
+Text(L10n.startRecording)  // Type-safe, autocomplete
+```
+
+### Pattern 4: Locale Override with LocalizationManager
+
+**What:** LocalizationManager maintains SSOT for user's selected language, independent of system locale. Uses @AppStorage for persistence and injects `.environment(\.locale)` at app root.
+
+**When to use:** When app needs language switching without requiring user to change device settings.
+
+**Trade-offs:**
+- ✅ User can switch language in-app
+- ✅ Persists across app launches
+- ✅ Doesn't affect system language
+- ❌ Requires manual locale injection at app root
+- ❌ Some system-provided strings (alerts, share sheets) still use system language
+
+**Example:**
+
+```swift
+// Services/LocalizationManager.swift
+import SwiftUI
+import Observation
+
+@Observable
+final class LocalizationManager {
+    var currentLocale: Locale {
+        Locale(identifier: languageCode)
+    }
+    
+    @AppStorage("selectedLanguage") private var languageCode: String = "en"
+    
+    func setLanguage(_ code: String) {
+        languageCode = code
+    }
+    
+    var availableLanguages: [(code: String, name: String)] {
+        [
+            ("en", "English"),
+            ("es", "Español")
+        ]
+    }
+}
+
+// NasqaRideApp.swift
+@main
+struct NasqaRideApp: App {
+    @State private var localizationManager = LocalizationManager()
+    
+    var body: some Scene {
+        WindowGroup {
+            MainTabView()
+                .environment(localizationManager)
+                .environment(\.locale, localizationManager.currentLocale)
         }
-        .tabViewStyle(.page(indexDisplayMode: .automatic))
-        .ignoresSafeArea()
+    }
+}
+
+// Views/Settings/LanguagePickerView.swift
+struct LanguagePickerView: View {
+    @Environment(LocalizationManager.self) private var localizationManager
+    
+    var body: some View {
+        List(localizationManager.availableLanguages, id: \.code) { language in
+            Button(language.name) {
+                localizationManager.setLanguage(language.code)
+            }
+        }
     }
 }
 ```
 
-**Confidence:** HIGH -- Apple documentation for TabView with PageTabViewStyle. Multiple tutorials confirm this approach (Hacking with Swift, AppCoda, SwiftUI Recipes).
+### Pattern 5: Incremental Component Migration
+
+**What:** Refactor existing components to accept theme parameters instead of hardcoded colors. Migrate views incrementally, starting with Settings UI, then high-traffic screens.
+
+**When to use:** When adding theming to an existing app with many views.
+
+**Trade-offs:**
+- ✅ Avoids big-bang rewrite (lower risk)
+- ✅ Can ship features during migration
+- ✅ Allows testing theme system on small surface area first
+- ❌ Mixed state during migration (some views themed, some hardcoded)
+- ❌ Requires discipline to complete migration
+
+**Example:**
+
+```swift
+// BEFORE: Components/GloveButton.swift (hardcoded colors)
+struct GloveButton: View {
+    let title: String
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .foregroundColor(.white)  // HARDCODED
+        }
+        .frame(minHeight: NasqaTheme.minimumTouchTarget)
+        .background(Color.blue)  // HARDCODED
+    }
+}
+
+// AFTER: Components/GloveButton.swift (theme-aware)
+struct GloveButton: View {
+    let title: String
+    let backgroundColor: Color
+    let foregroundColor: Color
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .foregroundColor(foregroundColor)  // Injected
+        }
+        .frame(minHeight: NasqaTheme.minimumTouchTarget)
+        .background(backgroundColor)  // Injected
+    }
+}
+
+// Usage (old views can still hardcode, new views use theme)
+struct MapView: View {
+    @Environment(ThemeManager.self) private var themeManager
+    
+    var body: some View {
+        GloveButton(
+            title: L10n.startRecording,
+            backgroundColor: themeManager.activeTheme.colors.primary,
+            foregroundColor: themeManager.activeTheme.colors.onPrimary,
+            action: { /* ... */ }
+        )
+    }
+}
+```
 
 ## Data Flow
 
-### Location Update Flow (Core of the App)
+### Theme Selection Flow
 
 ```
-CLLocationManager
-    | (delegate callback: didUpdateLocations)
-    v
-LocationService (@Observable)
-    | updates: currentLocation, heading, speed
-    +------> MapViewModel (reads currentLocation to center map)
-    +------> RideViewModel (reads location stream for breadcrumbs)
-    |            |
-    |            v
-    |        RideRecordingService
-    |            | (writes GPS breadcrumbs)
-    |            v
-    |        SwiftData (Waypoint records)
-    |
-    +------> RouteService (compares location to route, detects deviation)
-                 | (if off-route)
-                 v
-             MKDirections (recalculate route)
-                 |
-                 v
-             MapViewModel (updates route overlay on map)
+User taps theme in Settings
+    ↓
+ThemePreviewView.onTapGesture
+    ↓
+ThemeManager.setTheme(newTheme)
+    ↓
+ThemeManager.activeTheme = newTheme
+ThemeManager.themeID = newTheme.id  (@AppStorage writes to UserDefaults)
+    ↓
+@Observable triggers view invalidation
+    ↓
+All views observing ThemeManager re-render with new colors
 ```
 
-### Audio / Media Control Flow
+### Localization Flow
 
 ```
-User taps Play/Pause on MediaView (or lock screen / Bluetooth button)
-    |
-    v
-MPRemoteCommandCenter (system-level command handler)
-    |
-    v
-MediaControlService
-    | updates: isPlaying, trackTitle, artist, artwork
-    | configures: MPNowPlayingInfoCenter.default().nowPlayingInfo
-    v
-MediaViewModel (reads state for UI)
-    v
-MediaView (displays current track, play/pause state)
-
-Bluetooth Route Change:
-    AVAudioSession.routeChangeNotification
-        |
-        v
-    AudioService (detects Bluetooth connect/disconnect)
-        | updates: currentOutputRoute, isBluetoothConnected
-        | reconfigures: audio category if needed
-        v
-    MediaViewModel (updates UI to show audio route)
+User selects language in Settings
+    ↓
+LanguagePickerView button action
+    ↓
+LocalizationManager.setLanguage(code)
+    ↓
+LocalizationManager.languageCode = code  (@AppStorage writes to UserDefaults)
+LocalizationManager.currentLocale updates
+    ↓
+App root .environment(\.locale, currentLocale) propagates
+    ↓
+All Text() views re-render with new localized strings
 ```
 
-### Offline Tile Cache Flow
+### Persistence Flow
 
 ```
-MKMapView requests tile at (x, y, zoom)
-    |
-    v
-CachedTileOverlay (custom MKTileOverlay subclass)
-    |
-    +-- Check disk cache: tiles/{zoom}/{x}/{y}.png
-    |       |
-    |       +-- HIT: Return cached tile from disk
-    |       |
-    |       +-- MISS: Fetch from tile server URL
-    |                   |
-    |                   +-- SUCCESS: Save to disk cache, return tile
-    |                   |
-    |                   +-- FAILURE (offline): Return placeholder or blank
-    |
-    +-- Cache eviction: LRU when cache exceeds size limit
+App Launch
+    ↓
+ThemeManager.init() reads @AppStorage("selectedThemeID")
+LocalizationManager.init() reads @AppStorage("selectedLanguage")
+    ↓
+Managers injected into environment at app root
+    ↓
+Views observe managers and render with persisted preferences
 ```
 
-### Key Data Flows Summary
+### Key Data Flows
 
-1. **Location -> Everywhere:** LocationService is the heartbeat of the app. It feeds the map, ride recording, route deviation detection, and speed display. It must work reliably in background.
-2. **User gesture -> ViewModel -> Service:** All user actions flow through ViewModels into Services. Views never call Services directly.
-3. **Service -> ViewModel -> View:** State changes flow upward. Services update their `@Observable` properties, ViewModels read them, Views render.
-4. **SwiftData is write-heavy, read-light:** During a ride, GPS breadcrumbs are written frequently (every few seconds). Reading happens after the ride ends (history, statistics). This is an append-heavy pattern.
-
-## iOS Minimum Version Decision
-
-**Recommendation:** Target **iOS 17.0** as the minimum deployment target.
-
-| Feature | iOS 16 | iOS 17 | iOS 18 |
-|---------|--------|--------|--------|
-| SwiftUI `@Observable` macro | No | Yes | Yes |
-| SwiftData | No | Yes | Yes |
-| NavigationStack | Yes | Yes | Yes |
-| `TabView(.page)` | Yes | Yes | Yes |
-| `CLLocationUpdate.liveUpdates()` | No | Buggy | Stable |
-| `CLBackgroundActivitySession` | No | No | Yes |
-| CLLocationManager delegates | Yes | Yes | Yes |
-
-**Rationale:**
-- iOS 17 unlocks `@Observable` (dramatically simpler state management) and SwiftData (simpler persistence than CoreData).
-- The project description mentioned iOS 13+ but this would require `ObservableObject` + `@Published`, CoreData instead of SwiftData, and forgoing many SwiftUI improvements. The added complexity is not worth it for a learning project.
-- As of early 2026, iOS 17+ covers the vast majority of active iPhones. iOS 16 and below represent a small and shrinking share.
-- We use CLLocationManager delegates (not the async API), so background location works reliably without requiring iOS 18.
-
-**Confidence:** MEDIUM -- The exact iOS version adoption percentages would need verification from Apple's official data, but multiple sources confirm iOS 17+ covers most active devices by 2025-2026.
-
-## Scaling Considerations
-
-This is a single-user, on-device app. "Scaling" means handling long rides, large tile caches, and battery life -- not server load.
-
-| Concern | Short ride (30 min) | Long ride (8 hours) | Multi-day tour |
-|---------|---------------------|----------------------|----------------|
-| GPS breadcrumbs | ~360 points (every 5s) | ~5,760 points | ~46,000+ points |
-| SwiftData writes | Trivial | May need batch inserts | Batch inserts essential |
-| Tile cache size | ~50 MB | ~200 MB | ~1-2 GB |
-| Battery drain | Minimal concern | Major concern | Must optimize aggressively |
-| Memory pressure | No issue | Monitor for leaks | Lazy-load ride history |
-
-### Scaling Priorities
-
-1. **First bottleneck: Battery life.** Background GPS is the largest battery drain. Use `distanceFilter` (10-25m) to reduce update frequency. Reduce `desiredAccuracy` when not actively navigating. Stop updates when user is stationary.
-2. **Second bottleneck: Tile cache disk space.** Implement cache size limits (e.g., 500 MB default) with LRU eviction. Let users configure the limit. Provide a "clear cache" option.
-3. **Third bottleneck: SwiftData performance on long rides.** Batch GPS breadcrumb writes rather than saving on every location update. Write in batches of 10-20 points. Use background ModelContext for writes to avoid blocking UI.
-
-## Anti-Patterns
-
-### Anti-Pattern 1: God ViewModel
-
-**What people do:** Put all app logic into a single massive ViewModel that manages location, map, ride recording, media, and settings.
-**Why it is wrong:** Becomes untestable, un-navigable, and impossible to reason about. A single change can break unrelated features. Common trap for beginners who start with one ViewModel and keep adding to it.
-**Do this instead:** One ViewModel per screen. Shared logic goes into Services. Each ViewModel is focused on what its View needs.
-
-### Anti-Pattern 2: Views Calling System Frameworks Directly
-
-**What people do:** Call `CLLocationManager.startUpdatingLocation()` or configure `AVAudioSession` directly in SwiftUI View body or onAppear.
-**Why it is wrong:** View body can be called many times by SwiftUI. System framework configuration is imperative and stateful -- it must happen once, in a controlled manner. Calling it from Views leads to duplicate managers, permission prompts firing unexpectedly, and race conditions.
-**Do this instead:** Encapsulate all framework interaction in Service classes. ViewModels call Services. Views only read state and trigger ViewModel methods.
-
-### Anti-Pattern 3: Storing GPS Data in Memory Arrays
-
-**What people do:** Append location updates to an in-memory `[CLLocation]` array during a ride, then save everything at the end.
-**Why it is wrong:** If the app crashes or is terminated by iOS during a long ride, all data is lost. On an 8-hour ride, this could be thousands of data points gone. iOS can terminate background apps at any time for memory pressure.
-**Do this instead:** Write breadcrumbs to SwiftData (disk) in small batches as they arrive. The data survives app termination. Use a background ModelContext to avoid blocking the UI thread.
-
-### Anti-Pattern 4: Fighting UIKit Integration
-
-**What people do:** Try to do everything in pure SwiftUI, avoiding UIViewRepresentable for MKMapView. Use SwiftUI's `Map` view and then struggle with its limitations.
-**Why it is wrong:** SwiftUI's `Map` view does not support tile overlays, custom overlay rendering, or the level of camera control needed for a navigation app. Trying to force it leads to workarounds that are more complex than just using UIViewRepresentable properly.
-**Do this instead:** Accept that MKMapView via UIViewRepresentable is the correct approach for a navigation app. SwiftUI's `Map` is suitable for simple map displays (showing a location pin) but not for this use case.
-
-### Anti-Pattern 5: Requesting "Always" Location Permission Upfront
-
-**What people do:** Ask for `.authorizeAlways` location permission on first launch to enable background tracking.
-**Why it is wrong:** iOS shows a scary system dialog. Users often deny "Always" permission, especially on first launch when they do not yet trust the app. Apple's App Store review guidelines discourage requesting Always permission without clear justification shown in-app.
-**Do this instead:** Start with `.requestWhenInUseAuthorization()`. When the user starts their first ride, explain why background location is needed, then request `.requestAlwaysAuthorization()` upgrade. iOS allows "provisional always" (appears as When In Use, upgrades after the system confirms the app uses it responsibly). The delegate-based approach with `allowsBackgroundLocationUpdates = true` works with When In Use permission as long as the app started tracking while in the foreground.
+1. **Theme state propagation:** ThemeManager (SSOT) → @Environment → Views (derived state)
+2. **Locale state propagation:** LocalizationManager (SSOT) → @Environment → SwiftUI locale → Text() views
+3. **Persistence:** @AppStorage (UserDefaults) ↔ ThemeManager/LocalizationManager (bidirectional sync)
+4. **Component theming:** ThemeManager.activeTheme → View extracts colors → Passes to GloveButton/PageIndicatorView
 
 ## Integration Points
 
-### iOS System Framework Integration
+### New Components
 
-| Framework | Integration Pattern | Key Considerations |
-|-----------|---------------------|---------------------|
-| **CoreLocation** | CLLocationManager + delegate in LocationService | Must handle all authorization states. Background mode requires Info.plist entry. `showsBackgroundLocationIndicator = true` for the blue status bar pill. |
-| **MapKit** | MKMapView via UIViewRepresentable | MKTileOverlay subclass for offline caching. MKPolylineRenderer for route display. MKPointAnnotation for waypoints. |
-| **AVFoundation** | AVAudioSession singleton configuration in AudioService | Set category to `.playback` for music. Handle route change notifications. Bluetooth A2DP vs HFP profile switching (mono quality drops when microphone activates). |
-| **MediaPlayer** | MPRemoteCommandCenter + MPNowPlayingInfoCenter in MediaControlService | Register command handlers at app launch. Update nowPlayingInfo dictionary when track changes. Must have active audio session to appear on lock screen. |
-| **SwiftData** | ModelContainer in App, ModelContext in Services | Create container at app launch. Use `@ModelActor` for background writes. `@Query` in Views for reading ride history. |
+| Component | Purpose | Environment Dependencies |
+|-----------|---------|-------------------------|
+| ThemeManager | SSOT for active theme, theme switching | None (injected into environment) |
+| LocalizationManager | SSOT for locale override | None (injected into environment) |
+| Theme Protocol | Contract for theme implementations | None (stateless data) |
+| L10n Enum | Type-safe localization keys | None (wraps String Catalog) |
+| ThemePicker | Settings UI for theme selection | ThemeManager |
+| LanguagePickerView | Settings UI for language selection | LocalizationManager |
 
-### Internal Component Boundaries
+### Modified Components
 
-| Boundary | Communication Pattern | Notes |
-|----------|----------------------|-------|
-| View <-> ViewModel | `@Observable` properties + method calls | View reads properties in `body`. View calls ViewModel methods on user action. One-directional data flow. |
-| ViewModel <-> Service | Direct method calls + reading @Observable properties | ViewModel holds reference to Service. Reads Service state. Calls Service methods. |
-| Service <-> Service | Minimal direct communication | LocationService does NOT call RideRecordingService. Instead, RideRecordingService reads from LocationService. Avoid circular dependencies. |
-| Service <-> SwiftData | ModelContext for writes, @Query or fetch for reads | Services use background ModelContext. Views use @Query for reactive reads. |
-| Service <-> iOS Framework | Delegates, notifications, singleton APIs | Each Service wraps exactly one iOS framework concern. All delegate/notification complexity stays inside the Service. |
+| Component | Change Required | Migration Effort |
+|-----------|----------------|------------------|
+| GloveButton | Accept `backgroundColor`, `foregroundColor` parameters | Low (add 2 parameters) |
+| PageIndicatorView | Accept `activeColor`, `inactiveColor` parameters | Low (add 2 parameters) |
+| MainTabView | Replace hardcoded colors with theme colors | Medium (5 tabs, multiple color references) |
+| SettingsView | Add theme/language sections | Medium (new sections, navigation) |
+| MapView | Replace hardcoded colors with theme colors | Medium (multiple UI elements) |
+| RecordingView | Replace hardcoded colors with theme colors | Medium (multiple UI elements) |
 
-## Build Order Implications
+### Existing Services (No Changes)
 
-Based on the architecture and dependencies, the recommended build order is:
+| Service | Why Unchanged |
+|---------|---------------|
+| LocationService | Theme/i18n don't affect location logic |
+| NavigationService | Theme/i18n don't affect navigation logic |
+| MediaPlaybackService | Theme/i18n don't affect media logic |
 
-### Phase 1: Foundation (Must Build First)
+**Rationale:** Services own domain state. ThemeManager is a new domain (UI preferences), so it's a new service. Existing services maintain their responsibilities (SSOT principle, separation of concerns).
 
-1. **Project structure** -- Create folder layout, configure Xcode project, set deployment target to iOS 17
-2. **SwiftUI TabView shell** -- Paged navigation between placeholder screens
-3. **LocationService** -- CLLocationManager wrapper with permission handling. Everything depends on this.
-4. **Basic Map screen** -- MKMapView via UIViewRepresentable showing user location
+## Build Order & Dependencies
 
-**Rationale:** Location is the foundation everything else builds upon. The map is the primary screen. Get these working and you have a functional skeleton.
+### Phase 1: Foundation (No View Changes)
 
-### Phase 2: Core Navigation
+**Tasks:**
+1. Create `Theme.swift` protocol and `ThemeColors`/`ThemeSpacing` structs
+2. Implement `NasqaClassicTheme.swift`
+3. Create `ThemeManager.swift` (@Observable service)
+4. Create `LocalizationManager.swift` (@Observable service)
+5. Create `Localizable.xcstrings` String Catalog
+6. Create `L10n.swift` enum (optional but recommended)
+7. Inject managers into environment at app root (`NasqaRideApp.swift`)
 
-5. **MapTileService** -- MKTileOverlay subclass for custom/cached tiles
-6. **RouteService** -- MKDirections for route calculation
-7. **Route display on map** -- MKPolyline overlay rendering
-8. **Turn-by-turn state** -- Route step tracking (which instruction is current)
+**Dependencies:** None (pure additive work)
 
-**Rationale:** Navigation is the core feature. Offline tiles and routing build on the Map foundation from Phase 1.
+**Validation:** Build succeeds, no runtime changes (managers injected but not used yet)
 
-### Phase 3: Ride Recording
+### Phase 2: Settings UI (First Themed UI)
 
-9. **RideRecordingService** -- GPS breadcrumb recording
-10. **SwiftData models** -- Ride, Waypoint persistence
-11. **Ride dashboard screen** -- Speed, distance, elapsed time
-12. **Ride history** -- List of past rides with basic stats
+**Tasks:**
+1. Create `ThemePreviewView.swift` (shows theme with sample colors)
+2. Create `ThemePicker.swift` (grid of theme preview cards)
+3. Create `LanguagePickerView.swift` (list of languages)
+4. Modify `SettingsView.swift` to add theme/language sections
+5. Localize all Settings strings to String Catalog
 
-**Rationale:** Ride recording depends on LocationService (Phase 1) and benefits from route awareness (Phase 2) but can be developed somewhat independently.
+**Dependencies:** Phase 1 complete (requires ThemeManager, LocalizationManager, L10n)
 
-### Phase 4: Audio and Media
+**Validation:** Settings screen shows theme picker and language picker, selections persist, UI updates on change
 
-13. **AudioService** -- AVAudioSession configuration, Bluetooth detection
-14. **MediaControlService** -- MPRemoteCommandCenter, Now Playing info
-15. **Media control screen** -- Play/pause, track info display
-16. **Bluetooth routing UI** -- Show connected audio device
+### Phase 3: Component Refactoring
 
-**Rationale:** Media features are independent of navigation/ride recording. They enhance the experience but are not foundational. Build last so the core app works without them.
+**Tasks:**
+1. Modify `GloveButton.swift` to accept color parameters
+2. Modify `PageIndicatorView.swift` to accept color parameters
+3. Update existing callsites to pass colors (can use hardcoded colors temporarily)
 
-### Phase 5: Polish and Offline
+**Dependencies:** Phase 1 complete (no dependency on Phase 2)
 
-17. **Offline tile pre-downloading** -- Download tiles for planned routes
-18. **Glove-friendly UI refinement** -- Large touch targets, high contrast, gesture tuning
-19. **Battery optimization** -- Adaptive accuracy, pause detection
-20. **Error handling and edge cases** -- Permission denied, Bluetooth disconnects, GPS loss
+**Validation:** Build succeeds, no visual regressions (components accept colors but callsites still hardcode)
 
-**Rationale:** Polish comes after features work. Offline pre-downloading is an enhancement over the browse-and-cache approach from Phase 2.
+### Phase 4: View Migration (Incremental)
+
+**Tasks:**
+1. Migrate `MainTabView.swift` to use `themeManager.activeTheme.colors`
+2. Migrate `MapView.swift` to use theme colors and L10n strings
+3. Migrate `RecordingView.swift` to use theme colors and L10n strings
+4. Migrate remaining views (MusicView, SettingsView details, etc.)
+
+**Dependencies:** Phases 1, 2, 3 complete (requires ThemeManager, refactored components)
+
+**Validation:** All views render with theme colors, switching theme in Settings updates all views
+
+### Phase 5: Polish & Cleanup
+
+**Tasks:**
+1. Remove hardcoded colors from `NasqaTheme.swift` (migrate to theme protocol)
+2. Search codebase for `.foregroundColor(.blue)`, `Color.red`, etc. (ensure none remain)
+3. Search codebase for `Text("Hardcoded String")` (ensure all use L10n)
+4. Add theme preview screenshots to Settings
+5. Test on all devices (iPhone SE to Pro Max, iPad)
+6. Test in both languages (EN, ES)
+
+**Dependencies:** Phase 4 complete (all views migrated)
+
+**Validation:** No hardcoded colors/strings found, app fully themed and localized
+
+### Dependency Graph
+
+```
+Phase 1 (Foundation)
+    ↓
+    ├─→ Phase 2 (Settings UI)
+    │       ↓
+    └─→ Phase 3 (Component Refactoring)
+            ↓
+Phase 4 (View Migration)
+    ↓
+Phase 5 (Polish)
+```
+
+**Critical Path:** Phase 1 blocks everything. Phases 2 and 3 can run in parallel. Phase 4 requires both 2 and 3. Phase 5 is final cleanup.
+
+## Anti-Patterns
+
+### Anti-Pattern 1: Duplicating Theme State
+
+**What people do:** Store active theme in both ThemeManager and UserDefaults separately, manually sync them.
+
+```swift
+// ❌ BAD: Duplicated state
+@Observable
+class ThemeManager {
+    var activeTheme: Theme  // SSOT?
+}
+
+class SettingsViewModel {
+    @AppStorage("themeID") var themeID: String  // Also SSOT?
+    
+    func saveTheme(_ theme: Theme) {
+        // Manual sync nightmare
+        UserDefaults.standard.set(theme.id, forKey: "themeID")
+    }
+}
+```
+
+**Why it's wrong:** Violates SSOT principle. Two sources of truth for theme state means sync bugs (theme changes but ID doesn't update, or vice versa). This creates race conditions and inconsistent UI.
+
+**Do this instead:** Use `@AppStorage` inside ThemeManager to bridge UserDefaults automatically.
+
+```swift
+// ✅ GOOD: Single source of truth
+@Observable
+final class ThemeManager {
+    var activeTheme: any Theme {
+        didSet {
+            themeID = activeTheme.id  // Auto-sync to UserDefaults
+        }
+    }
+    
+    @AppStorage("selectedThemeID") private var themeID: String = "classic"
+    
+    init() {
+        self.activeTheme = Self.theme(for: themeID)
+    }
+}
+```
+
+### Anti-Pattern 2: Hardcoding Colors in Components
+
+**What people do:** Create themed components that hardcode theme color keys internally.
+
+```swift
+// ❌ BAD: Component couples to specific theme structure
+struct ThemedButton: View {
+    @Environment(ThemeManager.self) private var themeManager
+    
+    var body: some View {
+        Button("Action") { }
+            .foregroundColor(themeManager.activeTheme.colors.primary)  // Hardcoded semantic
+    }
+}
+```
+
+**Why it's wrong:** Component can only ever use `primary` color. Can't reuse for secondary actions, errors, etc. Forces creation of `ThemedSecondaryButton`, `ThemedErrorButton`, etc. (explosion of components).
+
+**Do this instead:** Accept color parameters, let caller decide semantics.
+
+```swift
+// ✅ GOOD: Component accepts color as parameter
+struct GloveButton: View {
+    let backgroundColor: Color
+    let foregroundColor: Color
+    
+    var body: some View {
+        Button("Action") { }
+            .foregroundColor(foregroundColor)
+            .background(backgroundColor)
+    }
+}
+
+// Caller provides semantic mapping
+GloveButton(
+    backgroundColor: themeManager.activeTheme.colors.primary,
+    foregroundColor: themeManager.activeTheme.colors.onPrimary
+)
+```
+
+### Anti-Pattern 3: Using NSLocalizedString in SwiftUI
+
+**What people do:** Mix legacy `NSLocalizedString` with SwiftUI localization.
+
+```swift
+// ❌ BAD: Mixing localization APIs
+Text(NSLocalizedString("settings.title", comment: "Settings title"))
+```
+
+**Why it's wrong:** NSLocalizedString requires manual string extraction, doesn't integrate with String Catalogs, and adds boilerplate (`comment` parameter). SwiftUI's `Text()` handles localization automatically with String Catalogs.
+
+**Do this instead:** Use `String(localized:)` or `Text()` directly.
+
+```swift
+// ✅ GOOD: SwiftUI-native localization
+Text(L10n.settingsTitle)  // L10n wraps String(localized:)
+
+// Or direct string literal (auto-localized via String Catalog)
+Text("Settings")  // Xcode extracts to String Catalog automatically
+```
+
+### Anti-Pattern 4: Conditional View Modifiers for Theming
+
+**What people do:** Use conditional logic to apply different modifiers based on theme.
+
+```swift
+// ❌ BAD: Conditional modifiers
+Text("Hello")
+    .if(themeManager.activeTheme.id == "dark") { view in
+        view.foregroundColor(.white)
+    } else: { view in
+        view.foregroundColor(.black)
+    }
+```
+
+**Why it's wrong:** Creates `_ConditionalContent` wrappers that SwiftUI must manage, hurts performance, obfuscates view hierarchy. Hard to reason about which branch is active.
+
+**Do this instead:** Compute the value, apply modifier once.
+
+```swift
+// ✅ GOOD: Compute value, apply modifier unconditionally
+Text("Hello")
+    .foregroundColor(themeManager.activeTheme.colors.onBackground)
+```
+
+### Anti-Pattern 5: Global Singleton ThemeManager
+
+**What people do:** Create ThemeManager as global singleton instead of environment injection.
+
+```swift
+// ❌ BAD: Global singleton
+class ThemeManager {
+    static let shared = ThemeManager()  // Singleton
+}
+
+// Usage
+Text("Hello")
+    .foregroundColor(ThemeManager.shared.activeTheme.colors.primary)
+```
+
+**Why it's wrong:** Hard to test (can't inject mock), violates SwiftUI's declarative philosophy, doesn't integrate with environment system (no automatic view invalidation).
+
+**Do this instead:** Use environment injection.
+
+```swift
+// ✅ GOOD: Environment injection
+@main
+struct NasqaRideApp: App {
+    @State private var themeManager = ThemeManager()
+    
+    var body: some Scene {
+        WindowGroup {
+            MainTabView()
+                .environment(themeManager)
+        }
+    }
+}
+
+// Usage
+struct MapView: View {
+    @Environment(ThemeManager.self) private var themeManager
+    
+    var body: some View {
+        Text("Hello")
+            .foregroundColor(themeManager.activeTheme.colors.primary)
+    }
+}
+```
+
+## Scaling Considerations
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| 1-3 themes | Current architecture sufficient. Protocol-based themes scale easily. |
+| 4-10 themes | Consider theme categories (light, dark, high-contrast). Add `ThemeCategory` enum. |
+| 10+ themes | Add theme marketplace/download capability. Store themes as JSON, load dynamically. |
+
+| Scale | Localization Adjustments |
+|-------|--------------------------|
+| 2-5 languages | String Catalog handles this natively. Current architecture sufficient. |
+| 6-15 languages | Consider professional translation service integration (export/import workflows). |
+| 15+ languages | Add RTL language support (Arabic, Hebrew). Audit layouts for `.leading`/`.trailing`. |
+
+### Scaling Priorities
+
+1. **First bottleneck:** Too many theme variants bloat app bundle. **Fix:** Dynamic theme loading from remote JSON (only download user's selected theme).
+2. **Second bottleneck:** String Catalog becomes unwieldy with 50+ languages. **Fix:** Split by feature domain (`Settings.xcstrings`, `Map.xcstrings`, etc.).
+
+## Testing Strategy
+
+### Unit Tests
+
+**ThemeManager:**
+- `testThemeSelection_persistsToUserDefaults`
+- `testThemeInitialization_loadsFromUserDefaults`
+- `testActiveTheme_notifiesObservers`
+
+**LocalizationManager:**
+- `testLanguageSelection_persistsToUserDefaults`
+- `testCurrentLocale_reflectsSelectedLanguage`
+
+### UI Tests
+
+**Theme Switching:**
+- Open Settings → Select new theme → Verify all screens update colors
+- Restart app → Verify theme persists
+
+**Language Switching:**
+- Open Settings → Select Spanish → Verify all strings update to ES
+- Restart app → Verify language persists
+
+**Component Theming:**
+- Verify GloveButton renders with theme colors
+- Verify PageIndicatorView renders with theme colors
+- Test on smallest device (iPhone SE) and largest (iPhone Pro Max)
 
 ## Sources
 
-- [Apple Developer Documentation: Handling location updates in the background](https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background) (HIGH confidence)
-- [Apple Developer Documentation: MKTileOverlay](https://developer.apple.com/documentation/mapkit/mktileoverlay) (HIGH confidence)
-- [Apple Developer Documentation: Responding to audio route changes](https://developer.apple.com/documentation/avfaudio/avaudiosession/responding_to_audio_session_route_changes) (HIGH confidence)
-- [Apple Developer Documentation: MPNowPlayingInfoCenter](https://developer.apple.com/documentation/mediaplayer/mpnowplayinginfocenter) (HIGH confidence)
-- [Apple Developer Documentation: Migrating from ObservableObject to @Observable](https://developer.apple.com/documentation/SwiftUI/Migrating-from-the-observable-object-protocol-to-the-observable-macro) (HIGH confidence)
-- [Apple Developer Documentation: SwiftData](https://developer.apple.com/documentation/swiftdata) (HIGH confidence)
-- [Apple Developer Documentation: TabViewStyle](https://developer.apple.com/documentation/swiftui/tabviewstyle) (HIGH confidence)
-- [Core Location Modern API Tips - twocentstudios.com (Dec 2024)](https://twocentstudios.com/2024/12/02/core-location-modern-api-tips/) -- Critical practical insights on CLLocationUpdate bugs (MEDIUM confidence, single source but highly detailed)
-- [SwiftLee: @Observable Macro Performance](https://www.avanderlee.com/swiftui/observable-macro-performance-increase-observableobject/) (MEDIUM confidence)
-- [How to Structure a SwiftUI Project in 2026 - DEV Community](https://dev.to/__be2942592/how-to-structure-a-swiftui-project-in-2026-41m8) (MEDIUM confidence)
-- [Hacking with Swift: MVVM in SwiftUI](https://www.hackingwithswift.com/books/ios-swiftui/introducing-mvvm-into-your-swiftui-project) (MEDIUM confidence)
-- [MapCache: Offline tile caching for iOS](https://github.com/merlos/MapCache) (MEDIUM confidence, open-source implementation reference)
-- [Understanding AVAudioSession Routes - Medium (Dec 2025)](https://medium.com/@mehsamadi/understanding-avaudiosession-routes-on-ios-7718d934d0c0) (LOW confidence, single blog source)
+**Theming:**
+- [Designing a Scalable App-Wide Theming System in SwiftUI](https://www.sagarunagar.com/blog/app-wide-theming-swiftui) - MEDIUM confidence (comprehensive pattern, verified with multiple sources)
+- [Effortless SwiftUI Theming](https://alexanderweiss.dev/blog/2025-01-19-effortless-swiftui-theming) - MEDIUM confidence (recent, aligns with @Observable pattern)
+- [Dynamic Theming in SwiftUI Apps](https://blog.lukeroberts.co/posts/dynamic-theming/) - MEDIUM confidence (@Observable integration)
+
+**Localization:**
+- [Localize your SwiftUI app - WWDC21](https://developer.apple.com/videos/play/wwdc2021/10220/) - HIGH confidence (official Apple documentation)
+- [String Catalogs in Xcode 15](https://blog.stackademic.com/string-catalogs-in-xcode-15-elevating-swiftui-localization-fcb8a38d0e35) - MEDIUM confidence (Xcode 15+ standard)
+- [Migrate to String Catalog](https://stringcatalog.com/articles/migrate-strings-file-to-string-catalog-xcode) - MEDIUM confidence (migration guide)
+
+**@Observable & Environment:**
+- [Sharing @Observable objects through SwiftUI's environment](https://hackingwithswift.com/books/ios-swiftui/sharing-observable-objects-through-swiftuis-environment) - HIGH confidence (Hacking with Swift, verified pattern)
+- [@Entry macro](https://swiftwithmajid.com/2024/07/09/introducing-entry-macro-in-swiftui/) - MEDIUM confidence (Xcode 16+ feature)
+
+**Persistence:**
+- [@AppStorage best practices](https://swift-pal.com/swiftui-data-persistence-in-2025-swiftdata-core-data-appstorage-scenestorage-explained-f10a012c7c00) - MEDIUM confidence (2025 guide)
+- [Saving User Preferences with @AppStorage](https://azamsharp.com/2025/03/25/saving-user-preferences-in-swiftui) - MEDIUM confidence (Codable/RawRepresentable pattern)
 
 ---
-*Architecture research for: iOS motorcycle navigation app (Nasqa Ride)*
-*Researched: 2026-02-07*
+*Architecture research for: NasqaRide theming + i18n integration*
+*Researched: 2026-02-09*

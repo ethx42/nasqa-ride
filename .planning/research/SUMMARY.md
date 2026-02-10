@@ -1,316 +1,324 @@
 # Project Research Summary
 
-**Project:** Nasqa Ride
-**Domain:** iOS motorcycle navigation app
-**Researched:** 2026-02-07
-**Confidence:** MEDIUM-HIGH
+**Project:** NasqaRide v1.1 UI Refactor
+**Domain:** iOS SwiftUI theming, internationalization, 8-bit design system
+**Researched:** 2026-02-09 to 2026-02-10
+**Confidence:** HIGH
 
 ## Executive Summary
 
-Nasqa Ride is a glove-friendly motorcycle navigation app that combines turn-by-turn GPS navigation, offline maps, ride recording, and integrated music/call controls. The research reveals this is a hybrid product: part navigation app (like Scenic/Calimoto), part cockpit interface (unique positioning). The recommended approach is to build on modern iOS 17+ APIs (SwiftUI, MapKit, SwiftData) with a dual-persistence strategy: GRDB for high-frequency GPS breadcrumbs and SwiftData for user data.
+The NasqaRide v1.1 UI Refactor milestone adds user-selectable themes, internationalization (English + Spanish), and an 8-bit design language to an existing motorcycle navigation app. Research shows this is a **well-trodden path** in modern SwiftUI apps (iOS 17+) with established patterns that eliminate the need for third-party dependencies.
 
-The core technical challenge is offline map capability. MapKit provides routing and display but has zero built-in offline support for third-party apps. This requires a custom MKTileOverlay subclass with route-corridor tile pre-downloading and offline-aware rerouting logic. The second major challenge is Bluetooth audio session management—voice navigation, music controls, and phone calls all compete for the same audio channel and must be orchestrated carefully to avoid killing the user's music playback.
+**Recommended approach:** Use native iOS capabilities exclusively. String Catalogs (.xcstrings) for localization, @Observable ThemeManager + Environment injection for theme distribution, and Asset Catalog colors for design tokens provide everything needed. The existing @Observable service architecture requires zero modification — ThemeManager and LocalizationManager integrate as new services alongside LocationService, MediaPlaybackService, etc.
 
-Critical risks center on battery life (background GPS can drain 100% in 4-6 hours without proper power management) and App Store rejection for background mode misuse. Both are preventable with proper architecture: adaptive GPS accuracy, pause detection, and well-documented Info.plist justifications. The unique opportunity here is the "cockpit positioning"—no competitor combines navigation + music + calls + screen lock in a truly glove-first interface.
+**Key risk:** Incomplete migration is the primary failure mode. Leaving hardcoded colors or strings scattered in the codebase creates Frankenstein UI where theme switching partially works. Success requires systematic conversion with verification at each phase, not big-bang rewrites. Secondary risks include environment propagation failures to sheets/modals (iOS-specific quirk) and layout breakage with long Spanish translations (requires flexible layouts, not fixed widths).
 
 ## Key Findings
 
 ### Recommended Stack
 
-Target iOS 17.0 minimum to unlock the modern Apple stack: SwiftUI with @Observable macro, SwiftData for persistence, and the rebuilt MapKit SwiftUI API with MapContentBuilder. Use Swift 6.2.3 in Swift 5 language mode initially (strict concurrency creates too much friction for a first-time iOS developer). The stack is intentionally conservative—SwiftUI + Apple frameworks only, with just two SPM dependencies: GRDB.swift for GPS breadcrumb storage and Spotify iOS SDK for music control.
+**Zero third-party dependencies required.** All capabilities leverage native iOS 17+ and Xcode 15+ features already in use by NasqaRide.
 
 **Core technologies:**
-- **SwiftUI (iOS 17+):** Primary UI framework—declarative layout makes giant glove-friendly buttons trivial
-- **MapKit (iOS 17+):** Maps and routing—use MKTileOverlay subclass for offline tile caching (MapKit has no offline routing API, only display)
-- **CoreLocation (iOS 17+, prefer 18+):** GPS tracking—use CLLocationManager delegate pattern (more reliable than CLLocationUpdate async API which has known iOS 17 bugs)
-- **GRDB.swift 7.9.0:** High-frequency GPS breadcrumb storage—direct SQLite with WAL mode for concurrent reads/writes during background recording
-- **SwiftData (iOS 17+):** User-facing data (saved routes, preferences)—tight SwiftUI integration via @Query property wrapper
-- **AVAudioSession + MPRemoteCommandCenter:** Media control integration—critical for Bluetooth helmet audio routing
+- **String Catalog (.xcstrings):** Modern localization format with visual Xcode editor, automatic string extraction, pluralization support. Replaces legacy Localizable.strings. Backward compatible (compiles to .strings at build time).
+- **SwiftUI Environment + @Observable:** Theme and locale state propagate through view hierarchy via Environment injection. ThemeManager and LocalizationManager are @Observable services (same pattern as existing LocationService). No prop drilling.
+- **Asset Catalog Colors:** Design tokens defined in Assets.xcassets with automatic light/dark variants. Xcode visual editor, runtime theme switching, integrates with SwiftUI Color API.
+- **SF Symbols:** Apple's 5000+ icon library covers all use cases. Supports theming via `.foregroundStyle()`, multiple rendering modes (monochrome, hierarchical), variable values. No custom icon packages needed per PRD requirement.
 
-**Why two persistence layers:** Deliberate split. GRDB handles the "hot path"—background GPS writes every second with minimal overhead. SwiftData handles the "warm path"—user data that changes infrequently but needs SwiftUI binding. Trying to use SwiftData for breadcrumbs would create performance issues.
+**Supporting patterns (no additional libraries):**
+- @Observable ThemeManager for centralized theme state (SSOT)
+- Protocol-based Theme abstraction (easy to add new themes)
+- L10n enum for type-safe localization keys (wraps String Catalog)
+- Locale Environment override for in-app language switching
 
-**Critical stack decision:** iOS 17 is the inflection point. The entire modern Apple stack arrives here—SwiftUI MapKit rebuilt with MapContentBuilder, SwiftData replaces Core Data, and async CoreLocation APIs land. iOS 17+ covers 90%+ of active devices in Feb 2026.
+**Integration with existing architecture:** ThemeManager and LocalizationManager inject via same `.environment()` chain as existing services. NasqaTheme constants (minimumTouchTarget, spacing) remain for layout; new AppTheme handles colors/typography only. No conflicts, complementary concerns.
 
 ### Expected Features
 
-The user's proposed v1 scope is well-targeted but has critical gaps. Voice turn-by-turn navigation is missing from the spec but is THE primary way riders consume navigation (riders cannot safely look at screen while riding). Screen lock mode was deferred to v2 but should be v1—rain and vibration cause ghost touches constantly, and a basic touch lock is trivially simple to implement.
+**Must have for v1.1 (table stakes):**
+- Light/Dark/System theme modes — iOS standard since iOS 13, users expect this
+- Theme persistence across launches — users set once, expect it to stick
+- Language selector (System/English/Spanish) — iOS norm for per-app language override
+- All UI strings localized — target languages are English + Spanish per PRD
+- 8-bit design language (flat, minimalist, SF Symbols only) — brand differentiator, naturally high-contrast
+- High-contrast color palettes (≥4.5:1 WCAG AA) — motorcyclists need outdoor visibility
+- 60pt minimum touch targets — glove-friendly UI (already a CLAUDE.md requirement)
+- Configurable page indicator visibility — PRD requirement, reduces clutter
 
-**Must have (table stakes):**
-- Turn-by-turn voice navigation via Bluetooth headset—primary rider interface, more important than visual map
-- Real-time map with route display—visual confirmation
-- Automatic rerouting (must work offline)—standard GPS behavior
-- Offline map tile caching with pre-download—cellular dead zones are where the best riding happens
-- Glove-operable interface (60pt+ touch targets, not just 20mm)—THE core differentiator
-- GPS breadcrumb recording in background—survives app switches
-- Screen lock mode—disable touches except unlock gesture; essential for rain/vibration
-- Sunlight-readable display mode—high contrast, thick route lines
-- Avoid road type preferences (avoid highways, unpaved)—motorcycle-specific routing
+**Should have (competitive advantages, defer to v1.2+):**
+- Inline theme preview in settings — users see theme before applying, reduces trial-and-error
+- Runtime language switching (no restart) — instant language change, unusual in iOS apps, benefits bilingual users
+- SF Symbols 7 animations — draw animations, gradients add polish (optional enhancement)
 
-**Should have (competitive advantage):**
-- Integrated music controls—no competitor offers this; riders currently switch between nav app and Spotify (dangerous at speed)
-- Integrated call management—glove-friendly accept/reject with Siri speed-dial
-- 5-screen swipe architecture—radical simplification vs. cluttered competitor UIs
-- Background ride recording that survives app switches—many apps stop when backgrounded
+**Defer to v2.0+ (unproven value):**
+- Auto-brightness → theme mapping — high complexity, requires tuning across diverse conditions
+- Vibrant high-contrast palettes (beyond black/white) — need base theme validation first
+- Additional languages — PRD specifies EN/ES only, add more based on user geography
 
-**Defer (v2+):**
-- Social community/route sharing—massive engineering investment; export GPX for v1, community later
-- Curvy/twisty road algorithm—requires custom routing engine; standard routing for v1
-- Lean angle measurement—phone-based lean angle is inaccurate and misleading
-- Crash detection—Apple already does this (iPhone 14+); high liability risk
-- Built-in dashcam—competing with GoPro on a phone is futile
-
-**Critical insight from competitor analysis:** No app combines navigation + music + calls + screen lock in a glove-first interface. Every app is navigation-first with glove support as an afterthought. Nasqa's opportunity is being the **motorcycle cockpit app**—the single app opened before every ride and never left.
+**Anti-features (avoid):**
+- Per-screen theme customization — creates visual inconsistency, state management nightmare
+- Unlimited custom themes — accessibility nightmares (users create low-contrast), infinite test matrix
+- Gradient-heavy 8-bit aesthetic — contradicts flat 8-bit minimalism, reduces outdoor visibility
+- Auto-language switching by GPS — confusing UX, privacy concerns, assumes location = language preference
 
 ### Architecture Approach
 
-Use MVVM (Model-View-ViewModel) with a thin Service layer. This is the dominant pattern for SwiftUI apps and the best fit for a first-time iOS developer. Views are declarative SwiftUI structs, ViewModels are @Observable classes owned by Views via @State, and Services are long-lived singletons injected via SwiftUI Environment.
+Theming and i18n integration follows SwiftUI's @Observable architecture pattern, aligning perfectly with NasqaRide's existing service-based environment injection.
 
 **Major components:**
-1. **LocationService** — Wraps CLLocationManager delegate, publishes location stream, manages background tracking and power states. This is the heartbeat of the app—feeds map, ride recording, route deviation detection.
-2. **MapTileService** — Custom MKTileOverlay subclass for offline tile caching. Checks disk cache first, falls back to network. LRU eviction when cache exceeds size limit.
-3. **RouteService** — MKDirections for route calculation, rerouting logic, turn-by-turn state. Critical limitation: MKDirections requires network—must pre-cache full route polyline and maneuver list for offline.
-4. **AudioService** — AVAudioSession configuration, Bluetooth routing detection. Must dynamically switch between .playback (music/nav) and .playAndRecord (calls) to maintain A2DP stereo quality.
-5. **MediaControlService** — MPRemoteCommandCenter + MPNowPlayingInfoCenter integration. Acts as remote for Spotify/Apple Music.
-6. **RideRecordingService** — Consumes LocationService stream, writes GPS breadcrumbs to GRDB, computes ride statistics.
+1. **ThemeManager (@Observable service):** SSOT for active theme, theme switching, persistence via @AppStorage. Injected at app root via `.environment(themeManager)`.
+2. **Theme Protocol:** Contract defining colors, spacing, display name. Concrete themes (NasqaClassicTheme, etc.) conform to protocol. Easy to add new themes.
+3. **LocalizationManager (@Observable service):** SSOT for language override, effective locale. Injected via `.environment(localizationManager)` and `.environment(\.locale, currentLocale)`.
+4. **String Catalog (.xcstrings):** Stores all localized strings with EN/ES translations. Accessed via `Text()` or `String(localized:)`.
+5. **L10n Enum (optional but recommended):** Type-safe wrapper for localization keys, provides autocomplete, compile-time safety.
+6. **Themed Components:** Existing components (GloveButton, PageIndicatorView) refactored to accept color parameters instead of hardcoded values.
 
-**Key architecture patterns:**
-- @Observable ViewModel with @State ownership (iOS 17+)—fine-grained reactivity, cleaner than ObservableObject
-- CLLocationManager delegate bridge (not async API)—more reliable for background location on iOS 17
-- UIViewRepresentable for MKMapView—SwiftUI's native Map lacks tile overlay support
-- TabView with .page style—swipeable screen navigation, perfect for gloved hands
+**Data flow:**
+- Theme: ThemeManager (SSOT) → @Environment → Views (derived) → Components (color parameters)
+- Locale: LocalizationManager (SSOT) → @Environment → SwiftUI locale → Text() auto-localization
+- Persistence: @AppStorage (UserDefaults) ↔ ThemeManager/LocalizationManager (bidirectional)
 
-**Build order implication:** Location and Map are foundation (Phase 1). Navigation/routing builds on that (Phase 2). Ride recording is somewhat independent (Phase 3). Media/audio comes last (Phase 4)—enhances experience but not foundational.
+**Build order (5 phases):**
+1. **Foundation:** Create Theme protocol, ThemeManager, LocalizationManager, String Catalog, L10n enum. Inject at app root. No view changes.
+2. **Settings UI:** Build theme picker, language picker, preview cards. First themed UI.
+3. **Component Refactoring:** Modify GloveButton, PageIndicatorView to accept colors. Update callsites (can use hardcoded colors temporarily).
+4. **View Migration:** Incrementally migrate MainTabView, MapView, RecordingView, etc. to use theme colors and L10n strings.
+5. **Polish & Cleanup:** Remove hardcoded colors, search for stragglers, add contrast tests, test all devices/languages.
+
+**Critical path:** Phase 1 blocks everything. Phases 2 and 3 can run in parallel. Phase 4 requires both 2 and 3. Phase 5 is final cleanup.
 
 ### Critical Pitfalls
 
-1. **Background GPS draining battery in hours** — Continuous high-accuracy GPS without power management kills battery in 4-6 hours. Prevention: Use adaptive accuracy (best accuracy only within 500m of maneuver, degrade on straights), set pausesLocationUpdatesAutomatically = true, configure activityType = .automotiveNavigation, only enable allowsBackgroundLocationUpdates during active navigation. Test on real device unplugged. Address in Phase 1—power states must be designed into LocationService architecture from the start.
+**Top 5 risks with prevention strategies:**
 
-2. **Location permission denial cascade** — Requesting "Always Allow" upfront shows scary dialog, users deny, app permanently stuck. Prevention: Show custom pre-permission screen explaining WHY, start with requestWhenInUseAuthorization(), only upgrade to requestAlwaysAuthorization() after user starts first ride (experienced value), handle all 5 authorization states gracefully, provide Settings redirect for denied state. Address in Phase 1—permission flow is part of onboarding UX.
+1. **Incomplete Theme Migration (CRITICAL):** Partially migrated colors create Frankenstein UI where theme switching works for some elements but not others. Users immediately notice broken state.
+   - **Prevention:** Create migration inventory (spreadsheet of every color reference), add SwiftLint rule forbidding raw `Color()` outside theme files, migrate entire screens atomically (not piecemeal), visual diffing before/after.
+   - **Phase risk:** Foundation + Migration
 
-3. **MapKit cannot do offline routing** — MKDirections.calculate() requires network. Apple Maps app has offline maps but MapKit framework doesn't expose this to third-party apps. Prevention: Pre-calculate and cache full route polyline + maneuver list before ride starts (while online), implement "route following" logic that tracks GPS against cached route, use OSRM or Mapbox SDK if true offline re-routing is needed. Address in Phase 1—this is a FOUNDATIONAL decision that affects entire navigation data layer.
+2. **Environment Propagation to Sheets Fails (CRITICAL):** Theme changes update main app but sheets/modals stay in old theme or refuse to switch back. SwiftUI's @Environment propagation to sheets varies by iOS version (iOS 15+ has known issues with live updates).
+   - **Prevention:** Explicitly pass theme to sheet views (`.environment(\.theme, theme)` in sheet modifier), test all modals with theme switching on oldest supported iOS, consider UIWindow-level override for older iOS.
+   - **Phase risk:** Foundation + Testing
 
-4. **App Store rejection for background mode abuse** — Declaring UIBackgroundModes without justification gets rejected. Prevention: Only declare background modes that are actively used (location for turn-by-turn, audio for voice directions), write detailed Review Notes explaining motorcycle navigation use case, ensure NSLocationAlwaysAndWhenInUseUsageDescription specifically mentions motorcycle navigation, include complete Privacy Manifest. Address in Phase 2-3—need working background navigation before justification is credible.
+3. **Layout Breakage with Long Translations (CRITICAL):** Spanish translations 30-50% longer than English cause button overflow, truncation ("..."), or buttons expanding beyond screen width. Fixed `.frame(width:)` constraints clip text.
+   - **Prevention:** Test with Double-Length Pseudolanguage (Xcode built-in), avoid fixed widths (use `minWidth`/`maxWidth`), provide translator context for concise translations, enforce 60pt minimum touch targets with flexibility.
+   - **Phase risk:** Migration + Testing
 
-5. **Audio session conflicts killing user's music** — Activating AVAudioSession with .playback category silences user's music, and music doesn't resume after nav prompt. Prevention: Use category .playback with options .duckOthers AND .interruptSpokenAudioAndMixWithOthers, only activate session when voice prompt plays, deactivate with setActive(false, options: .notifyOthersOnDeactivation) after prompt finishes, do NOT register for MPRemoteCommandCenter for nav prompts (only for media control feature). Address in Phase 2—audio session lifecycle must be designed when voice directions are implemented.
+4. **String Type Confusion (CRITICAL):** Developers use `String` instead of `LocalizedStringKey` for parameters, blocking localization even when strings pass through `Text()`. String Catalog appears empty because build setting `SWIFT_EMIT_LOC_STRINGS` disabled.
+   - **Prevention:** Enable `SWIFT_EMIT_LOC_STRINGS = YES`, use `LocalizedStringKey` for all custom view parameters, explicit `String(localized:)` for computed properties, verify String Catalog after each build.
+   - **Phase risk:** Foundation
 
-6. **iPhone camera damage from motorcycle vibration** — Not a code pitfall but product risk. High-frequency engine vibrations permanently damage iPhone OIS/autofocus. Apple published official warning. Prevention: Include in-app warning during onboarding citing Apple support article, design audio-first navigation to reduce screen-viewing incentive, recommend vibration-dampening mounts. Address in Phase 1—fundamental UX decision (audio-first vs. screen-first) affects entire architecture.
+5. **Contrast Validation Missing (MODERATE):** Designer creates low-contrast theme (aesthetics over accessibility), violates WCAG AA (4.5:1 minimum). App fails accessibility audits, blocks enterprise sales.
+   - **Prevention:** Add contrast validation assertions to theme init (#if DEBUG), automated contrast tests in UI test suite, use Ratio app for manual validation during design phase, document ratios in theme comments.
+   - **Phase risk:** Foundation
+
+**Other notable risks:**
+- Performance issues with @Environment closures (use @EnvironmentObject instead)
+- 8-bit design constraints conflicting with accessibility (use borders for affordance, not gradients/shadows)
+- Theme state race conditions from rapid toggling (debounce persistence)
+- Missing translator context in String Catalog (always add `comment:` parameter)
 
 ## Implications for Roadmap
 
-Based on research, suggested phase structure:
+Based on combined research, the architecture's 5-phase structure maps directly to implementation roadmap. **Recommend incremental approach over big-bang rewrite** to reduce risk and allow validation at each step.
 
-### Phase 1: Foundation & Location
-**Rationale:** Location is the heartbeat—everything depends on it. Map display is the primary screen. Get these working and you have a functional skeleton. This phase addresses the 3 critical architectural decisions that cannot be deferred: power management strategy, permission flow, and offline approach.
+### Suggested Phase Structure
+
+#### Phase A: Foundation — Theme & i18n Infrastructure
+**Rationale:** Establish SSOT for theme and locale before touching any views. All subsequent phases depend on this foundation.
 
 **Delivers:**
-- Project structure, SwiftUI TabView shell with paged navigation
-- LocationService with CLLocationManager delegate, permission handling, and power states
-- Basic Map screen (MKMapView via UIViewRepresentable) showing user location
-- Onboarding flow with custom pre-permission screen and vibration warning
+- Theme protocol + NasqaClassicTheme implementation
+- ThemeManager (@Observable service with @AppStorage persistence)
+- LocalizationManager (@Observable service)
+- String Catalog (.xcstrings) with English base + Spanish placeholders
+- L10n enum wrapper (optional but recommended)
+- Environment injection at app root (NasqaRideApp.swift)
 
 **Addresses (from FEATURES.md):**
-- Glove-first UI system (60pt+ touch targets, design system established)
-- 5-screen swipe architecture (framework for all content)
-- Screen lock mode (basic implementation—one giant lock button)
+- Theme persistence (table stakes)
+- Language selector foundation (table stakes)
 
 **Avoids (from PITFALLS.md):**
-- Battery drain (power management designed in from start)
-- Permission denial cascade (progressive permission UX)
-- Camera damage liability (onboarding warning)
+- String type confusion (enable SWIFT_EMIT_LOC_STRINGS, establish LocalizedStringKey pattern)
+- Contrast validation missing (add assert to theme init)
+- Environment closure performance (use @EnvironmentObject pattern)
 
-### Phase 2: Core Navigation
-**Rationale:** Navigation is the core feature. Offline tiles and routing build on the Map foundation from Phase 1. This phase resolves the offline routing challenge—either accept MapKit limitations (online-only routing, pre-cached routes for offline) or integrate OSRM/Mapbox for true offline routing.
+**Research needs:** SKIP — standard patterns, well-documented
 
-**Delivers:**
-- MapTileService with custom MKTileOverlay for offline tile caching
-- RouteService using MKDirections for route calculation
-- Route display on map (MKPolyline overlay)
-- Turn-by-turn voice navigation via Bluetooth
-- Automatic rerouting with offline awareness
-- Destination search (online with offline fallback)
-- Route corridor tile pre-downloading
+---
 
-**Uses (from STACK.md):**
-- MapKit MKDirections, MKTileOverlay, MKPolyline
-- AVAudioSession + AVSpeechSynthesizer for voice prompts
-- OpenStreetMap tiles as overlay source
-
-**Implements (from ARCHITECTURE.md):**
-- RouteService component
-- MapTileService component
-- Audio session lifecycle management (transient activation for voice prompts)
-
-**Avoids (from PITFALLS.md):**
-- MapKit offline routing gap (pre-cache strategy)
-- Audio session killing music (proper duck/deactivate cycle)
-
-### Phase 3: Ride Recording
-**Rationale:** Ride recording depends on LocationService (Phase 1) and benefits from route awareness (Phase 2) but can be developed somewhat independently. This phase introduces the dual-persistence strategy (GRDB + SwiftData).
+#### Phase B: Settings UI — First Themed Interface
+**Rationale:** Build theme picker and language picker as first themed UI. Validates that ThemeManager and LocalizationManager work end-to-end before touching production screens.
 
 **Delivers:**
-- RideRecordingService with GPS breadcrumb recording
-- GRDB integration for breadcrumb storage
-- SwiftData models (Ride, Route, Waypoint)
-- Ride dashboard screen (speed, distance, elapsed time, elevation)
-- Ride history with basic stats
-- GPX export functionality
-
-**Uses (from STACK.md):**
-- GRDB.swift 7.9.0 for high-frequency writes
-- SwiftData for ride metadata
-- Background ModelContext for non-blocking writes
-
-**Implements (from ARCHITECTURE.md):**
-- RideRecordingService component
-- Dual-persistence pattern
-- Background location that survives app switches
-
-**Avoids (from PITFALLS.md):**
-- SwiftData performance issues (GRDB for hot path)
-- Data loss on crash (write to disk in batches, not memory)
-
-### Phase 4: Media & Call Integration
-**Rationale:** Media features are independent of navigation/ride recording. They enhance the experience but are not foundational. Build last so core app works without them. This is the differentiator—no competitor has integrated music controls in a glove-friendly nav interface.
-
-**Delivers:**
-- AudioService with Bluetooth detection and A2DP/HFP routing
-- MediaControlService (MPRemoteCommandCenter integration)
-- Media control screen (play/pause, skip, track info)
-- Call management screen (accept/reject via CallKit)
-- Siri speed dial integration
-- Bluetooth routing UI (show connected device)
-
-**Uses (from STACK.md):**
-- AVAudioSession with category switching (.playback for music, .playAndRecord for calls)
-- MPRemoteCommandCenter + MPNowPlayingInfoCenter
-- Spotify iOS SDK 5.0.1 for Spotify control
-- MusicKit for Apple Music
-- CallKit for call state monitoring
-
-**Implements (from ARCHITECTURE.md):**
-- MediaControlService component
-- AudioService with dynamic category management
-- Bluetooth A2DP maintenance (avoid HFP quality drop)
-
-**Avoids (from PITFALLS.md):**
-- Bluetooth audio quality drop (use .playback for music, not .playAndRecord)
-- Audio session conflicts (separate sessions for nav vs. media)
-
-### Phase 5: Polish & Optimization
-**Rationale:** Polish comes after features work. This phase addresses the remaining table-stakes features and optimization for real-world motorcycle conditions.
-
-**Delivers:**
-- Sunlight-readable display mode (high contrast, auto-brightness)
-- Night mode (dark map theme)
-- Avoid road type routing preferences (Settings integration)
-- Battery optimization (adaptive accuracy refinement)
-- Thermal management (CPU throttling when phone overheats in sun)
-- Memory pressure handling (tile cache eviction under load)
-- Error handling polish (permission denied, Bluetooth disconnects, GPS loss)
-- Waypoint support (3-5 via-points for multi-stop rides)
+- ThemePreviewView (shows theme colors in mini card)
+- ThemePicker (grid of preview cards, tap to apply)
+- LanguagePickerView (list of EN/ES with system default option)
+- Modified SettingsView with theme/language sections
+- Localized strings for Settings screen (EN + ES)
 
 **Addresses (from FEATURES.md):**
-- Sunlight readability (critical for motorcycles)
-- Motorcycle-specific routing
-- Weather widget (Stats screen)
-- Fuel station POI overlay
+- Light/Dark/System theme modes (table stakes) — UI to select
+- Language selector UI (table stakes)
 
 **Avoids (from PITFALLS.md):**
-- Thermal throttling (monitor ProcessInfo.thermalState)
-- OLED burn-in (screen dimming, element shifting)
-- Memory leaks during long rides (Instruments profiling)
+- Environment propagation failures (Settings is a sheet — test theme switching works)
+- Missing translator context (add comments to all String Catalog entries)
+
+**Research needs:** SKIP — Settings UI is low-risk, standard SwiftUI patterns
+
+---
+
+#### Phase C: Component Refactoring — Themeable Building Blocks
+**Rationale:** Modify reusable components (GloveButton, PageIndicatorView) to accept theme colors as parameters. Enables themed UI in Phase D without modifying components mid-migration.
+
+**Delivers:**
+- GloveButton with `backgroundColor`, `foregroundColor` parameters
+- PageIndicatorView with `activeColor`, `inactiveColor` parameters
+- Updated callsites (can temporarily pass hardcoded colors or theme colors)
+
+**Addresses (from FEATURES.md):**
+- 60pt minimum touch targets (already enforced, ensure preserved after refactor)
+
+**Avoids (from PITFALLS.md):**
+- Incomplete migration (component refactor isolated from view migration — reduces blast radius)
+
+**Research needs:** SKIP — simple parameter addition, no architectural changes
+
+---
+
+#### Phase D: View Migration — Apply Theme to All Screens
+**Rationale:** Incrementally migrate existing views to use ThemeManager colors and L10n strings. Start with high-traffic screens (MapView, RecordingView), finish with low-traffic (onboarding).
+
+**Delivers:**
+- MainTabView using theme colors
+- MapView using theme colors + L10n strings (EN + ES)
+- RecordingView using theme colors + L10n strings
+- MusicView using theme colors + L10n strings
+- All remaining views migrated
+
+**Addresses (from FEATURES.md):**
+- All UI strings localized (table stakes)
+- 8-bit design language (flat colors, SF Symbols) — applied via theme
+- High-contrast color palettes (table stakes) — enforced by theme
+
+**Avoids (from PITFALLS.md):**
+- Incomplete migration (systematic inventory, SwiftLint rule forbids raw Color())
+- Layout breakage with long translations (test with Double-Length Pseudolanguage, avoid fixed widths)
+- String interpolation breaks i18n (convert to String(localized:arguments:))
+
+**Research needs:** SKIP — migration work, no new patterns
+
+---
+
+#### Phase E: Polish & Hardening — Validation & Cleanup
+**Rationale:** Final verification that migration is complete, all themes meet contrast requirements, all strings localized, all devices/orientations work.
+
+**Delivers:**
+- Automated contrast tests for all themes (≥4.5:1 WCAG AA)
+- Spanish device language full app walkthrough (catch missed strings)
+- Double-Length Pseudolanguage testing (catch layout breakage)
+- Portrait + landscape + iPad testing (all size classes)
+- Theme switching tested in all modals/sheets
+- Rapid theme toggle stress test (10+ toggles, no crash)
+- Cleanup: remove hardcoded colors (grep verification), remove commented code
+
+**Addresses (from FEATURES.md):**
+- Configurable page indicator visibility (final polish item per PRD)
+
+**Avoids (from PITFALLS.md):**
+- Environment propagation to sheets (test all modals with theme switching)
+- Theme state race conditions (rapid toggle test)
+- Size class testing forgotten (test all orientations + iPad)
+
+**Research needs:** SKIP — QA/validation work, standard test matrix
+
+---
 
 ### Phase Ordering Rationale
 
-- **Phase 1 first:** Location and Map are hard dependencies for everything else. Permission flow and power management cannot be retrofitted—they must be designed into the foundation.
-- **Phase 2 before Phase 3:** Ride recording benefits from route awareness (knowing if rider is on/off route). Navigation is the core value proposition—get it working before secondary features.
-- **Phase 3 before Phase 4:** Ride recording is more central to the motorcycle nav experience than media controls. Riders want their rides tracked; media controls are nice-to-have.
-- **Phase 4 last:** Media/call integration is the unique differentiator but not foundational. The app must work as a nav app without these features. Building them last ensures the core is solid.
-- **Phase 5 is polish:** No new features, just optimization and edge case handling. Requires the full app to be functional for meaningful testing.
+- **Foundation first (A):** ThemeManager and LocalizationManager are SSOT for all subsequent phases. Can't migrate views without theme infrastructure.
+- **Settings UI early (B):** Validates theme switching end-to-end in low-risk environment before touching production screens. Provides UI to select themes/languages for testing.
+- **Component refactor parallel to Settings (C):** Can run in parallel with Phase B since components don't depend on Settings. Both phases feed into View Migration.
+- **View Migration incremental (D):** Systematic conversion screen-by-screen avoids big-bang rewrite. Can validate each screen works before moving to next.
+- **Polish last (E):** Cleanup and QA after all features implemented. Catches stragglers from migration.
+
+**Dependencies:**
+```
+Phase A (Foundation)
+    ↓
+    ├─→ Phase B (Settings UI)
+    │       ↓
+    └─→ Phase C (Component Refactoring)
+            ↓
+Phase D (View Migration)
+    ↓
+Phase E (Polish)
+```
 
 ### Research Flags
 
-Phases likely needing deeper research during planning:
+**Phases with standard patterns (skip /gsd:research-phase):**
+- **Phase A:** Standard @Observable service pattern, well-documented String Catalog setup
+- **Phase B:** Standard SwiftUI Settings screen, theme picker is common pattern
+- **Phase C:** Simple parameter addition to existing components
+- **Phase D:** Migration work, no new patterns to research
+- **Phase E:** QA/validation work, standard test matrix
 
-- **Phase 2 (Offline Maps):** Complex integration. The offline tile corridor pre-download logic is custom work with sparse authoritative sources. The offline routing decision (accept MapKit limitations vs. integrate OSRM) requires prototype validation. Medium confidence on implementation approach.
+**Phases potentially needing deeper research:** NONE — all patterns are established and well-documented.
 
-- **Phase 4 (Audio Integration):** Bluetooth A2DP/HFP routing, AVAudioSession category juggling, and Spotify SDK integration all have nuanced edge cases. Multiple audio sources competing requires holistic design. Medium-high confidence but likely needs iteration.
-
-Phases with standard patterns (skip research-phase):
-
-- **Phase 1 (Foundation):** Well-documented. CLLocationManager delegate pattern, SwiftUI basics, permission flows are all covered extensively in Apple docs and tutorials. High confidence.
-
-- **Phase 3 (Ride Recording):** Straightforward CoreLocation recording, GRDB is well-documented, SwiftData integration is standard. High confidence.
-
-- **Phase 5 (Polish):** Optimization patterns are well-established (Instruments profiling, thermal monitoring, memory warnings). High confidence.
+**If roadmap deviates from research recommendations, flag these:**
+- Adding more themes beyond Classic (research theme scalability patterns)
+- Supporting iOS 16 or earlier (research pre-@Observable theming patterns)
+- Adding languages beyond EN/ES (research RTL layout for Arabic/Hebrew)
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Core stack (SwiftUI, MapKit, CoreLocation) verified via Apple docs and multiple authoritative sources. GRDB and Spotify SDK versions confirmed via GitHub releases. iOS 17 deployment target rationale solid (90%+ device coverage). |
-| Features | MEDIUM | Competitor feature analysis based on app reviews and comparison articles (not direct hands-on testing). Voice nav importance validated by multiple rider forums. Screen lock gap identified from user pain points. |
-| Architecture | MEDIUM-HIGH | MVVM for SwiftUI universally recommended. CLLocationManager delegate approach confirmed reliable. UIViewRepresentable for MKMapView is standard pattern. Some uncertainty on optimal offline tile caching strategy (custom implementation). |
-| Pitfalls | HIGH | Majority verified with Apple official docs (battery, permissions, background modes, audio sessions). Community sources (twocentstudios.com CoreLocation tips) provide practical validation. Camera damage confirmed by Apple support article. |
+| Stack | HIGH | Native iOS capabilities verified with official Apple docs, WWDC sessions. String Catalog introduced Xcode 15, @Observable introduced iOS 17 (both already in use). |
+| Features | MEDIUM | Table stakes well-defined (iOS norms), differentiators based on community patterns (not official guidelines). Anti-features identified via experience reports but not quantified. |
+| Architecture | HIGH | @Observable + Environment pattern verified with Hacking with Swift, official Apple docs. ThemeManager/LocalizationManager align with existing NasqaRide architecture. |
+| Pitfalls | HIGH | Critical pitfalls verified with authoritative sources (Ole Begemann, WCAG 2.2, Apple Developer Forums). Real-world migration experiences documented. |
 
-**Overall confidence:** MEDIUM-HIGH
+**Overall confidence:** HIGH
 
 ### Gaps to Address
 
-Research areas where confidence is lower or validation needed during implementation:
+1. **Theme preview implementation details:** Real-time preview in Settings requires temporary environment override. Research suggests it works but needs prototype validation (Phase B).
+   - **Mitigation:** Build theme preview in Phase B, validate pattern before committing to it as feature. Fallback: remove live preview, use static color swatches.
 
-- **Offline routing engine decision:** MapKit provides routing but requires network. For true offline re-routing, need OSRM or Mapbox. Research documents the limitation but doesn't prescribe solution. Decision point: Accept online-only routing with pre-cached routes (simpler, fewer dependencies) or integrate offline routing engine (full offline capability, added complexity). Recommend prototyping both in Phase 2 planning.
+2. **String length overflow testing:** Spanish translations often 30% longer. Need actual translations to validate layouts don't break.
+   - **Mitigation:** Use Double-Length Pseudolanguage in Phase D/E to stress-test layouts before Spanish translations arrive. Translator provides concise translations with context comments.
 
-- **Route corridor tile pre-download algorithm:** Which tiles to download for a route corridor (zoom levels, buffer distance, storage estimation) is custom logic with no authoritative source. Recommend research-phase spike during Phase 2 to validate tile density and storage requirements for typical motorcycle routes.
+3. **Liquid Glass (.glassEffect()) availability:** PRD mentions iOS 26 `.glassEffect()` but iOS 26 not yet released (Feb 2026). Need to confirm beta status and fallback.
+   - **Mitigation:** Use `if #available(iOS 26.0, *)` with `.ultraThinMaterial` fallback (already validated pattern in existing code).
 
-- **Spotify SDK vs. MusicKit priority:** User requested music control but didn't specify Spotify vs. Apple Music priority. Spotify SDK requires Spotify app installed and acts as remote. MusicKit plays directly. Both should be supported, but which to build first affects Phase 4 sequencing. Validate with user during planning.
-
-- **iOS 17 vs. iOS 18 minimum:** Research recommends iOS 17 for @Observable and SwiftData, but flags iOS 18 for stable CLLocationUpdate and CLBackgroundActivitySession. If development starts mid-2026, iOS 18 minimum becomes viable (iOS 17 share drops). Reassess deployment target at planning time based on current adoption data.
-
-- **CarPlay entitlement timing:** Research flags CarPlay as Phase 5 (v2+) but Apple entitlement approval takes days-to-weeks. If CarPlay is desired for v1, apply for entitlement early in Phase 1 even if implementation happens later. Confirm user priority.
+4. **Auto-brightness detection feasibility:** If added later (v2.0+), need to validate ambient light sensor access doesn't require special permissions or drain battery.
+   - **Mitigation:** Defer to v2.0+, validate demand with user feedback first. UIScreen.brightness is available but threshold tuning requires field testing.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-
-**Apple Official Documentation:**
-- [MapKit for SwiftUI](https://developer.apple.com/documentation/mapkit/mapkit-for-swiftui) — iOS 17+ MapContentBuilder API
-- [CLBackgroundActivitySession](https://developer.apple.com/documentation/corelocation/clbackgroundactivitysession-3mzv3) — Background location sessions
-- [Handling location updates in the background](https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background) — Background GPS requirements
-- [MPNowPlayingInfoCenter](https://developer.apple.com/documentation/mediaplayer/mpnowplayinginfocenter) — Now Playing metadata
-- [MKDirections](https://developer.apple.com/documentation/mapkit/mkdirections) — Route calculation
-- [MKTileOverlay](https://developer.apple.com/documentation/mapkit/mktileoverlay) — Custom tile overlays
-- [AVAudioSession allowBluetoothA2DP](https://developer.apple.com/documentation/avfaudio/avaudiosessioncategoryoptions/avaudiosessioncategoryoptionallowbluetootha2dp) — Bluetooth audio routing
-- [Audio Guidelines By App Type](https://developer.apple.com/library/archive/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/AudioGuidelinesByAppType/AudioGuidelinesByAppType.html) — Navigation app audio recommendations
-- [App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) — Background mode requirements
-- [iPhone Camera Vibration Warning](https://support.apple.com/en-us/102175) — Official Apple warning
-
-**Package Repositories:**
-- [GRDB.swift v7.9.0](https://github.com/groue/GRDB.swift) — SQLite toolkit, released Dec 2025
-- [Spotify iOS SDK v5.0.1](https://github.com/spotify/ios-sdk/releases) — Released Aug 2025
+- **String Catalog Overview** — Apple Developer Documentation, WWDC23: Discover String Catalogs
+- **SwiftUI Environment for Theming** — Apple Developer Documentation, Hacking with Swift
+- **SF Symbols Rendering Modes** — Apple Developer Documentation, WWDC21: SF Symbols in SwiftUI
+- **WCAG 2.2 Contrast Requirements** — W3C official standards (4.5:1 minimum for WCAG AA)
+- **Localize your SwiftUI app** — WWDC21 session (official Apple guidance)
+- **@Observable macro** — Apple Developer Documentation (iOS 17+ official pattern)
 
 ### Secondary (MEDIUM confidence)
+- **Locale Override Pattern** — Community-verified approach (AppCoda tutorial, Stack Overflow)
+- **@AppStorage Theme Limitation** — Reported issue with delayed updates (Apple Developer Forums, Hacking with Swift Forums)
+- **High-contrast design systems 2026** — illustration.app blog (trend research)
+- **SwiftUI Environment Sheet Propagation** — Ole Begemann (authoritative iOS developer)
+- **String Catalogs in Xcode 15** — Stackademic (Xcode 15+ standard)
+- **Designing Scalable SwiftUI Theming** — sagarunagar.com (verified architectural patterns)
 
-**Community Technical Resources:**
-- [Core Location Modern API Tips](https://twocentstudios.com/2024/12/02/core-location-modern-api-tips/) — Practical iOS 17/18 CoreLocation guidance, documents CLLocationUpdate bugs
-- [TelemetryDeck iOS Market Share](https://telemetrydeck.com/survey/apple/iOS/majorSystemVersions/) — iOS version adoption data
-- [Hacking with Swift: MVVM in SwiftUI](https://www.hackingwithswift.com/books/ios-swiftui/introducing-mvvm-into-your-swiftui-project) — Architecture pattern guidance
-- [SwiftLee: @Observable Macro](https://www.avanderlee.com/swiftui/observable-macro-performance-increase-observableobject/) — iOS 17+ state management
-
-**Competitor Analysis:**
-- [Scenic Motorcycle Navigation](https://scenic.app/) — Glove-friendly design, offline maps, community routes
-- [Calimoto](https://calimoto.com/en) — Curvy routing, lean angle, premium features
-- [REVER](https://apps.apple.com/us/app/rever-motorcycle-gps-rides/id975571447) — Community routes, ride recording
-- [Motobit: 5 Best Motorcycle Apps 2025](https://www.getmotobit.com/the-5-best-motorcycle-apps/) — Competitor comparison
-- [CarPlay Motorcycle: Best Apps 2025](https://carplaymotorcycle.com/blogs/all/best-motorcycle-navigation-apps-in-2025) — Feature comparison
-
-### Tertiary (LOW confidence, needs validation)
-
-**Market Data (WebSearch-sourced):**
-- iOS 26 = iOS 19 rebrand with year-based versioning — multiple sources confirm but details may evolve
-- Xcode 26 mandatory for App Store submission April 2026 — check Apple Upcoming Requirements closer to date
-- iOS 18 adoption at 28% as of Feb 2026 — TelemetryDeck data, validate during planning
+### Tertiary (LOW confidence)
+- **Outdoor visibility research** — SPIE Digital Library (color contrast for mobile navigation, limited to riding scenarios)
+- **8-bit pixel art apps** — 8bitartwork.co.uk (design trend examples, not technical guidance)
 
 ---
-*Research completed: 2026-02-07*
-*Ready for roadmap: yes*
+*Research completed: 2026-02-10*  
+*Ready for roadmap: Yes*
