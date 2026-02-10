@@ -57,6 +57,8 @@ class SettingsViewModel {
         for key in SettingsKey.allCases {
             defaults.removeObject(forKey: key.rawValue)
         }
+        // Explicitly set to false -- removeObject does not reliably trigger @AppStorage KVO
+        defaults.set(false, forKey: SettingsKey.hasCompletedOnboarding.rawValue)
         NotificationCenter.default.post(
             name: Notification.Name("SettingsDidReset"),
             object: nil
