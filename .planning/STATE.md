@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-07)
 
 **Core value:** Glove-friendly control of essential riding functions without losing map visibility
-**Current focus:** Phase 5 (Polish & Hardening) -- high-contrast NasqaColors adoption complete, all plans done
+**Current focus:** Phase 5 (Polish & Hardening) -- UAT gap closure: settings navigation and reset fixes complete
 
 ## Current Position
 
 Phase: 5 of 5 (Polish & Hardening)
-Plan: 5 of 5 (High-contrast NasqaColors adoption complete)
-Status: Phase complete
-Last activity: 2026-02-09 -- Completed 05-05-PLAN.md (High-contrast NasqaColors adoption in all overlays)
+Plan: 6 of 7 (Settings navigation and reset fixes complete)
+Status: In progress
+Last activity: 2026-02-09 -- Completed 05-06-PLAN.md (Settings back-navigation, dialog placement, reset-to-onboarding)
 
-Progress: [█████████████████████████████] 27/27 (100%) + 1 quick task
+Progress: [█████████████████████████████░] 28/29 (97%) + 1 quick task
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 27
+- Total plans completed: 28
 - Average duration: 5min
-- Total execution time: 2.38 hours (code execution only, excludes user verification)
+- Total execution time: 2.45 hours (code execution only, excludes user verification)
 
 **By Phase:**
 
@@ -32,11 +32,11 @@ Progress: [███████████████████████
 | 3. Ride Recording | 3/3 | 11min | 4min |
 | 4. Media & Call Integration | 7/7 | 21min | 3min |
 | 4.1. Spotify SDK Integration | 3/3 | 8min | 3min |
-| 5. Polish & Hardening | 5/5 | 25min | 5min |
+| 5. Polish & Hardening | 6/7 | 29min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 05-01 (6min), 05-02 (7min), 05-03 (4min), 05-05 (8min)
-- Trend: Consistent execution speed maintained through Phase 5 completion
+- Last 5 plans: 05-01 (6min), 05-02 (7min), 05-03 (4min), 05-05 (8min), 05-06 (4min)
+- Trend: Consistent execution speed maintained through Phase 5 gap closure
 
 *Updated after each plan completion*
 
@@ -171,6 +171,9 @@ Recent decisions affecting current work:
 - [05-05]: GloveButtonStyle receives isHighContrast as property (not @Environment) because ButtonStyle cannot use @Environment
 - [05-05]: NavigationHUDView uses navigationHUDBackground; RoutePreviewView uses hudBackground for visual hierarchy
 - [05-05]: Semantic action colors preserved unchanged (red cancel icon, green Start button)
+- [05-06]: Edge zones .allowsHitTesting(selectedScreen != 4) -- disables both edge zones on Settings to allow NavigationStack back-swipe
+- [05-06]: confirmationDialog and sheet moved to NavigationStack level for correct bottom-sheet positioning
+- [05-06]: defaults.set(false, forKey: hasCompletedOnboarding) after removeObject loop -- removeObject does not reliably trigger @AppStorage KVO
 
 ### Quick Tasks Completed
 
@@ -196,6 +199,6 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: Completed 05-05-PLAN.md (High-contrast NasqaColors adoption)
-Next step: All phases complete (27/27 plans + 1 quick task)
+Stopped at: Completed 05-06-PLAN.md (Settings navigation and reset fixes)
+Next step: 05-07 (UI Refactor & i18n) if planned, or UAT re-verification
 Resume file: None
