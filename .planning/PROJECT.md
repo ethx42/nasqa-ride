@@ -8,48 +8,78 @@ Nasqa Ride is a ruggedized, glove-friendly navigation app for motorcyclists. It 
 
 Glove-friendly control of essential riding functions without losing map visibility. If everything else fails, a rider must be able to see their route and control music/calls with thick gloves at highway speeds.
 
+## Current Milestone: v1.1 UI Refactor & Internationalization
+
+**Goal:** Transform NasqaRide with a minimalist, 8-bit inspired interface that's themeable, localized (EN+ES), and perfectly responsive across all iPhone sizes and orientations.
+
+**Target features:**
+- Theming system with user-selectable themes and auto-brightness detection
+- Full internationalization (English + Spanish) with language override
+- 8-bit design language: minimalist, flat, high-contrast visuals with no gradients
+- Responsive layouts across iPhone SE → iPhone 15 Pro Max (portrait + landscape)
+- Configurable page indicator visibility
+- Music screen redesign with full-bleed album art and vertical volume control
+- Expanded settings UI with theme preview and language controls
+
 ## Requirements
 
 ### Validated
 
 (None yet — ship to validate)
 
-### Active
+### Active (v1.1 Milestone)
 
-**Map & Navigation:**
-- [ ] Display real-time map with route visualization
-- [ ] Live GPS position tracking on map
-- [ ] Automatic rerouting when rider goes off-course
-- [ ] Auto-download offline maps along planned route
-- [ ] Route input via destination search (type-in)
+**Theming:**
+- [ ] User-selectable themes with real-time inline preview
+- [ ] Initial themes: standard, high-contrast, night-vision, monochrome
+- [ ] Theme palette structure with solid colors (no gradients)
+- [ ] Auto-brightness detection with theme mapping
+- [ ] User theme override capability
+- [ ] Contrast validation for all themes (≥ 4.5:1)
 
-**Music Control:**
-- [ ] Giant button controls for media playback (play/pause/skip)
-- [ ] Support for Spotify integration
-- [ ] Support for Apple Music integration
-- [ ] System media controls compatibility
+**Internationalization:**
+- [ ] String catalog or Localizable.strings (en.lproj, es.lproj)
+- [ ] Type-safe L10n enum with feature.section.key naming
+- [ ] All user-facing strings localized (all screens + errors)
+- [ ] Language override in Settings (System, English, Spanish)
+- [ ] Locale-aware formatting for numbers, dates, distances
+- [ ] Layout accommodation for longer strings
 
-**Call Management:**
-- [ ] Incoming call popup with giant Accept/Reject buttons (overlays any screen)
-- [ ] System Siri integration for outgoing calls
-- [ ] Calls Management screen with favorites/recents for quick access
-- [ ] Audio routing to Bluetooth devices (AirPods, helmet intercoms)
+**Layout & Responsiveness:**
+- [ ] Responsive portrait and landscape on iPhone SE → iPhone 15 Pro Max
+- [ ] Safe area respected (Dynamic Island, notch, home indicator)
+- [ ] Consistent bottom padding (screenEdgeMargin + 16pt)
+- [ ] Per-view layout refinement (impeccable, well-distributed)
+- [ ] Map controls positioning (bottom-left cluster, bottom-right cluster)
 
-**Breadcrumb Recording:**
-- [ ] Background GPS tracking during rides
-- [ ] Save breadcrumb trails to local storage
-- [ ] Breadcrumb visualization and playback
+**8-bit Design Language:**
+- [ ] Minimalist, flat aesthetics with sharp corners
+- [ ] No gradients (solid colors only)
+- [ ] Large, well-defined controls (60pt minimum, 80-88pt primary actions)
+- [ ] High contrast enforcement (≥ 4.5:1 text, ≥ 3:1 large text)
+- [ ] SF Symbols only (no custom icon packages)
+- [ ] Design token consolidation in NasqaTheme
 
-**UI/UX:**
-- [ ] Swipeable horizontal screen navigation
-- [ ] Giant glove-friendly button sizing (20mm minimum touch targets)
-- [ ] Five main screens: Map, Music, Calls Management, Stats, Settings
-- [ ] Works without Face ID dependency (helmet compatibility)
+**Page Indicator:**
+- [ ] Configurable visibility (show/hide toggle)
+- [ ] UserDefaults storage (default: enabled)
+- [ ] Settings integration (Display & Appearance section)
+- [ ] Maintained navigation via edge swipes when hidden
 
-**Stats & Settings:**
-- [ ] Stats screen displaying riding data and breadcrumb history
-- [ ] Settings screen for user customization
-- [ ] Configurable notification display speed threshold (default 20km/h)
+**Music Screen Redesign:**
+- [ ] Full-bleed album art background
+- [ ] Marquee text for title/artist overflow
+- [ ] Song progress bar (current/total duration)
+- [ ] Vertical volume bar on right edge (60pt touch width)
+- [ ] 80-100pt transport controls with dominant play/pause
+- [ ] Conditional Spotify connect button visibility
+
+**Settings Expansion:**
+- [ ] Display & Appearance section grouping
+- [ ] Theme picker with inline preview
+- [ ] Language override selector
+- [ ] Page indicator visibility toggle
+- [ ] All settings strings localized
 
 ### Out of Scope
 
@@ -110,4 +140,4 @@ Current navigation apps fail motorcyclists on two critical fronts:
 | Incremental v0.x releases | Solo dev + first iOS project + ambitious scope = build and validate features iteratively rather than big-bang launch | — Pending |
 
 ---
-*Last updated: 2026-02-07 after initialization*
+*Last updated: 2026-02-10 — v1.1 UI Refactor & Internationalization milestone started*
