@@ -87,7 +87,7 @@ struct MainTabView: View {
                         )
                 }
                 .zIndex(1)
-                .allowsHitTesting(true)
+                .allowsHitTesting(selectedScreen != 4) // Disable edge zones on Settings to allow NavigationStack back-swipe
                 .ignoresSafeArea()
 
                 // Custom glove-visible page indicator (highest priority)

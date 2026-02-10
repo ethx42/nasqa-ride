@@ -3,6 +3,7 @@ import SwiftUI
 
 struct NavigationHUDView: View {
     @Environment(RouteService.self) private var routeService
+    @Environment(ThemeManager.self) private var themeManager
 
     let cancelAction: () -> Void
 
@@ -20,21 +21,24 @@ struct NavigationHUDView: View {
         HStack {
             Image(systemName: turnIcon)
                 .font(.system(size: 36, weight: .bold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled))
 
             VStack(alignment: .leading) {
                 Text(distanceToManeuverText)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled))
 
                 Text(routeService.nextInstruction)
                     .font(.headline)
                     .lineLimit(2)
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled))
             }
 
             Spacer()
         }
         .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(NasqaColors.navigationHUDBackground(isHighContrast: themeManager.isHighContrastEnabled), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(NasqaColors.borderColor(isHighContrast: themeManager.isHighContrastEnabled), lineWidth: 1))
         .padding(.horizontal, NasqaTheme.screenEdgeMargin)
     }
 
@@ -45,17 +49,19 @@ struct NavigationHUDView: View {
             VStack {
                 Text(remainingDistanceText)
                     .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled))
                 Text("remaining")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled).opacity(0.7))
             }
 
             VStack {
                 Text(etaText)
                     .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled))
                 Text("ETA")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled).opacity(0.7))
             }
 
             Spacer()
@@ -67,7 +73,8 @@ struct NavigationHUDView: View {
             }
         }
         .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(NasqaColors.navigationHUDBackground(isHighContrast: themeManager.isHighContrastEnabled), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(NasqaColors.borderColor(isHighContrast: themeManager.isHighContrastEnabled), lineWidth: 1))
         .padding(.horizontal, NasqaTheme.screenEdgeMargin)
         .padding(.bottom, NasqaTheme.screenEdgeMargin + 16)
     }

@@ -67,22 +67,22 @@ struct SettingsView: View {
             .onChange(of: nightModeEnabled) { _, _ in
                 themeManager.syncFromDefaults()
             }
-            .confirmationDialog(
-                "Reset All Settings?",
-                isPresented: $viewModel.showResetConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button("Reset All", role: .destructive) {
-                    viewModel.resetAllSettings()
-                    themeManager.syncFromDefaults()
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This will restore all settings to their default values. This cannot be undone.")
+        }
+        .confirmationDialog(
+            "Reset All Settings?",
+            isPresented: $viewModel.showResetConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Reset All", role: .destructive) {
+                viewModel.resetAllSettings()
+                themeManager.syncFromDefaults()
             }
-            .sheet(isPresented: $showFeedbackMail) {
-                FeedbackEmailView()
-            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will restore all settings to their default values. This cannot be undone.")
+        }
+        .sheet(isPresented: $showFeedbackMail) {
+            FeedbackEmailView()
         }
     }
 

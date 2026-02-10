@@ -4,6 +4,7 @@ import SwiftUI
 struct RoutePreviewView: View {
     @Environment(RouteService.self) private var routeService
     @Environment(TileCacheService.self) private var tileCacheService
+    @Environment(ThemeManager.self) private var themeManager
 
     let onStartNavigation: () -> Void
     let onCancel: () -> Void
@@ -13,15 +14,16 @@ struct RoutePreviewView: View {
         VStack(spacing: 16) {
             Text(routeService.destinationName)
                 .font(.headline)
+                .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled))
 
             HStack(spacing: 24) {
                 Text(totalDistanceText)
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled).opacity(0.7))
 
                 Text(etaText)
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NasqaColors.hudText(isHighContrast: themeManager.isHighContrastEnabled).opacity(0.7))
             }
 
             HStack(spacing: 16) {
@@ -58,7 +60,8 @@ struct RoutePreviewView: View {
             }
         }
         .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(NasqaColors.hudBackground(isHighContrast: themeManager.isHighContrastEnabled), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(NasqaColors.borderColor(isHighContrast: themeManager.isHighContrastEnabled), lineWidth: 1))
         .padding(.horizontal, NasqaTheme.screenEdgeMargin)
         .padding(.bottom, NasqaTheme.screenEdgeMargin + 16)
     }
