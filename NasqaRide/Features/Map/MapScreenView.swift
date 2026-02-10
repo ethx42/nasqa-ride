@@ -10,6 +10,7 @@ struct MapScreenView: View {
     @Environment(TileCacheService.self) private var tileCacheService
     @Environment(RideRecordingService.self) private var rideRecordingService
     @Environment(ScreenLockService.self) private var screenLockService
+    @Environment(ThemeManager.self) private var themeManager
 
     var body: some View {
         ZStack {
@@ -162,7 +163,7 @@ struct MapScreenView: View {
         .pickerStyle(.segmented)
         .frame(maxWidth: 240)
         .padding(8)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .background(NasqaColors.hudBackground(isHighContrast: themeManager.isHighContrastEnabled), in: RoundedRectangle(cornerRadius: 12))
     }
 
     // MARK: - Recenter Button

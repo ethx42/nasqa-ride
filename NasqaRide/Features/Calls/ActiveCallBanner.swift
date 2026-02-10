@@ -5,6 +5,8 @@ import SwiftUI
 /// Non-blocking -- 44pt height allows the map and other content to remain visible.
 /// Extends into the status bar area for a native feel similar to iOS green call bar.
 struct ActiveCallBanner: View {
+    @Environment(ThemeManager.self) private var themeManager
+
     /// Call start time for elapsed duration display. Nil if unknown.
     var callStartTime: Date?
 
@@ -35,6 +37,15 @@ struct ActiveCallBanner: View {
                 topTrailingRadius: 0
             )
             .fill(.green)
+        )
+        .overlay(
+            UnevenRoundedRectangle(
+                topLeadingRadius: 0,
+                bottomLeadingRadius: 12,
+                bottomTrailingRadius: 12,
+                topTrailingRadius: 0
+            )
+            .stroke(NasqaColors.borderColor(isHighContrast: themeManager.isHighContrastEnabled), lineWidth: 1)
         )
         .ignoresSafeArea(edges: .top)
     }

@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ScreenLockOverlay: View {
+    @Environment(ThemeManager.self) private var themeManager
+
     let onUnlock: () -> Void
 
     // MARK: - State
@@ -24,7 +26,7 @@ struct ScreenLockOverlay: View {
     var body: some View {
         ZStack {
             // Full-screen dimmed overlay
-            Color.black.opacity(0.4)
+            Color.black.opacity(themeManager.isHighContrastEnabled ? 0.7 : 0.4)
                 .ignoresSafeArea()
 
             // Center content
