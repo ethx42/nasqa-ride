@@ -16,16 +16,46 @@ Glove-friendly control of essential riding functions without losing map visibili
 - Theming system with user-selectable themes and auto-brightness detection
 - Full internationalization (English + Spanish) with language override
 - 8-bit design language: minimalist, flat, high-contrast visuals with no gradients
-- Responsive layouts across iPhone SE → iPhone 15 Pro Max (portrait + landscape)
+- Responsive layouts across iPhone SE (3rd gen) → iPhone 17 Pro Max; every view responsive in portrait and landscape
+- Design system: all visuals and layout via tokens (NasqaTheme + ThemePalette); no hardcoded colors, spacing, or sizes in views
 - Configurable page indicator visibility
 - Music screen redesign with full-bleed album art and vertical volume control
 - Expanded settings UI with theme preview and language controls
 
 ## Requirements
 
-### Validated
+### Validated (v1.0)
 
-(None yet — ship to validate)
+**Location & Permissions:**
+- ✓ Location permission with clear rationale — v1.0
+- ✓ Background location tracking — v1.0
+- ✓ Heading-following rotation — v1.0
+
+**Navigation & Routing:**
+- ✓ MapKit routing with off-route detection (50m threshold) and automatic rerouting — v1.0
+- ✓ Turn-by-turn voice navigation via AVSpeechSynthesizer with speed-based timing — v1.0
+- ✓ Audio ducking (music volume reduces during voice prompts) — v1.0
+- ✓ Offline map tiles (Stadia Maps, 500m corridor, zoom 10-15) — v1.0
+
+**Ride Recording:**
+- ✓ GPS breadcrumb recording with 60s crash-recovery flush — v1.0
+- ✓ GPX import/export — v1.0
+- ✓ Ride history with stats (distance, duration, speed) — v1.0
+
+**Music & Call Controls:**
+- ✓ Universal music controls (Spotify SDK + Apple Music) with 60pt glove-friendly buttons — v1.0
+- ✓ Incoming call overlay with giant Accept/Reject buttons — v1.0
+- ✓ CXCallObserver integration with Bluetooth audio routing — v1.0
+
+**Screen Lock & Theming:**
+- ✓ Screen lock with speed-based auto-lock/unlock (default 30 km/h) — v1.0
+- ✓ High-contrast mode (sunlight readability) — v1.0
+- ✓ Night mode (red tint filter) — v1.0
+
+**User Interface:**
+- ✓ 5-screen swipe navigation with drag-repositionable page indicator — v1.0
+- ✓ 60pt minimum touch targets throughout — v1.0
+- ✓ Comprehensive settings UI (voice volume, map style, auto-lock, about, reset) — v1.0
 
 ### Active (v1.1 Milestone)
 
@@ -140,4 +170,10 @@ Current navigation apps fail motorcyclists on two critical fronts:
 | Incremental v0.x releases | Solo dev + first iOS project + ambitious scope = build and validate features iteratively rather than big-bang launch | — Pending |
 
 ---
-*Last updated: 2026-02-10 — v1.1 UI Refactor & Internationalization milestone started*
+
+## Shipped Milestones
+
+**v1.0 MVP** (2026-02-09) — Glove-friendly navigation with offline maps, ride recording, universal music controls, and screen lock. 99/99 requirements satisfied. See `.planning/milestones/v1.0-ROADMAP.md` for complete details.
+
+---
+*Last updated: 2026-02-09 after v1.0 milestone completion*
