@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Ride Recording** - GPS breadcrumb recording, ride stats, GPX export and import
 - [x] **Phase 4: Media & Call Integration** - Glove-friendly music controls and call management with Bluetooth audio
 - [ ] **Phase 4.1: Spotify SDK Integration** - Universal music controls via Spotify SDK (INSERTED - urgent fix for Phase 4 limitation)
-- [ ] **Phase 5: Polish & Hardening** - Screen lock mode, settings screen, sunlight readability, and battery optimization
+- [x] **Phase 5: Polish & Hardening** - Screen lock mode, settings screen, sunlight readability, and battery optimization
 
 ## Phase Details
 
@@ -143,9 +143,9 @@ Plans:
 - [x] 05-01-PLAN.md -- Screen lock mode: ScreenLockService, ScreenLockOverlay, lock button, auto-lock/unlock by speed
 - [x] 05-02-PLAN.md -- Theme system: ThemeManager, NasqaColors, night mode filter, high-contrast mode, app root wiring
 - [x] 05-03-PLAN.md -- Settings expansion: all grouped sections, About/Privacy/Feedback views, voice volume wiring, reset all
-- [ ] 05-04-PLAN.md -- Physical device verification checkpoint
-- [ ] 05-05-PLAN.md -- Gap closure: Adopt NasqaColors in all overlay views for high-contrast mode
-- [ ] 05-06-PLAN.md -- Gap closure: Fix Settings navigation back-swipe, confirmation dialog, and reset-to-onboarding
+- [x] 05-04-PLAN.md -- Physical device verification checkpoint (UAT found 4 gaps)
+- [x] 05-05-PLAN.md -- Gap closure: Adopt NasqaColors in all overlay views for high-contrast mode
+- [x] 05-06-PLAN.md -- Gap closure: Fix Settings navigation back-swipe, confirmation dialog, and reset-to-onboarding
 
 ## Progress
 
@@ -160,4 +160,4 @@ Note: Phases 2, 3, and 4 all depend on Phase 1 but are otherwise independent. Ph
 | 3. Ride Recording | 3/3 | Complete | 2026-02-09 |
 | 4. Media & Call Integration | 7/7 | Complete | 2026-02-09 |
 | 4.1. Spotify SDK Integration | 3/3 | Complete | 2026-02-09 |
-| 5. Polish & Hardening | 3/6 | In progress | - |
+| 5. Polish & Hardening | 6/6 | Complete | 2026-02-09 |
